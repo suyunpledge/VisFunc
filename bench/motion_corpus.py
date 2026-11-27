@@ -15,6 +15,15 @@ def cases(source, split):
     if split == "m1-test":
         return [{**c, "id": "m1-" + c["id"], "seed": c["seed"] + 30000000}
                 for c in inventory["test"]]
+    if split == "v3-test":
+        fresh = [{**c, "id": "v3-" + c["id"], "seed": c["seed"] + 90000000}
+                 for c in inventory["test"]]
+        if source == "qt":
+            for family, offset, count in (("swap", 0, 12), ("recolor", 100, 5),
+                                          ("fade", 200, 7), ("overlap", 300, 7)):
+                fresh.extend({"id": f"v3-{family}-{i:02d}", "family": family,
+                              "seed": 91000000 + offset + i} for i in range(count))
+        return fresh
     return inventory[split]
 
 

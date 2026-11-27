@@ -88,6 +88,10 @@ def compile_motion(segment: dict) -> MotionFunctions:
     for key in ("element", "element_id", "motion_group"):
         if key in segment:
             reference[key] = segment[key]
+    if channels.get("opacity", {}).get("reference") == "visible_endpoint_contrast":
+        reference["opacity_reference"] = "visible_endpoint_contrast"
+    if channels.get("translate", {}).get("identity") == "inferred_at_occlusion":
+        reference["track_identity"] = "inferred_at_occlusion"
     if "property" in channels:
         reference["property_name"] = channels["property"]["name"]
     if "color" in channels:
@@ -104,7 +108,9 @@ def compile_motion(segment: dict) -> MotionFunctions:
         reference=reference,
         notes=segment.get("notes", []),
         inferred_channels=[
-            k for k, v in channels.items() if v.get("extrapolated") or v.get("follows_opacity")
+            k for k, v in channels.items()
+            if v.get("extrapolated") or v.get("follows_opacity") or v.get("estimated")
+            or v.get("identity") == "inferred_at_occlusion"
         ],
         lower_bound_channels=[k for k, v in channels.items() if v.get("lower_bound")],
         samples=samples,

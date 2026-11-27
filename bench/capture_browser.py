@@ -175,20 +175,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
     parser.add_argument("--chrome")
-    parser.add_argument("--m1-test", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--m1-test", dest="suite", action="store_const", const="m1-test")
+    group.add_argument("--v3-test", dest="suite", action="store_const", const="v3-test")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     with sync_playwright() as client:
         browser = client.chromium.launch(
             channel=None if args.chrome else "chrome", executable_path=args.chrome, headless=True
         )
-        splits = ("m1-test",) if args.m1_test else ("dev","test")
+        splits = (args.suite,) if args.suite else ("dev", "test")
         for split in splits:
             for case in cases("browser", split):
                 record(browser, case, args.work / case["id"])
                 print(case["id"], flush=True)
         browser.close()
-    name = "browser-m1-test.zip" if args.m1_test else "browser.zip"
+    name = f"browser-{splits[0]}.zip" if len(splits) == 1 else "browser.zip"
     pack("browser", args.work, args.output or BENCH / "corpus" / name, splits)
 
 

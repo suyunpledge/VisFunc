@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from . import annotate
+from .element_evidence import measure_fade_endpoints, measure_independent_surfaces
 from .frames import FrameSource, InvalidTimestamps, write_image
 from .motion import analyze_window
 from .reflow import measure_reflow
@@ -132,6 +133,7 @@ def _analyze_windows(
     threshold: int,
     stage: Path | None,
     sheets: bool,
+    element_evidence: bool = True,
 ) -> list[tuple[_Window, dict, Path | None]]:
     done = []
     inv = 1.0 / frames.info.scale
@@ -165,6 +167,15 @@ def _analyze_windows(
                         threshold=threshold,
                         allow_layer=not w.truncated and _ambient_share(scanned, w.roi) < 0.5,
                     )
+                    if (element_evidence and not w.truncated and len(results) == 1
+                            and results[0]["kind"] == "fade" and "_roi" not in results[0]):
+                        measure_fade_endpoints(results[0], w.crops, threshold)
+                    elif (element_evidence and not w.truncated and len(results) == 1
+                          and results[0]["kind"] in ("transform", "nonrigid")
+                          and _ambient_share(scanned, w.roi) < 0.5):
+                        tracks = measure_independent_surfaces(w.crops, times, (x1, y1), inv, threshold)
+                        if tracks:
+                            results = tracks
                 for result in results:
                     # A window can hold several elements; each keeps only the area it sweeps.
                     sx1, sy1, sx2, sy2 = result.pop("_roi", (0, 0, x2 - x1, y2 - y1))
@@ -249,6 +260,7 @@ def analyze(
     function_max_frames: int = 64,
     evidence_every_ms: float | None = None,
     layout_edges: bool = True,
+    element_evidence: bool = True,
     mark_uncertain: bool = False,
 ) -> dict:
     """Analyse a selected range. Export full-size evidence frames when an output is given."""
@@ -312,7 +324,7 @@ def analyze(
     )
     with stage_context as directory:
         stage = Path(directory) if directory is not None else None
-        done = _analyze_windows(frames, scanned, batches, threshold, stage, sheets)
+        done = _analyze_windows(frames, scanned, batches, threshold, stage, sheets, element_evidence)
         segments = []
         frame_roles = {0: {"range-start"}, count - 1: {"range-end"}}
         if evidence_every_ms is not None:
