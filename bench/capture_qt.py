@@ -78,6 +78,17 @@ def render(case, folder, app):
     elif family == "sidebar":
         add("Menu", (20, y, 140, 150), resize=(-span, 0))
         add("Content", (170, y + 30, 120, 48), delta=(-span, 0))
+    elif family == "swap":
+        w, h = rng.randint(150, 210), rng.randint(32, 44)
+        spacing = h + rng.randint(8, 18)
+        for name, top, shift in (("Network status", y, spacing),
+                                 ("Release notes", y + spacing, -spacing)):
+            add(name, (x, top, w, h), delta=(0, shift))
+            truth[-1]["start_center"] = [x + w/2, top + h/2]
+    elif family == "recolor":
+        add("Online", (x, y, 120, 50))
+        initial = [rng.randint(42, 80) for _ in range(3)]
+        final = [rng.randint(130, 190) for _ in range(3)]
     elif family == "overlap":
         add("Sync", (x, y, 92, 40), delta=(span, 0))
         add(
@@ -123,6 +134,9 @@ def render(case, folder, app):
                 widget.setGeometry(
                     bx + round(dx * p), by + round(dy * p), w + round(dw * p), h + round(dh * p)
                 )
+                if family == "recolor":
+                    rgb = ",".join(str(round(a + (b-a)*p)) for a,b in zip(initial, final, strict=True))
+                    widget.setStyleSheet(f"QFrame#row {{ background-color: rgb({rgb}); }}")
                 if alpha:
                     alpha.setOpacity(p)
             app.processEvents()
@@ -187,18 +201,20 @@ def legacy(work, group):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path, help="empty staging directory")
-    parser.add_argument("--m1-test", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--m1-test", dest="suite", action="store_const", const="m1-test")
+    group.add_argument("--v3-test", dest="suite", action="store_const", const="v3-test")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=False)
     app = QApplication([])
-    splits = ("m1-test",) if args.m1_test else ("dev","test")
-    if not args.m1_test:
+    splits = (args.suite,) if args.suite else ("dev", "test")
+    if "dev" in splits:
         for group in ("basic", "hard"):
             legacy(args.work, group)
     for split in splits:
         for case in cases("qt", split):
             if "legacy" not in case:
                 render(case, args.work / case["id"], app)
-    name = "qt-m1-test.zip" if args.m1_test else "qt.zip"
+    name = f"qt-{splits[0]}.zip" if len(splits) == 1 else "qt.zip"
     pack("qt", args.work, args.output or BENCH / "corpus" / name, splits)

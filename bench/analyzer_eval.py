@@ -35,21 +35,27 @@ def match(truth, predictions):
     @lru_cache(None)
     def best(i, used):
         if i == len(truth):
-            return 0, 0.0, ()
-        count, total, rest = best(i + 1, used)
-        winner = (count, total, (None, *rest))
+            return 0, 0.0, 0.0, ()
+        count, total, proximity, rest = best(i + 1, used)
+        winner = (count, total, proximity, (None, *rest))
         for j, pred in enumerate(predictions):
             if used & (1 << j):
                 continue
             overlap = iou(truth[i]["rect"], pred["region"])
             if overlap < 0.15:
                 continue
-            n, score, tail = best(i + 1, used | (1 << j))
-            if (n + 1, score + overlap) > winner[:2]:
-                winner = (n + 1, score + overlap, (j, *tail))
+            n, score, proximity, tail = best(i + 1, used | (1 << j))
+            # Swapping rows share the same swept box. Break geometric ties using
+            # the initial position only, independently of the scored displacement.
+            if truth[i].get("start_center") is not None:
+                origin = pred.get("start_center")
+                proximity -= math.dist(truth[i]["start_center"], origin) if origin is not None else 1e6
+            rank = (n + 1, score + overlap, proximity)
+            if rank > winner[:3]:
+                winner = (*rank, (j, *tail))
         return winner
 
-    return list(best(0, 0)[2])
+    return list(best(0, 0)[3])
 
 
 def direction(x, y):
@@ -236,6 +242,9 @@ def evaluate(source, split, corpus, *, layout_edges=True):
                     if problems:
                         raise ValueError("; ".join(problems))
                     preds = [measured(s) for s in spec["segments"]]
+                    if case.get("family") == "swap":
+                        for pred, seg in zip(preds, spec["segments"], strict=True):
+                            pred["start_center"] = seg["channels"].get("translate", {}).get("from")
                 except (ValueError, TypeError, KeyError, IndexError) as exc:
                     failure, detail = "format_fail", type(exc).__name__ + ": " + str(exc)
             row = score(case, json.loads(labels)["segments"], preds, failure)
@@ -259,12 +268,12 @@ def evaluate(source, split, corpus, *, layout_edges=True):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", choices=("qt", "browser"), required=True)
-    parser.add_argument("--split", choices=("dev", "test", "m1-test"), required=True)
+    parser.add_argument("--split", choices=("dev", "test", "m1-test", "v3-test"), required=True)
     parser.add_argument("--layout-edges", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--corpus", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    name = args.source + ("-m1-test.zip" if args.split=="m1-test" else ".zip")
+    name = args.source + (f"-{args.split}.zip" if args.split in ("m1-test", "v3-test") else ".zip")
     report = evaluate(args.source, args.split, args.corpus or BENCH / "corpus" / name,
                       layout_edges=args.layout_edges)
     if args.layout_edges:

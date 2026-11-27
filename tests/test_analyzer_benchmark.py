@@ -65,3 +65,44 @@ def test_missing_and_invalid_outputs_both_stay_in_denominator():
     assert summary["scene_macro"]["mean"] == 0
     assert summary["fields"]["height_px"]["missing"] == 1
     assert summary["fields"]["height_px"]["format_fail"] == 1
+
+
+def test_swap_tie_uses_initial_position_even_if_scored_directions_are_wrong():
+    rect = [0, 0, 100, 80]
+    truth = [{"rect": rect, "start_center": [50, y]} for y in (20, 60)]
+    preds = [{"region": rect, "start_center": [50, y], "delta": [0, dy]}
+             for y, dy in ((60, 40), (20, -40))]
+    assert match(truth, preds) == [1, 0]
+
+
+@pytest.mark.parametrize("name", ["q010", "button-color", "q004", "reorder-swap"])
+def test_v3_development_regressions_at_analyzer_entry_point(name, tmp_path):
+    from motionspec import analyze
+    from motionspec.spec import summarize, validate
+    from svsg.video_functions.temporal import compile_motion
+
+    assert name in {case["id"] for case in cases("qt", "dev")}
+    with ZipFile(BENCH / "corpus/qt.zip") as archive:
+        video = tmp_path / "clip.mp4"
+        video.write_bytes(archive.read(f"{name}/video.mp4"))
+    spec = analyze(video)
+    assert not validate(spec)
+    segments = spec["segments"]
+    if name == "button-color":
+        assert len(segments) == 1 and "opacity" not in segments[0]["channels"]
+    elif name == "q010":
+        motion = compile_motion(segments[0])
+        assert motion.reference["opacity_reference"] == "visible_endpoint_contrast"
+        assert "opacity" in motion.inferred_channels
+        assert "relative to the visible endpoint" in summarize(spec)
+        old = analyze(video, element_evidence=False)
+        assert "opacity" not in old["segments"][0]["channels"]
+    else:
+        deltas = sorted(tuple(seg["channels"]["translate"]["delta"]) for seg in segments)
+        if name == "q004":
+            assert deltas == [(-58, 0), (58, 0)]
+        else:
+            assert deltas == [(0, -50), (0, 50)]
+            assert all(compile_motion(s).reference["track_identity"] == "inferred_at_occlusion"
+                       for s in segments)
+        assert len(analyze(video, element_evidence=False)["segments"]) == 1

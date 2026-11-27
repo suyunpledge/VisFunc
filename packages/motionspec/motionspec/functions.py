@@ -87,7 +87,8 @@ def catalogue(manifest: str | Path) -> dict:
             "design": None if design is None else {"easing": design.easing, "duration_ms": design.duration_ms,
                                                     "t_ms": [design.t_start_ms, design.t_end_ms]},
             "design_unavailable_reason": timing.design_unavailable_reason if timing else "legacy_missing_timing",
-            "reference": {key: motion.reference[key] for key in ("type", "element_id", "property_name", "motion_group")
+            "reference": {key: motion.reference[key] for key in ("type", "element_id", "property_name", "motion_group",
+                                                             "opacity_reference", "track_identity")
                           if key in motion.reference},
             "sampled": sampled, "fitted": fitted,
             "flags": {k: v for k, v in (("truncated", motion.truncated), ("inferred", motion.inferred_channels),

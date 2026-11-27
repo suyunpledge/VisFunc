@@ -50,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="track resizing panels and pushed neighbours by their edges (default: on)")
     a.add_argument("--mark-uncertain", action="store_true",
                    help="mark unsupported fields and explain their uncertainty in the summary")
+    a.add_argument("--element-evidence", action=argparse.BooleanOptionalAction, default=True,
+                   help="use foreground endpoints and independently tracked UI surfaces")
     a.add_argument("--no-sheets", action="store_true")
     a.add_argument("--no-raw-frames", action="store_true", help="omit original-resolution evidence PNGs")
     a.add_argument("--functions", action="store_true", help="also export shared SVSG image/time functions")
@@ -196,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
                 raw_frames=not args.no_raw_frames, max_frames=args.max_frames, max_crop_bytes=args.max_crop_mb * 1_000_000,
                 ambient_ms=args.ambient_ms,
                 layout_edges=args.layout_edges,
+                element_evidence=args.element_evidence,
                 mark_uncertain=args.mark_uncertain,
                 functions=args.functions, sequence_id=args.sequence_id,
                 function_max_frames=args.function_max_frames, evidence_every_ms=args.evidence_every_ms,

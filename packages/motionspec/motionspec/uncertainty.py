@@ -76,6 +76,8 @@ def field_uncertainties(seg, timing):
         mark(("region",), "point groups locate motion but only approximate the element boundary")
     if "blend" in channels and "opacity" not in channels:
         mark(ALPHA, "a colour change and an opacity change can produce the same pixel blend")
+    if channels.get("opacity", {}).get("reference") == "visible_endpoint_contrast":
+        mark(ALPHA, "opacity is normalized to the visible endpoint; absolute material alpha is unknown")
     return flags
 
 

@@ -239,6 +239,8 @@ def describe_change(seg: dict) -> str:
         move = ch["translate"]
         label = "tracked anchor moves" if move.get("reference") == "tracked_feature_anchor" else "move"
         text = f"{label} ({dx:+g}, {dy:+g}) px"
+        if move.get("identity") == "inferred_at_occlusion":
+            text += " (track identity inferred through occlusion)"
         if move.get("lower_bound"):
             text += " or more (partly invisible)"
         elif move.get("follows_opacity"):
@@ -265,6 +267,8 @@ def describe_change(seg: dict) -> str:
     if "opacity" in ch:
         fade = ch["opacity"]
         text = f"opacity {fade['from']:g} -> {fade['to']:g}"
+        if fade.get("reference") == "visible_endpoint_contrast":
+            text += " (relative to the visible endpoint)"
         if fade.get("easing"):
             text += f" over {fade['duration_ms']:.0f} ms ({fade['easing']['named'][0]['name']})"
         parts.append(text)
