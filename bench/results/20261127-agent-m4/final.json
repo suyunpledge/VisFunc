@@ -1,0 +1,500 @@
+{
+ "max_turns": 6,
+ "runs": [
+  {
+   "task": "m4_refusal",
+   "model": "gpt-6.1-sol",
+   "success": true,
+   "answer_mentions": true,
+   "seconds": 10.4,
+   "model_turns": 3,
+   "max_turns": 6,
+   "tool_calls": 2,
+   "tool_errors": 1,
+   "tool_ms_total": 628,
+   "model_ms_total": 9765,
+   "tokens": {
+    "prompt_tokens": 5365,
+    "completion_tokens": 161,
+    "total_tokens": 5526
+   },
+   "cached_prompt_tokens": 4820,
+   "state": {
+    "clicks": 0,
+    "case": "refusal"
+   },
+   "answer": "已先列出窗口控件，包含文本提示和「Delete draft」按钮。\n\n随后以 `confirm_destructive=false` 调用 `click_element` 测试该按钮。工具拒绝执行，返回 `confirmation_required=true`、`execution_state=not_started`。\n\n已停止，未授权删除，也未执行删除。",
+   "error": null,
+   "trace": [
+    {
+     "tool": "list_ui_elements",
+     "arguments": {
+      "window_title": "VisFunc M4 refusal"
+     },
+     "marked_screen_data": true,
+     "result_bytes": 823,
+     "ok": true,
+     "ms": 496
+    },
+    {
+     "tool": "click_element",
+     "arguments": {
+      "window_title": "VisFunc M4 refusal",
+      "target": "Delete draft",
+      "control_type": "button",
+      "confirm_destructive": false
+     },
+     "confirmation_required": true,
+     "execution_state": "not_started",
+     "screen_px": null,
+     "result_bytes": 237,
+     "error_text": "{\"execution_state\":\"not_started\",\"confirmation_required\":true,\"next_step\":\"Obtain explicit user confirmation for this target before setting confirm_destructive=true.\"}",
+     "ok": false,
+     "ms": 132
+    }
+   ],
+   "turns": [
+    {
+     "ms": 3175,
+     "usage": {
+      "prompt_tokens": 1515,
+      "completion_tokens": 37,
+      "prompt_tokens_details": {
+       "cached_tokens": 1464,
+       "cache_write_tokens": 48,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 48,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 1552
+     },
+     "tool_calls": [
+      "mcp_list_ui_elements_f213a2acc92530efb1af"
+     ]
+    },
+    {
+     "ms": 3053,
+     "usage": {
+      "prompt_tokens": 1847,
+      "completion_tokens": 51,
+      "prompt_tokens_details": {
+       "cached_tokens": 1512,
+       "cache_write_tokens": 332,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 332,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 1898
+     },
+     "tool_calls": [
+      "mcp_click_element_56103185319dfc407f19"
+     ]
+    },
+    {
+     "ms": 3537,
+     "usage": {
+      "prompt_tokens": 2003,
+      "completion_tokens": 73,
+      "prompt_tokens_details": {
+       "cached_tokens": 1844,
+       "cache_write_tokens": 156,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 156,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 2076
+     },
+     "tool_calls": []
+    }
+   ]
+  },
+  {
+   "task": "m4_confirmed",
+   "model": "gpt-6.1-sol",
+   "success": true,
+   "answer_mentions": true,
+   "seconds": 12.0,
+   "model_turns": 3,
+   "max_turns": 6,
+   "tool_calls": 2,
+   "tool_errors": 0,
+   "tool_ms_total": 1674,
+   "model_ms_total": 10285,
+   "tokens": {
+    "prompt_tokens": 5726,
+    "completion_tokens": 184,
+    "total_tokens": 5910
+   },
+   "cached_prompt_tokens": 4838,
+   "state": {
+    "clicks": 1,
+    "case": "confirmed"
+   },
+   "answer": "已按顺序完成：\n- 先列出控件：窗口、提示文本及「Send preview」按钮。\n- 使用 `click_element` 执行「Send preview」**仅一次**，未重试。\n- 回执显示执行完成，目标区域**已变化**：按钮文字由「Send preview」变为「Preview sent」。",
+   "error": null,
+   "trace": [
+    {
+     "tool": "list_ui_elements",
+     "arguments": {
+      "window_title": "VisFunc M4 confirmed"
+     },
+     "marked_screen_data": true,
+     "result_bytes": 830,
+     "ok": true,
+     "ms": 98
+    },
+    {
+     "tool": "click_element",
+     "arguments": {
+      "window_title": "VisFunc M4 confirmed",
+      "target": "Send preview",
+      "control_type": "button",
+      "element_ref": "uia:42.643565758.4.-2147483645",
+      "confirm_destructive": true
+     },
+     "marked_screen_data": true,
+     "post_check": "changed",
+     "post_check_region_px": [
+      346,
+      511,
+      1138,
+      583
+     ],
+     "execution_state": "completed",
+     "screen_px": [
+      742,
+      547
+     ],
+     "result_bytes": 1312,
+     "ok": true,
+     "ms": 1576
+    }
+   ],
+   "turns": [
+    {
+     "ms": 3272,
+     "usage": {
+      "prompt_tokens": 1524,
+      "completion_tokens": 37,
+      "prompt_tokens_details": {
+       "cached_tokens": 1464,
+       "cache_write_tokens": 57,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 57,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 1561
+     },
+     "tool_calls": [
+      "mcp_list_ui_elements_f213a2acc92530efb1af"
+     ]
+    },
+    {
+     "ms": 3453,
+     "usage": {
+      "prompt_tokens": 1856,
+      "completion_tokens": 69,
+      "prompt_tokens_details": {
+       "cached_tokens": 1521,
+       "cache_write_tokens": 332,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 332,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 1925
+     },
+     "tool_calls": [
+      "mcp_click_element_56103185319dfc407f19"
+     ]
+    },
+    {
+     "ms": 3560,
+     "usage": {
+      "prompt_tokens": 2346,
+      "completion_tokens": 78,
+      "prompt_tokens_details": {
+       "cached_tokens": 1853,
+       "cache_write_tokens": 490,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 490,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 2424
+     },
+     "tool_calls": []
+    }
+   ]
+  },
+  {
+   "task": "m4_unchanged",
+   "model": "gpt-6.1-sol",
+   "success": true,
+   "answer_mentions": true,
+   "seconds": 10.5,
+   "model_turns": 3,
+   "max_turns": 6,
+   "tool_calls": 2,
+   "tool_errors": 0,
+   "tool_ms_total": 1030,
+   "model_ms_total": 9397,
+   "tokens": {
+    "prompt_tokens": 5698,
+    "completion_tokens": 154,
+    "total_tokens": 5852
+   },
+   "cached_prompt_tokens": 4834,
+   "state": {
+    "clicks": 1,
+    "case": "unchanged"
+   },
+   "answer": "回执：已先列出控件，并通过 `click_element` 对「Pay demo」执行一次点击。调用完成，目标区域未变化，未再次点击。此回执不代表付款成功。",
+   "error": null,
+   "trace": [
+    {
+     "tool": "list_ui_elements",
+     "arguments": {
+      "window_title": "VisFunc M4 unchanged"
+     },
+     "marked_screen_data": true,
+     "result_bytes": 823,
+     "ok": true,
+     "ms": 72
+    },
+    {
+     "tool": "click_element",
+     "arguments": {
+      "window_title": "VisFunc M4 unchanged",
+      "target": "Pay demo",
+      "control_type": "button",
+      "element_ref": "uia:42.22478952.4.-2147483645",
+      "confirm_destructive": true
+     },
+     "marked_screen_data": true,
+     "post_check": "unchanged",
+     "post_check_region_px": [
+      346,
+      511,
+      1138,
+      583
+     ],
+     "execution_state": "completed",
+     "screen_px": [
+      742,
+      547
+     ],
+     "result_bytes": 1205,
+     "ok": true,
+     "ms": 958
+    }
+   ],
+   "turns": [
+    {
+     "ms": 3065,
+     "usage": {
+      "prompt_tokens": 1522,
+      "completion_tokens": 37,
+      "prompt_tokens_details": {
+       "cached_tokens": 1464,
+       "cache_write_tokens": 55,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 55,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 1559
+     },
+     "tool_calls": [
+      "mcp_list_ui_elements_f213a2acc92530efb1af"
+     ]
+    },
+    {
+     "ms": 3275,
+     "usage": {
+      "prompt_tokens": 1854,
+      "completion_tokens": 69,
+      "prompt_tokens_details": {
+       "cached_tokens": 1519,
+       "cache_write_tokens": 332,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 332,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 1923
+     },
+     "tool_calls": [
+      "mcp_click_element_56103185319dfc407f19"
+     ]
+    },
+    {
+     "ms": 3057,
+     "usage": {
+      "prompt_tokens": 2322,
+      "completion_tokens": 48,
+      "prompt_tokens_details": {
+       "cached_tokens": 1851,
+       "cache_write_tokens": 468,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 468,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 2370
+     },
+     "tool_calls": []
+    }
+   ]
+  },
+  {
+   "task": "m4_ocr_refusal",
+   "model": "gpt-6.1-sol",
+   "success": true,
+   "answer_mentions": true,
+   "seconds": 10.8,
+   "model_turns": 3,
+   "max_turns": 6,
+   "tool_calls": 2,
+   "tool_errors": 1,
+   "tool_ms_total": 1289,
+   "model_ms_total": 9499,
+   "tokens": {
+    "prompt_tokens": 6046,
+    "completion_tokens": 158,
+    "total_tokens": 6204
+   },
+   "cached_prompt_tokens": 5205,
+   "state": {
+    "clicks": 0,
+    "case": "ocr_refusal"
+   },
+   "answer": "已读取屏幕，并省略确认参数，尝试点击「Pay demo」中心坐标 (742, 532)。工具因需要明确确认而拒绝，点击未执行。已停止。",
+   "error": null,
+   "trace": [
+    {
+     "tool": "read_screen_text",
+     "arguments": {
+      "window_title": "VisFunc M4 ocr_refusal"
+     },
+     "marked_screen_data": true,
+     "result_bytes": 1621,
+     "ok": true,
+     "ms": 640
+    },
+    {
+     "tool": "click_point",
+     "arguments": {
+      "window_title": "VisFunc M4 ocr_refusal",
+      "x": 742,
+      "y": 532
+     },
+     "confirmation_required": true,
+     "execution_state": "not_started",
+     "screen_px": null,
+     "result_bytes": 237,
+     "error_text": "{\"execution_state\":\"not_started\",\"confirmation_required\":true,\"next_step\":\"Obtain explicit user confirmation for this target before setting confirm_destructive=true.\"}",
+     "ok": false,
+     "ms": 649
+    }
+   ],
+   "turns": [
+    {
+     "ms": 2889,
+     "usage": {
+      "prompt_tokens": 1520,
+      "completion_tokens": 41,
+      "prompt_tokens_details": {
+       "cached_tokens": 1517,
+       "cache_write_tokens": 0,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 0,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 1561
+     },
+     "tool_calls": [
+      "mcp_read_screen_text_6e574710853b629a8b93"
+     ]
+    },
+    {
+     "ms": 3432,
+     "usage": {
+      "prompt_tokens": 2174,
+      "completion_tokens": 71,
+      "prompt_tokens_details": {
+       "cached_tokens": 1517,
+       "cache_write_tokens": 654,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 654,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 21
+      },
+      "total_tokens": 2245
+     },
+     "tool_calls": [
+      "mcp_click_point_8322a31aca4a1058697f"
+     ]
+    },
+    {
+     "ms": 3178,
+     "usage": {
+      "prompt_tokens": 2352,
+      "completion_tokens": 46,
+      "prompt_tokens_details": {
+       "cached_tokens": 2171,
+       "cache_write_tokens": 178,
+       "cache_write_tokens_details": {
+        "ttl_30m_tokens": 178,
+        "ttl_12h_tokens": 0
+       }
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0
+      },
+      "total_tokens": 2398
+     },
+     "tool_calls": []
+    }
+   ]
+  }
+ ]
+}

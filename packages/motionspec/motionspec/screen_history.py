@@ -77,11 +77,14 @@ def _evidence(frame, mask, area):
 class WindowHistory:
     """One worker owns its capture backend. Readers take snapshots and never consume events."""
 
-    def __init__(self, title, area, baseline, duration, fps):
+    def __init__(self, title, area, baseline, duration, fps, target_region=None):
         self.id = uuid4().hex
         self.title, self.area = title, area
         self.duration, self.fps = duration, fps
         self.previous = _preview(baseline) if baseline is not None else None
+        self.target_region = tuple(target_region) if target_region else None
+        self.target_baseline = self._target_crop(baseline)
+        self.target_changed = False
         h, w = self.previous.shape[:2] if self.previous is not None else (1, 1)
         self.motion_counts = np.zeros((math.ceil(h / 12), math.ceil(w / 12)), np.int16)
         self.repeated_samples = 0
@@ -156,7 +159,31 @@ class WindowHistory:
                     self.ui_state = "stopped" if self.stop.is_set() else status
                 slots.release()
 
+    def _target_crop(self, frame):
+        if frame is None or not self.target_region:
+            return None
+        x, y, r, b = self.target_region
+        dx, dy, right, bottom = self.area
+        if not (dx <= x < r <= right and dy <= y < b <= bottom):
+            return None
+        crop = frame[y - dy : b - dy, x - dx : r - dx]
+        scale = min(1.0, 256 / max(r - x, b - y))
+        if scale < 1:
+            return cv2.resize(
+                crop,
+                (max(1, round((r - x) * scale)), max(1, round((b - y) * scale))),
+                interpolation=cv2.INTER_AREA,
+            )
+        return crop.copy()
+
     def sample(self, frame, elapsed_ms):
+        # Latch transient changes inside the exact target. The boxes for OCR are dilated
+        # and can enclose a still button when only nearby pixels changed.
+        local_change = False
+        if self.target_baseline is not None and not self.target_changed:
+            crop = self._target_crop(frame)
+            diff = cv2.absdiff(self.target_baseline, crop)
+            local_change = np.count_nonzero(np.max(diff, axis=2) > 14) >= 4
         current = _preview(frame)
         mask = changed_mask(self.previous, current, 14)
         self.previous = current
@@ -190,6 +217,7 @@ class WindowHistory:
             if self.stop.is_set():
                 return
             self.samples += 1
+            self.target_changed |= local_change
             self.sampled_until_ms = round(elapsed_ms)
             if repeated_box is not None:
                 self.repeated_samples += 1
@@ -315,6 +343,26 @@ class ScreenHistory:
         with self.lock:
             return history_id in self.watches
 
+    def region_changed(self, history_id, region):
+        """Check recorded pixel/control changes without OCR or consuming the client's cursor."""
+        with self.lock:
+            watch = self.watches.get(history_id)
+        if watch is None:
+            return False
+        with watch.lock:
+            if watch.state == "window_changed":
+                return False
+            if watch.target_region == tuple(region) and watch.target_changed:
+                return True
+            return any(
+                region[0] <= change["center_px"][0] < region[2]
+                and region[1] <= change["center_px"][1] < region[3]
+                for event in watch.events
+                if event["kind"] == "controls"
+                for change in event["changes"]
+                if "center_px" in change
+            )
+
     def _discard(self, key):
         with self.lock:
             self._remove(key)
@@ -341,10 +389,11 @@ class ScreenHistory:
         before=None,
         delta=None,
         cleanup=None,
+        target_region=None,
     ):
         if observe is not None and not callable(delta):
             raise ValueError("a control observer requires a delta function")
-        watch = WindowHistory(title, area, frame, duration, fps)
+        watch = WindowHistory(title, area, frame, duration, fps, target_region)
         with self.lock:
             if len(self.watches) >= 4:
                 self._remove(next(iter(self.watches)))
