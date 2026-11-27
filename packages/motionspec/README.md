@@ -48,7 +48,7 @@ Common options:
 | `--start`, `--end` | analyse only this time range (seconds) |
 | `--fps` | required for a directory of images; files are sorted naturally, `1.png`, `2.png`, `10.png` |
 | `--max-dim` | longest side used for analysis, default 960 |
-| `--layout-edges` | opt in to measuring the four visible edges of filled UI panels and tracking displaced neighbours separately. Width and height samples use source pixels. |
+| `--no-layout-edges` | Disable the default four-edge tracker to replay the older algorithm. The tracker measures panel dimensions and displaced neighbours in source pixels. |
 | `--mark-uncertain` | Hide unsupported estimates in the summary and explain the missing evidence. Off by default. [Development comparison](../../bench/results/20261127-uncertainty/report.md) |
 | `--min-area`, `--max-segments` | ignore smaller changes; keep at most this many segments |
 | `--ambient-ms` | how long a region must keep changing to count as ambient, default 3000; 0 turns it off |

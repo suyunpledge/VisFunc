@@ -37,7 +37,7 @@ class _Window:
 
 
 def _plan_windows(
-    scanned: Scan, pad: int, max_window: int, budget: int, layout_edges: bool = False
+    scanned: Scan, pad: int, max_window: int, budget: int, layout_edges: bool = True
 ) -> list[list[_Window]]:
     batches: list[list[_Window]] = []
     width, height = scanned.size
@@ -248,7 +248,7 @@ def analyze(
     sequence_id: str | None = None,
     function_max_frames: int = 64,
     evidence_every_ms: float | None = None,
-    layout_edges: bool = False,
+    layout_edges: bool = True,
     mark_uncertain: bool = False,
 ) -> dict:
     """Analyse a selected range. Export full-size evidence frames when an output is given."""

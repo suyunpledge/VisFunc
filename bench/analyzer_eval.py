@@ -208,7 +208,7 @@ def summarize(rows):
     }
 
 
-def evaluate(source, split, corpus, *, layout_edges=False):
+def evaluate(source, split, corpus, *, layout_edges=True):
     rows = []
     cv2.setNumThreads(1)
     cv2.setRNGSeed(61127)
@@ -260,7 +260,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", choices=("qt", "browser"), required=True)
     parser.add_argument("--split", choices=("dev", "test", "m1-test"), required=True)
-    parser.add_argument("--layout-edges", action="store_true")
+    parser.add_argument("--layout-edges", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--corpus", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()

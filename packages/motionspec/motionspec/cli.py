@@ -46,7 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--max-segments", type=int, default=12)
     a.add_argument("--min-area", type=float, default=120.0, help="ignore changes smaller than this (analysis px^2)")
     a.add_argument("--threshold", type=int, default=12, help="per-pixel change threshold, 0-255")
-    a.add_argument("--layout-edges", action="store_true", help="track resizing panels and pushed neighbours by their edges")
+    a.add_argument("--layout-edges", action=argparse.BooleanOptionalAction, default=True,
+                   help="track resizing panels and pushed neighbours by their edges (default: on)")
     a.add_argument("--mark-uncertain", action="store_true",
                    help="mark unsupported fields and explain their uncertainty in the summary")
     a.add_argument("--no-sheets", action="store_true")
