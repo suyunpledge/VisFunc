@@ -11,7 +11,7 @@ English · [中文](README.zh.md)
 | Model measures the clip with OpenCV in a sandbox | 39.0% | 51.2% | 39 |
 | **Video or sparse frames + VisFunc summary** | **82.7%** | **78.2%** | **69** |
 
-The three models answered once per condition on the same clips. MiMo and Seed received video, GPT received timestamped frames. Each scene score counts the applicable motion fields and the number of animations. Scenes and models have equal weight. Missing fields earn no credit, and failed answers score zero. Actual input token counts varied between the dense-frame and summary conditions. The Qt clips were rendered and the Chrome clips recorded from local test pages. [Benchmark, confidence intervals and raw answers](bench/results/20261127-strong-baselines/report.md)
+This model comparison used the analyzer before four-edge tracking was introduced. The three models answered once per condition on the same clips. MiMo and Seed received video, GPT received timestamped frames. Each scene score counts the applicable motion fields and the number of animations. Scenes and models have equal weight. Missing fields earn no credit, and failed answers score zero. Actual input token counts varied between the dense-frame and summary conditions. The Qt clips were rendered and the Chrome clips recorded from local test pages. [Benchmark, confidence intervals and raw answers](bench/results/20261127-strong-baselines/report.md)
 
 **MiMo and Seed gained the most from the summary.** GPT already scored 91.7% on Chrome with sparse frames and 95.8% with dense frames. Its OpenCV scripts also produced fully correct answers on all nine Chrome clips for which it returned a valid answer. MiMo hit its output limit on 21 dense-frame tasks. These delivery differences matter when a program consumes the result.
 
@@ -41,6 +41,8 @@ Open `slide-out/summary.md`. The card's tracked anchor moves **299.4 px right**.
 Give the model the clip (or timestamped frames) and the contents of `summary.md`. A useful question for this sample is “Which element moved, how far, and what supports each duration?” The adjacent `spec.json` contains the underlying measurements, and the evidence images let you inspect the detected region. [Motion guide](packages/motionspec/README.md)
 
 ### How reliable are the measurements?
+
+On **56 synthetic clips from seven previously untested motion families**, the default analyzer scored **60.8%** (95% scene-bootstrap interval **51.3–69.8%**). All scored fields and the segment count were correct on **17/56** clips. It missed 25 of 88 reference segments and produced one extra. Simultaneously expanding panels scored 95.8%, while staggered rotations scored 2.9%. The archive, design truth and scoring rules were frozen before analysis. A separate eight-clip spring-zoom series repeats a mechanism already present in the project. [Per-family scores, intervals and replay](bench/results/20261127-novel-families/report.md)
 
 On the original analyzer-only holdout, mean scene scores were **69.8% on 30 Qt scenes** and **72.2% on 12 Chrome recordings**. All scored fields and the animation count were correct in 13/30 and 6/12 scenes. These scores compare the analyzer directly with the recorded ground truth. [Analyzer evaluation](docs/analyzer-evaluation-20261127.md)
 

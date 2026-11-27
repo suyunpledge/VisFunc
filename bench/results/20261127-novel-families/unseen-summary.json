@@ -1,0 +1,148 @@
+{
+ "scenes": 56,
+ "objects": 88,
+ "missed_objects": 25,
+ "extra_segments": 1,
+ "scene_macro": {
+  "mean": 0.60777,
+  "ci95": [
+   0.513045,
+   0.697854
+  ]
+ },
+ "all_fields_correct": {
+  "mean": 0.303571,
+  "ci95": [
+   0.178571,
+   0.428571
+  ]
+ },
+ "format_fail": 0,
+ "analyzer_error": 0,
+ "fields": {
+  "start_ms": {
+   "correct": 52,
+   "wrong": 10,
+   "missing": 26,
+   "format_fail": 0,
+   "analyzer_error": 0,
+   "signed_median": 0.0,
+   "absolute_p50_p90": [
+    0.0,
+    100.0
+   ]
+  },
+  "duration_ms": {
+   "correct": 49,
+   "wrong": 13,
+   "missing": 26,
+   "format_fail": 0,
+   "analyzer_error": 0,
+   "signed_median": 0.033,
+   "absolute_p50_p90": [
+    0.033,
+    98.337
+   ]
+  },
+  "direction": {
+   "correct": 22,
+   "wrong": 0,
+   "missing": 10,
+   "format_fail": 0,
+   "analyzer_error": 0
+  },
+  "distance_px": {
+   "correct": 14,
+   "wrong": 8,
+   "missing": 10,
+   "format_fail": 0,
+   "analyzer_error": 0,
+   "signed_median": -0.411,
+   "absolute_p50_p90": [
+    1.503,
+    26.817
+   ]
+  },
+  "easing": {
+   "correct": 48,
+   "wrong": 14,
+   "missing": 26,
+   "format_fail": 0,
+   "analyzer_error": 0
+  },
+  "scale_ratio": {
+   "correct": 8,
+   "wrong": 0,
+   "missing": 0,
+   "format_fail": 0,
+   "analyzer_error": 0,
+   "signed_median": 0.003,
+   "absolute_p50_p90": [
+    0.007,
+    0.012
+   ]
+  },
+  "rotation_deg": {
+   "correct": 4,
+   "wrong": 10,
+   "missing": 18,
+   "format_fail": 0,
+   "analyzer_error": 0,
+   "signed_median": -3.45,
+   "absolute_p50_p90": [
+    9.25,
+    21.21
+   ]
+  },
+  "clip_coverage_delta": {
+   "correct": 0,
+   "wrong": 0,
+   "missing": 8,
+   "format_fail": 0,
+   "analyzer_error": 0
+  },
+  "rgb_from": {
+   "correct": 0,
+   "wrong": 0,
+   "missing": 8,
+   "format_fail": 0,
+   "analyzer_error": 0
+  },
+  "rgb_to": {
+   "correct": 0,
+   "wrong": 0,
+   "missing": 8,
+   "format_fail": 0,
+   "analyzer_error": 0
+  },
+  "width_px": {
+   "correct": 8,
+   "wrong": 0,
+   "missing": 0,
+   "format_fail": 0,
+   "analyzer_error": 0,
+   "signed_median": 0.0,
+   "absolute_p50_p90": [
+    0.0,
+    1.0
+   ]
+  },
+  "height_px": {
+   "correct": 8,
+   "wrong": 0,
+   "missing": 0,
+   "format_fail": 0,
+   "analyzer_error": 0,
+   "signed_median": 0.0,
+   "absolute_p50_p90": [
+    0.5,
+    1.0
+   ]
+  }
+ },
+ "all_correct_count": 17,
+ "all_correct_wilson95": [
+  0.199003,
+  0.433359
+ ]
+}
