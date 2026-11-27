@@ -47,7 +47,7 @@ verdict = check(spec, [{"segment": "s1", "field": "easing", "value": "ease-out"}
 | `--start`、`--end` | 只分析这段时间（秒） |
 | `--fps` | 输入是图片目录时必须给；帧按文件名自然排序，`1.png`、`2.png`、`10.png` |
 | `--max-dim` | 分析时的最长边，默认 960 |
-| `--layout-edges` | 可选。追踪面板四条边，分别测量宽高变化和相邻元素的位移。 |
+| `--no-layout-edges` | 关闭默认启用的四边跟踪，复算旧算法。默认分别测量面板的宽高变化和相邻元素的位移，单位为源像素。 |
 | `--mark-uncertain` | 在摘要中隐去证据不足的估计并写明原因，默认关闭。[开发集对照](../../bench/results/20261127-uncertainty/report.md) |
 | `--min-area`、`--max-segments` | 忽略更小的变化；最多保留几个片段 |
 | `--ambient-ms` | 连续变化多久算"持续变化的区域"，默认 3000，设 0 关闭 |

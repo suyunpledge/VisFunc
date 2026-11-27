@@ -44,7 +44,7 @@ Give the model the clip (or timestamped frames) and the contents of `summary.md`
 
 On the original analyzer-only holdout, mean scene scores were **69.8% on 30 Qt scenes** and **72.2% on 12 Chrome recordings**. All scored fields and the animation count were correct in 13/30 and 6/12 scenes. These scores compare the analyzer directly with the recorded ground truth. [Analyzer evaluation](docs/analyzer-evaluation-20261127.md)
 
-For a panel that resizes and pushes a neighbour, add `--layout-edges` to track the four visible edges and the neighbour's displacement separately. On a fresh holdout using the same scene families, switching it on raised the analyzer score from 70.6% to 91.1% on Qt and from 70.8% to 100% on Chrome. All 16 reflow scenes passed. An earlier Chrome recording still produced an extra segment, and some Qt fades lacked opacity endpoints. [Layout measurements and remaining errors](bench/results/20261127-layout-edges/report.md)
+The default analyzer tracks the four visible edges of a resizing panel and the motion of a displaced neighbour separately. On a fresh holdout from the same families, this raised the scene score from 70.6% to 91.1% on Qt and from 70.8% to 100% on Chrome. All 16 reflow scenes passed. Use `--no-layout-edges` to replay the earlier algorithm. Across 141 frozen clips, 48 scene scores improved and 93 stayed level. An early Chrome paint still counts as an extra segment, and some Qt fades lack opacity endpoints. [Default-tracker replay](bench/results/20261127-default-edges/report.md)
 
 ### What happens when the summary marks a field as uncertain?
 

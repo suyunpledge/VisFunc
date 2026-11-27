@@ -21,7 +21,7 @@ def panel_frames():
 
 def test_reflow_keeps_resized_and_displaced_elements_and_exports_their_evidence(tmp_path):
     pytest.importorskip("svsg.video_functions")
-    spec = analyze(panel_frames(), tmp_path, fps=60, layout_edges=True, functions=True)
+    spec = analyze(panel_frames(), tmp_path, fps=60, functions=True)
     assert validate(spec) == []
     segments = spec["segments"]
     assert len(segments) == 2
@@ -54,3 +54,9 @@ def test_pure_translation_and_clipped_resize_fall_back():
         copy[30:55, 20 + i : 80 + i] = 120
         moving.append(copy)
     assert measure_reflow(moving, times, (0, 0), 1.0, (0, 0, 200, 140), 12) is None
+
+
+def test_opt_out_preserves_original_analyzer():
+    old = analyze(panel_frames(), fps=60, layout_edges=False)
+    assert all(s.get("model") != "layout-edges" for s in old["segments"])
+    assert len(old["segments"]) == 1
