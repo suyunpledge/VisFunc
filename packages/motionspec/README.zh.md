@@ -68,6 +68,8 @@ motionspec settle recording.mp4                                  # 也接受录�
 
 给 Agent 用时，更方便的是常驻的 MCP 服务 `motionspec agent-mcp`：它保留截屏流、OCR 模型和学到的背景区域，提供 `wait_for_settle`、`find_on_screen`（先查 Windows UI Automation，再查 OCR）、`read_screen_text`、`list_ui_elements` 和 `screenshot`；加 `--allow-window 标题` 后还有 `click_element`、`set_field_text`。默认走 stdio，`--http 主机:端口` 改为 HTTP，接 Pledge Keystone 时再加 `--no-images`。截屏装了 mss（`pip install -e ".[capture]"`）时更快。[用法与评测](../../docs/agent-screen-20261122.md)
 
+桌面 MCP 将 OCR 与 UI Automation 取得的文字集中在 `screen_content`，并标出 `_meta["visfunc/untrusted_content"]=true`。这些内容只能作为观察数据。让用户确认敏感点击后再传 `confirm_destructive=true`。回执中的 `post_check` 表示目标区域在派发后的变化。[屏幕工具协议与实例](../../docs/agent-m4-20261127.md)
+
 ## 输出
 
 | 文件 | 内容 |

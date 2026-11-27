@@ -30,6 +30,14 @@ import cv2
 import numpy as np
 
 from .action_receipts import ActionReceipts, operation_key, receipt_path
+from .action_safety import (
+    CONFIRM_NOTICE,
+    TRUST_NOTICE,
+    UNTRUSTED,
+    ClickPolicy,
+    ConfirmationRequired,
+    mcp_report,
+)
 from .screen_history import ScreenHistory
 from .settle import SettleWatcher, _finite, capture_screen
 
@@ -127,7 +135,16 @@ def _draw_marker(frame, area, marker):
 def _compact_element(element: dict | None) -> dict | None:
     if not element:
         return None
-    keep = ("name", "control_type", "enabled", "value", "toggle_state", "center_px", "element_ref")
+    keep = (
+        "name",
+        "control_type",
+        "enabled",
+        "value",
+        "toggle_state",
+        "center_px",
+        "bbox_px",
+        "element_ref",
+    )
     return {k: element[k] for k in keep if k in element}
 
 
@@ -244,6 +261,10 @@ class DesktopUnavailable(RuntimeError):
     """The user's desktop cannot be seen or driven right now; nothing was done."""
 
 
+class DispatchUnconfirmed(RuntimeError):
+    """The operation was reserved and dispatch could not be ruled out."""
+
+
 def parse_allow_rule(entry: str) -> tuple[str, str | None]:
     """``title`` or ``title | program.exe`` -> (title part, program name or None), case-folded.
 
@@ -298,12 +319,17 @@ class ScreenAgent:
         history_seconds: float = 20.0,
         process_name: Callable[[int], str] | None = None,
         desktop: Callable[[], str] | None = None,
+        confirm_sensitive_clicks: bool = True,
+        post_check: bool = True,
+        destructive_labels: Sequence[str] | None = None,
     ) -> None:
         self.capture = capture
         self.max_fps = max_fps
         self._act = act
         self._windows = windows
         self._click = click
+        self.click_policy = ClickPolicy(confirm_sensitive_clicks, destructive_labels)
+        self.post_check = post_check
         # With the real dispatchers the target window can be checked before anything is
         # reserved or sent; injected dispatchers (tests) do their own checks.
         self._real_dispatch = act is None and click is None
@@ -451,7 +477,7 @@ class ScreenAgent:
             frame = None
         return self._start_history(window_title, area, frame, before)
 
-    def _start_history(self, window_title, area, frame, before):
+    def _start_history(self, window_title, area, frame, before, target_region=None):
         from svsg.recognition.ui_elements import release_thread_client
 
         return self.history.start(
@@ -466,6 +492,7 @@ class ScreenAgent:
             before=before,
             delta=_ui_delta,
             cleanup=release_thread_client,
+            target_region=target_region,
         )
 
     def read_screen_history(
@@ -686,7 +713,14 @@ class ScreenAgent:
         return {"query": query, "targets": targets, "ambiguous": len(targets) > 1, "notes": notes}
 
     def _act_on(
-        self, window_title: str, query: str, action: str, *, marker_image=False, **kw
+        self,
+        window_title: str,
+        query: str,
+        action: str,
+        *,
+        marker_image=False,
+        confirm_destructive=False,
+        **kw,
     ) -> dict:
         """Act inside an allowed window, then wait and report the effect in the same call."""
         if not self.allowed_windows:
@@ -694,21 +728,35 @@ class ScreenAgent:
         self.require_desktop()
         if not window_title or not query:
             raise ValueError("window_title and target are required")
-        if self._act is None:
+
+        def dispatch(expected_hwnd):
+            if self._act is not None:
+                return self._act(query, action, title=window_title, **kw)
             from svsg.recognition import ui_elements
 
-            def act(query, action, *, title, **kw):
-                hwnd = ui_elements.find_window(title)
-                actual = ui_elements.window_title(hwnd)
-                self._permit(hwnd, actual)
-                return ui_elements.perform(query, action, hwnd=hwnd, **kw)
+            hwnd = ui_elements.find_window(window_title)
+            if expected_hwnd is not None and expected_hwnd != hwnd:
+                raise ui_elements.ClickTargetChanged("A different window now matches the title.")
+            self._permit(hwnd, ui_elements.window_title(hwnd))
 
-            self._act = act
+            def check(target):
+                self.click_policy.check(
+                    confirm_destructive,
+                    target.get("name"),
+                    target.get("help_text"),
+                    target.get("automation_id"),
+                    unidentified=not target.get("name"),
+                )
+
+            return ui_elements.perform(query, action, hwnd=hwnd, before_click=check, **kw)
+
         return self._with_effect(
             window_title,
-            lambda: self._act(query, action, title=window_title, **kw),
+            dispatch,
             query,
             marker_image=marker_image,
+            confirm_destructive=confirm_destructive,
+            activating=action == "click",
         )
 
     def _dispatch_point(self, title, x, y, *, expected_hwnd=None):
@@ -732,7 +780,15 @@ class ScreenAgent:
             "client_point": done["client_point"],
         }
 
-    def click_point(self, *, window_title: str, x: int, y: int, marker_image: bool = False) -> dict:
+    def click_point(
+        self,
+        *,
+        window_title: str,
+        x: int,
+        y: int,
+        marker_image: bool = False,
+        confirm_destructive: bool = False,
+    ) -> dict:
         """Click at a screen point inside an allowed window, for controls without names."""
         if not self.allowed_windows:
             raise PermissionError("actions are disabled; start the server with --allow-window")
@@ -746,18 +802,31 @@ class ScreenAgent:
             f"({x}, {y})",
             point=(x, y),
             marker_image=marker_image,
+            confirm_destructive=confirm_destructive,
         )
 
-    def click_text(self, *, window_title: str, text: str, marker_image: bool = False) -> dict:
+    def click_text(
+        self,
+        *,
+        window_title: str,
+        text: str,
+        marker_image: bool = False,
+        confirm_destructive: bool = False,
+    ) -> dict:
         """Resolve a unique, visible label on the live window immediately before clicking."""
         if not window_title.strip() or not text.strip():
             raise ValueError("window_title and text are required")
         self.precheck_action(window_title)
         return self._with_effect(
-            window_title, None, text, visible_text=True, marker_image=marker_image
+            window_title,
+            None,
+            text,
+            visible_text=True,
+            marker_image=marker_image,
+            confirm_destructive=confirm_destructive,
         )
 
-    def _text_point(self, title, label, area, hwnd):
+    def _text_point(self, title, label, area, hwnd, *, point=None):
         from svsg.recognition.screen_text import find_text
         from svsg.recognition.ui_elements import ClickTargetChanged
 
@@ -768,7 +837,19 @@ class ScreenAgent:
         offset = interior.start or 0
         for _ in range(2):
             view = frame[interior, interior]
-            hits = find_text(self.reader.read(view), label, exact=True)
+            reading = self.reader.read(view)
+            if point is None:
+                hits = find_text(reading, label, exact=True)
+            else:
+                x = point[0] - area[0] - offset
+                y = point[1] - area[1] - offset
+                hits = [
+                    line
+                    for line in reading["lines"]
+                    if line.get("text", "").strip()
+                    and line["bbox_px"][0] <= x < line["bbox_px"][2]
+                    and line["bbox_px"][1] <= y < line["bbox_px"][3]
+                ]
             sample = next(frames)
             fresh = sample[1]
             if fresh.shape != frame.shape or self.resolve_region(None, title) != area:
@@ -781,9 +862,34 @@ class ScreenAgent:
                     raise ClickTargetChanged("Multiple text matches. Inspect the visible targets.")
                 if hits[0]["low_confidence"]:
                     raise ClickTargetChanged("Low-confidence text match. Inspect the target.")
-                return _offset(hits[0], area[0] + offset, area[1] + offset), sample
+                hit = hits[0]
+                cx, cy = hit["center_px"]
+                context = [
+                    line["text"]
+                    for line in reading["lines"]
+                    if line["bbox_px"][0] <= cx < line["bbox_px"][2]
+                    and line["bbox_px"][1] <= cy < line["bbox_px"][3]
+                ]
+                return _offset(
+                    {**hit, "labels": context}, area[0] + offset, area[1] + offset
+                ), sample
             frame = fresh
         raise ClickTargetChanged("The window kept changing during recognition. Inspect it again.")
+
+    def _controls_at(self, window_title, point):
+        from svsg.recognition.ui_elements import INTERACTIVE
+
+        controls = (self._top_window(window_title) or {}).get("controls", [])
+        x, y = point
+        return [
+            c
+            for c in controls
+            if c.get("control_type") in INTERACTIVE
+            and c["control_type"] != "document"
+            and c.get("bbox_px")
+            and c["bbox_px"][0] <= x < c["bbox_px"][2]
+            and c["bbox_px"][1] <= y < c["bbox_px"][3]
+        ]
 
     def _with_effect(
         self,
@@ -794,15 +900,22 @@ class ScreenAgent:
         point=None,
         visible_text=False,
         marker_image=False,
+        confirm_destructive=False,
+        activating=True,
     ) -> dict:
         """Baseline, act, wait until the window is still, and report what the action did."""
         from svsg.recognition import ui_elements
 
         try:
+            if activating:
+                self.click_policy.check(confirm_destructive, label)
+        except ConfirmationRequired:
+            return self._confirmation_refusal()
+        try:
             area = self.resolve_region(None, window_title)
             before = self._top_window(window_title)
-            expected_hwnd = (before or {}).get("window_id") if visible_text else None
-            if visible_text and expected_hwnd is None and self._click is None:
+            expected_hwnd = (before or {}).get("window_id")
+            if (visible_text or point) and expected_hwnd is None and self._click is None:
                 expected_hwnd = ui_elements.find_window(window_title)
             blocked = window_title.casefold() in self.blocked
             match = None
@@ -828,12 +941,63 @@ class ScreenAgent:
         try:
             if match is not None:
                 point = tuple(match["center_px"])
+            point_box = None
+            if point is not None:
+                # Refresh the control under the cursor after any slow OCR. Check all
+                # overlapping actionable labels, including a control surrounding a text hit.
+                hits = self._controls_at(window_title, point)
+                if (
+                    self.click_policy.enabled
+                    and not confirm_destructive
+                    and not blocked
+                    and not match
+                    and not any(c.get("name") for c in hits)
+                ):
+                    try:
+                        match, sample = self._text_point(
+                            window_title, None, area, expected_hwnd, point=point
+                        )
+                    except Exception as exc:  # The point has no independently identified label.
+                        raise ConfirmationRequired from exc
+                    baseline = self._mark_baseline(area, sample)
+                    hits = self._controls_at(window_title, point)
+                labels = [
+                    c.get(key) for c in hits for key in ("name", "automation_id", "help_text")
+                ]
+                self.click_policy.check(
+                    confirm_destructive,
+                    *labels,
+                    *((match or {}).get("labels", [])),
+                    unidentified=not match and (not hits or any(not c.get("name") for c in hits)),
+                )
+                boxes = [c["bbox_px"] for c in hits]
+                if boxes:
+                    point_box = min(boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
             self.history.finish_window(window_title, area)
             if point is not None:
+                if match is not None:
+                    border = _text_frame_border(expected_hwnd, area)
+                    interior = (
+                        slice(border, -border)
+                        if 0 < 2 * border < min(baseline.shape[:2])
+                        else slice(None)
+                    )
+                    if self.resolve_region(None, window_title) != area or not np.array_equal(
+                        baseline[interior, interior], self.grab(area)[interior, interior]
+                    ):
+                        raise ui_elements.ClickTargetChanged(
+                            "The window changed before dispatch. Inspect it again."
+                        )
                 outcome = self._dispatch_point(window_title, *point, expected_hwnd=expected_hwnd)
             else:
-                outcome = do()
+                outcome = do(expected_hwnd)
+        except ConfirmationRequired:
+            with self._state_lock:
+                self._armed_areas.discard(area)
+            return self._confirmation_refusal()
         except ui_elements.ClickTargetChanged as exc:
+            with self._state_lock:
+                self._armed_areas.discard(area)
             return {"execution_state": "not_started", "next_step": str(exc)}
         report = {
             "execution_state": outcome.get("dispatch_state", "completed"),
@@ -841,6 +1005,10 @@ class ScreenAgent:
             "element_after": _compact_element(outcome.get("after")),
         }
         pos = point or outcome["element"].get("center_px")
+        region = (match or {}).get("bbox_px") or point_box or outcome["element"].get("bbox_px")
+        if region is None and pos is not None:
+            x, y = pos
+            region = [x - 8, y - 8, x + 9, y + 9]
         if match:
             report["text_match"] = {k: match[k] for k in ("text", "bbox_px", "score")}
         if pos is not None:
@@ -859,11 +1027,18 @@ class ScreenAgent:
                     marker["image_error"] = str(exc)
         if self.history_seconds:
             try:
-                report["screen_history"] = self._start_history(window_title, area, baseline, before)
+                report["screen_history"] = self._start_history(
+                    window_title,
+                    area,
+                    baseline,
+                    before,
+                    region if activating and self.post_check else None,
+                )
             except Exception as exc:
                 report["screen_history"] = {"state": "capture_unavailable", "detail": str(exc)}
+        top = None
         try:
-            self._observe_effect(report, window_title, area, before, outcome, blocked)
+            top = self._observe_effect(report, window_title, area, before, outcome, blocked)
         except Exception as exc:  # The side effect already happened, even if its window is gone.
             with self._state_lock:
                 self._armed_areas.discard(area)
@@ -879,7 +1054,73 @@ class ScreenAgent:
             report["next_step"] = (
                 "Button down was posted but release failed. Inspect the window before acting again."
             )
+        if activating and self.post_check:
+            report["post_check"] = "unknown"
+            if region and report["execution_state"] == "completed":
+                try:
+                    if top is None and report["observation_state"] == "failed":
+                        top = self._top_window(window_title)
+                    validated = (
+                        before
+                        and top
+                        and before.get("window_id") is not None
+                        and before["window_id"] == top.get("window_id")
+                        and self.resolve_region(None, window_title) == area
+                    )
+                    if validated:
+                        report["post_check"] = self._post_check(
+                            report, before, top, region, area, baseline
+                        )
+                except Exception:  # Verification failure must preserve the completed dispatch.
+                    pass  # A window may close during verification.
+            if region:
+                report["post_check_region_px"] = list(region)
+            if report["post_check"] != "changed":
+                report.setdefault(
+                    "next_step",
+                    "Inspect the current state. Do not repeat this click based on the post-check.",
+                )
         return report
+
+    @staticmethod
+    def _confirmation_refusal():
+        return {
+            "execution_state": "not_started",
+            "confirmation_required": True,
+            "next_step": CONFIRM_NOTICE,
+        }
+
+    def _post_check(self, report, before, top, region, area, baseline):
+        history_id = report.get("screen_history", {}).get("history_id")
+        if history_id and self.history.region_changed(history_id, region):
+            return "changed"
+        changes = _control_changes(before["controls"], top["controls"], locations=True)
+        if any(
+            region[0] <= change["center_px"][0] < region[2]
+            and region[1] <= change["center_px"][1] < region[3]
+            for change in changes
+            if "center_px" in change
+        ):
+            return "changed"
+        if (
+            baseline is None
+            or report["observation_state"] != "observed"
+            or report["screen"].get("source") == "ui_automation"
+        ):
+            return "unknown"
+        current = self.watchers[area].last_frame
+        x, y, r, b = region
+        if (
+            current is None
+            or baseline.shape != current.shape
+            or not (area[0] <= x < r <= area[2] and area[1] <= y < b <= area[3])
+        ):
+            return "unknown"
+        roi = np.s_[y - area[1] : b - area[1], x - area[0] : r - area[0]]
+        diff = cv2.absdiff(baseline[roi], current[roi])
+        if np.count_nonzero(np.max(diff, axis=2) > 14) >= 4:
+            return "changed"
+        return "unchanged" if report["screen"]["state"] in ("settled", "unchanged") else "unknown"
 
     def _observe_effect(self, report, window_title, area, before, outcome, blocked):
         if blocked:
@@ -918,6 +1159,7 @@ class ScreenAgent:
                 self.last_controls[window_title.casefold()] = top
             report["screen"]["source"] = "ui_automation"
             report["screen"]["note"] = BLOCKED_NOTE
+        return top
 
     def _settle_by_elements(
         self,
@@ -968,7 +1210,10 @@ class ScreenAgent:
                 hwnd = ui_elements.find_window(title)
                 listed = ui_elements.list_elements(hwnd=hwnd)
                 controls = [
-                    _compact_element(e)
+                    {
+                        **_compact_element(e),
+                        **{k: e[k] for k in ("automation_id", "help_text") if k in e},
+                    }
                     for e in _without_caption(listed["elements"], listed["window"]["bbox_px"])
                     if e["control_type"] in ui_elements.INTERACTIVE or e["control_type"] == "text"
                 ]
@@ -988,6 +1233,7 @@ class ScreenAgent:
         control_type: str | None = None,
         element_ref: str | None = None,
         marker_image: bool = False,
+        confirm_destructive: bool = False,
     ) -> dict:
         selector = {"element_ref": element_ref} if element_ref is not None else {}
         return self._act_on(
@@ -996,6 +1242,7 @@ class ScreenAgent:
             "click",
             control_type=control_type,
             marker_image=marker_image,
+            confirm_destructive=confirm_destructive,
             **selector,
         )
 
@@ -1015,7 +1262,7 @@ class ScreenAgent:
             tools = [
                 t for t in tools if t["name"] not in ("watch_screen_changes", "read_screen_history")
             ]
-        return tools
+        return [{**t, "description": t["description"] + " " + TRUST_NOTICE} for t in tools]
 
     def screenshot(
         self,
@@ -1254,6 +1501,14 @@ TOOLS.append(
 
 NO_DESKTOP_TOOLS = {"read_screen_history"}  # reads what was recorded; needs no live desktop
 
+for _tool in TOOLS:
+    if _tool["name"] in ("click_element", "click_text", "click_point"):
+        _tool["inputSchema"]["properties"]["confirm_destructive"] = {
+            "type": "boolean",
+            "default": False,
+            "description": CONFIRM_NOTICE,
+        }
+
 
 class McpServer:
     def __init__(self, agent: ScreenAgent, *, receipts=None, log=None) -> None:
@@ -1291,8 +1546,13 @@ class McpServer:
         if name == "screenshot":
             info, png = self.agent.screenshot(**args)
             return [
-                {"type": "text", "text": json.dumps(info)},
-                {"type": "image", "data": base64.b64encode(png).decode(), "mimeType": "image/png"},
+                {"type": "text", "text": json.dumps(mcp_report(info))},
+                {
+                    "type": "image",
+                    "_meta": UNTRUSTED,
+                    "data": base64.b64encode(png).decode(),
+                    "mimeType": "image/png",
+                },
             ]
         method = {
             "wait_for_settle": self.agent.wait_for_settle,
@@ -1314,15 +1574,24 @@ class McpServer:
         image = report.get("operation_marker", {}).pop("pre_action_png", None)
         event_image = report.pop("event_jpeg", None)
         content = [
-            {"type": "text", "text": json.dumps(report, ensure_ascii=False, separators=(",", ":"))}
+            {
+                "type": "text",
+                "text": json.dumps(mcp_report(report), ensure_ascii=False, separators=(",", ":")),
+            }
         ]
         if image:
-            content.append({"type": "image", "mimeType": "image/png", "data": image})
+            content.append(
+                {"type": "image", "_meta": UNTRUSTED, "mimeType": "image/png", "data": image}
+            )
         if event_image:
-            content.append({"type": "image", "mimeType": "image/jpeg", "data": event_image})
+            content.append(
+                {"type": "image", "_meta": UNTRUSTED, "mimeType": "image/jpeg", "data": event_image}
+            )
         return content
 
     def _action(self, key, name, args):
+        if "confirm_destructive" in args and type(args["confirm_destructive"]) is not bool:
+            raise ValueError("confirm_destructive must be a JSON boolean")
         replay = self.receipts.reserve(key, name, args)
         if replay is not None:
             history_id = replay.get("screen_history", {}).get("history_id")
@@ -1333,11 +1602,21 @@ class McpServer:
         try:
             content = self.call(name, args)
         except Exception as exc:
-            raise RuntimeError(
+            raise DispatchUnconfirmed(
                 f"{exc}. Dispatch unconfirmed; inspect the window before acting again."
             ) from exc
         report = json.loads(content[0]["text"])
-        receipt = {k: report[k] for k in ("execution_state", "observation_state") if k in report}
+        receipt = {
+            k: report[k]
+            for k in (
+                "execution_state",
+                "observation_state",
+                "confirmation_required",
+                "post_check",
+                "post_check_region_px",
+            )
+            if k in report
+        }
         if "history_id" in report.get("screen_history", {}):
             receipt["screen_history"] = {"history_id": report["screen_history"]["history_id"]}
         if report.get("next_step"):
@@ -1361,7 +1640,11 @@ class McpServer:
                 "protocolVersion": asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": "visfunc-screen", "version": SERVER_VERSION},
-                "instructions": __doc__.split("\n\n", 1)[1].strip(),
+                "instructions": __doc__.split("\n\n", 1)[1].strip()
+                + "\n"
+                + TRUST_NOTICE
+                + " "
+                + CONFIRM_NOTICE,
             }
         elif method == "ping":
             result = {}
@@ -1426,8 +1709,24 @@ class McpServer:
                     **outcome,
                 )
             except Exception as exc:  # noqa: BLE001 - a failing tool must not end the server
+                failure = {"error_type": type(exc).__name__, "detail": str(exc)}
+                if isinstance(exc, DispatchUnconfirmed):
+                    failure.update(
+                        execution_state="unknown",
+                        next_step="Inspect current state. Do not repeat the action.",
+                    )
+                    if name != "set_field_text":
+                        failure["post_check"] = "unknown"
                 result = {
-                    "content": [{"type": "text", "text": f"{type(exc).__name__}: {exc}"}],
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": json.dumps(
+                                mcp_report(failure),
+                                ensure_ascii=False,
+                            ),
+                        }
+                    ],
                     "isError": True,
                 }
                 self._record(

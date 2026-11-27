@@ -496,6 +496,7 @@ def perform(
     text: str | None = None,
     control_type: str | None = None,
     element_ref: str | None = None,
+    before_click=None,
 ) -> dict:
     """Act on the best element matching `query` through UI Automation patterns.
 
@@ -548,6 +549,8 @@ def perform(
         ):
             handle = pattern(name, interface)
             if handle is not None:
+                if before_click is not None:
+                    before_click(target)
                 call(handle)
                 done = name
                 break

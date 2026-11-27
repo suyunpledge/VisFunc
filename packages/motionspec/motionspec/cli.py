@@ -149,6 +149,12 @@ def main(argv: list[str] | None = None) -> int:
     am.add_argument("--allow-window", action="append", default=[], metavar="TITLE",
                     help="enable click/text tools in windows titled with TITLE; "
                          "'TITLE | program.exe' also requires that program; repeatable")
+    am.add_argument("--destructive-label", action="append", metavar="LABEL",
+                    help="replace the default sensitive click labels; repeat for each label")
+    am.add_argument("--no-destructive-confirmation", action="store_true",
+                    help="disable the sensitive and unidentified click confirmation policy")
+    am.add_argument("--no-post-check", action="store_true",
+                    help="omit target-region verification from click receipts")
     am.add_argument("--no-images", action="store_true",
                     help="omit the screenshot tool (for clients that pass images as text)")
     am.add_argument("--max-wait-ms", type=float,
@@ -263,7 +269,9 @@ def main(argv: list[str] | None = None) -> int:
             max_wait = 8000.0
         agent = ScreenAgent(max_fps=args.max_fps, allowed_windows=args.allow_window,
                             max_wait_ms=max_wait, images=not args.no_images,
-                            history_seconds=args.history_seconds)
+                            history_seconds=args.history_seconds, destructive_labels=args.destructive_label,
+                            confirm_sensitive_clicks=not args.no_destructive_confirmation,
+                            post_check=not args.no_post_check)
         if args.http:
             host, _, port = args.http.rpartition(":")
             if not host or not port.isdigit():

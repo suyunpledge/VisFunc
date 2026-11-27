@@ -63,6 +63,9 @@ class ActionReceipts:
         return self.db
 
     def reserve(self, key, name, args):
+        confirmed = args.get("confirm_destructive") is True
+        if name in ("click_element", "click_text", "click_point"):
+            args = {k: v for k, v in args.items() if k != "confirm_destructive"}
         canonical = json.dumps([name, args], sort_keys=True, separators=(",", ":"), allow_nan=False)
         fingerprint = hashlib.sha256(canonical.encode()).hexdigest()
         with self.lock:
@@ -86,6 +89,15 @@ class ActionReceipts:
                             "next_step": "Inspect current state. Do not repeat the action.",
                         }
                     )
+                    if (
+                        confirmed
+                        and receipt.get("confirmation_required")
+                        and receipt["execution_state"] == "not_started"
+                    ):
+                        # Promote only an explicitly refused, identical target. A crash during
+                        # the confirmed attempt must replay as unknown, never dispatch again.
+                        db.execute("UPDATE receipts SET receipt=NULL WHERE key=?", (key,))
+                        return None
                     self.counts["replays"] += 1
                     return {**receipt, "replayed": True}
                 if db.execute("SELECT count(*) FROM receipts").fetchone()[0] >= MAX_RECEIPTS:

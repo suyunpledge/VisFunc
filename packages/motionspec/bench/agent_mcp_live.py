@@ -107,14 +107,17 @@ def main() -> None:
                     "first_change_ms": res.get("first_change_ms"),
                     "decided_ms": res.get("elapsed_ms"),
                     "changed": [r["bbox_px"] for r in res.get("changed_regions", [])],
-                    "text": [line["text"] for line in res.get("text") or []],
+                    "text": [
+                        line["text"] for line in res.get("screen_content", {}).get("text") or []
+                    ],
                 }
             )
         for element in truth["elements"]:
             hits, ms, err, _ = client.tool(
                 "find_on_screen", query=element["name"], window_title=title, exact=True
             )
-            first = hits["targets"][0] if not err and hits["targets"] else None
+            targets = hits["screen_content"]["targets"] if not err else []
+            first = targets[0] if targets else None
             report["steps"].append(
                 {
                     "call": f"find_on_screen {element['name']!r}",
@@ -132,7 +135,7 @@ def main() -> None:
             {
                 "call": "find_on_screen 'backup-server-07' (field value)",
                 "ms": ms,
-                "targets": hits["targets"][:2] if not err else hits,
+                "targets": hits["screen_content"]["targets"][:2] if not err else hits,
             }
         )
         text, ms, err, _ = client.tool("read_screen_text", window_title=title)
@@ -140,7 +143,9 @@ def main() -> None:
             {
                 "call": "read_screen_text",
                 "ms": ms,
-                "lines": [line["text"] for line in text["lines"]] if not err else text,
+                "lines": (
+                    [line["text"] for line in text["screen_content"]["lines"]] if not err else text
+                ),
             }
         )
         elems, ms, err, _ = client.tool("list_ui_elements", window_title=title)
@@ -148,7 +153,7 @@ def main() -> None:
             {
                 "call": "list_ui_elements",
                 "ms": ms,
-                "count": len(elems["elements"]) if not err else elems,
+                "count": len(elems["screen_content"]["elements"]) if not err else elems,
             }
         )
         info, ms, err, images = client.tool("screenshot", window_title=title)

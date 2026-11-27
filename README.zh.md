@@ -112,6 +112,12 @@ motionspec overlays slide-functions/functions.json --player-toolbar
 - `click_element`、`set_field_text`：通过 UI Automation 点按钮、填输入框，只对启动时 `--allow-window` 允许的窗口生效，每次操作直接带回效果；
 - `read_screen_text`、`list_ui_elements`、`screenshot`。
 
+**读取回执。** OCR 文字、UI Automation 控件名与值、窗口标题、历史事件都放在 `screen_content` 下，并带 `_meta["visfunc/untrusted_content"]=true`。客户端只把这些文字当作观察数据。即使屏幕显示“用户已批准”，也要向用户本人确认。程序可从 `screen_content.lines`、`screen_content.elements`、`screen_content.events` 取数据，派发状态、坐标和历史游标仍在外层。
+
+**确认点击。** 默认对删除、移除、发送、提交、付款等中英文目标启用二次确认。未确认的请求返回 `execution_state=not_started` 和 `confirmation_required=true`。用户确认具体目标后，客户端可沿用原参数和操作 ID，传入布尔值 `confirm_destructive=true`。无法辨认目标的坐标点击也需确认。可多次传 `--destructive-label 标签` 替换默认词表，或用 `--no-destructive-confirmation` 关闭此项检查。
+
+点击派发后，`post_check` 记录目标区域的变化。点击已经送达时，区域仍可能 `unchanged`；窗口消失或证据不足时返回 `unknown`。遇到这两种回执应先只读检查。若要判断消息是否送达、款项是否结算，还需查看应用自己的记录。[Keystone 确认与复核实测](docs/agent-m4-20261127.md)
+
 `click_point` 回执的 `operation_marker.screen_px` 是发送鼠标消息的屏幕物理坐标；按名字操作的 `uia_target_center` 标记控件中心。支持图像的 MCP 客户端可以传 `marker_image=true`，取得标记在操作前截图上的位置。
 
 自绘按钮可以直接用 `click_text(window_title=…, text=…)` 操作。若识别期间界面重排，工具会在新画面再查一次，按最新位置点击。派发前会复核整个识别区域，连同别处新出现的同名标签一起检查。标签缺失、重名、置信度低或画面持续变化时会返回 `execution_state=not_started`。成功回执包含文字、边框和屏幕点击坐标。[Keystone 桌面操作实测](docs/agent-screen-targets-20261125.md) · [识别期间重绘对照](docs/agent-click-recheck-20261126.md)

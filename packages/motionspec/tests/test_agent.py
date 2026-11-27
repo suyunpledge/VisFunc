@@ -151,7 +151,7 @@ def test_click_text_exact_match_uses_screen_origin_and_deduplicates():
     report = json.loads(rpc(server, "tools/call", args)["result"]["content"][0]["text"])
     assert posted == [("App", 205, 180)]
     assert report["operation_marker"]["screen_px"] == [205, 180]
-    assert report["text_match"]["bbox_px"] == [160, 170, 250, 190]
+    assert report["screen_content"]["text_match"]["bbox_px"] == [160, 170, 250, 190]
     replay = json.loads(rpc(server, "tools/call", args)["result"]["content"][0]["text"])
     assert replay["replayed"] and len(posted) == 1
 
@@ -367,7 +367,9 @@ def test_mcp_tool_calls_and_errors():
     server = McpServer(make()[0])
     ok = rpc(server, "tools/call", {"name": "find_on_screen", "arguments": {"query": "Refresh"}})
     body = json.loads(ok["result"]["content"][0]["text"])
-    assert ok["result"]["isError"] is False and body["targets"][0]["center_px"] == [25, 25]
+    assert ok["result"]["isError"] is False and body["screen_content"]["targets"][0][
+        "center_px"
+    ] == [25, 25]
     shot = rpc(server, "tools/call", {"name": "screenshot", "arguments": {"max_side": 100}})
     assert [c["type"] for c in shot["result"]["content"]] == ["text", "image"]
     bad = rpc(server, "tools/call", {"name": "find_on_screen", "arguments": {"nope": 1}})
@@ -421,6 +423,7 @@ def test_action_reports_its_own_effect_and_new_dialog():
         "control_type": "button",
         "enabled": True,
         "center_px": [1, 2],
+        "bbox_px": [0, 0, 2, 4],
     }
     assert report["screen"]["state"] == "settled"
     assert report["screen"]["text_in_changed_regions"] == [
@@ -496,7 +499,7 @@ def test_click_point_reports_effect_and_needs_permission():
         }
 
     agent, screen, _ = make(click=click, windows=lambda title: None, allowed_windows=["App"])
-    report = agent.click_point(window_title="App", x="210", y=180)
+    report = agent.click_point(window_title="App", x="210", y=180, confirm_destructive=True)
     assert clicks == [("App", 210, 180)]
     assert report["done"] == "click_at '(210, 180)'"
     assert report["operation_marker"] == {
@@ -549,7 +552,7 @@ def test_partial_mouse_dispatch_returns_observe_before_retry():
             "dispatch_state": "partial",
         },
     )
-    report = agent.click_point(window_title="App", x=150, y=100)
+    report = agent.click_point(window_title="App", x=150, y=100, confirm_destructive=True)
     assert report["execution_state"] == "partial"
     assert report["operation_marker"]["kind"] == "posted_mouse_down"
     assert "release failed" in report["next_step"]
@@ -575,7 +578,14 @@ def test_unavailable_history_keeps_successful_action_and_point(monkeypatch):
 
     monkeypatch.setattr(agent, "_start_history", vanished)
     parts = McpServer(agent).call(
-        "click_point", {"window_title": "App", "x": 180, "y": 150, "marker_image": True}
+        "click_point",
+        {
+            "window_title": "App",
+            "x": 180,
+            "y": 150,
+            "marker_image": True,
+            "confirm_destructive": True,
+        },
     )
     assert len(parts) == 1 and calls == [(180, 150)]
     report = json.loads(parts[0]["text"])
@@ -616,7 +626,7 @@ def test_blocked_capture_switches_to_ui_automation():
     [
         ("click_element", {"target": "Add"}),
         ("set_field_text", {"field": "Seats", "text": "7"}),
-        ("click_point", {"x": 200, "y": 180}),
+        ("click_point", {"x": 200, "y": 180, "confirm_destructive": True}),
         ("click_text", {"text": "Saved"}),
     ],
 )
@@ -650,7 +660,10 @@ def test_mcp_returns_completed_receipt_if_post_action_ocr_fails(tool, args):
     assert screen.saved and calls == [1] and not rpc["isError"]
     report = json.loads(rpc["content"][0]["text"])
     assert report["execution_state"] == "completed" and report["observation_state"] == "failed"
-    assert "lost OCR" in report["observation_error"] and "Do not repeat" in report["next_step"]
+    assert (
+        "lost OCR" in report["screen_content"]["observation_error"]
+        and "Do not repeat" in report["next_step"]
+    )
 
 
 def test_blocked_explicit_wait_uses_saved_controls_and_honors_waits():
