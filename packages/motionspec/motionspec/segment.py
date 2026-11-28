@@ -348,7 +348,7 @@ def _scan(source: FrameSource, *, cell: int, threshold: int, min_area: float,
                     )
                     > 0
                 )
-                ref[settled] = blurred[settled]
+                cv2.copyTo(blurred, settled.view(np.uint8), ref)
         times.append(t)
         history.append(blurred)
     regions = ambient.finish(size) if ambient is not None else []

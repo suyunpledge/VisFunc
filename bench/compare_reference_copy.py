@@ -3,12 +3,13 @@
 import argparse
 import hashlib
 import importlib.util
-import inspect
 import json
 import sys
+from contextlib import nullcontext
 from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter_ns
+from unittest.mock import patch
 
 import cv2
 import numpy as np
@@ -17,27 +18,20 @@ from motionspec.frames import FrameSource
 
 
 def collect(path, end_ms):
-    lines, first = inspect.getsourcelines(segment._scan)
-    target = next(first + i for i, s in enumerate(lines) if "ref[settled] = blurred[settled]" in s)
+    original = cv2.copyTo
     pairs = []
+    # The first reference update is made after LAG earlier frames have accumulated.
+    index = segment.LAG
 
-    def capture(code, line):
-        if line == target:
-            state = sys._getframe(1).f_locals
-            if state["frame_id"] % 11 == 0:
-                pairs.append(tuple(state[key].copy() for key in ("ref", "blurred", "settled")))
+    def sample(src, mask, dst):
+        nonlocal index
+        if index % 11 == 0:
+            pairs.append((dst.copy(), src.copy(), mask.astype(bool)))
+        index += 1
+        return original(src, mask, dst)
 
-    mon = sys.monitoring
-    tool = mon.PROFILER_ID
-    mon.use_tool_id(tool, "svsg-reference-samples")
-    try:
-        mon.register_callback(tool, mon.events.LINE, capture)
-        mon.set_local_events(tool, segment._scan.__code__, mon.events.LINE)
+    with patch.object(cv2, "copyTo", sample):
         segment.scan(FrameSource(path, end_ms=end_ms))
-    finally:
-        mon.set_local_events(tool, segment._scan.__code__, 0)
-        mon.register_callback(tool, mon.events.LINE, None)
-        mon.free_tool_id(tool)
     return pairs
 
 
@@ -96,8 +90,14 @@ def scan_outputs(scan):
     )
 
 
-def compare_scans(path, seconds, candidate):
-    implementations = {"numpy": segment, "opencv": candidate}
+def _numpy_update(src, mask, dst):
+    selected = mask.view(np.bool_)
+    dst[selected] = src[selected]
+    return dst
+
+
+def compare_scans(path, seconds, baseline, candidate):
+    implementations = {"numpy": baseline or segment, "opencv": candidate}
     stats = {name: [] for name in implementations}
     truth = None
     for repeat in range(5):
@@ -119,9 +119,13 @@ def compare_scans(path, seconds, candidate):
                 finally:
                     iterator.close()
 
-            start = perf_counter_ns()
-            result = implementations[name].scan(frames())
-            wall = (perf_counter_ns() - start) / 1e6
+            # --candidate alone keeps the original comparison interface after promotion.
+            # An explicit baseline executes the archived scanner, including its old write.
+            fallback = baseline is None and name == "numpy"
+            with patch.object(cv2, "copyTo", _numpy_update) if fallback else nullcontext():
+                start = perf_counter_ns()
+                result = implementations[name].scan(frames())
+                wall = (perf_counter_ns() - start) / 1e6
             encoded = json.dumps(
                 scan_outputs(result), sort_keys=True, separators=(",", ":")
             ).encode()
@@ -142,13 +146,17 @@ if __name__ == "__main__":
     p.add_argument("--seconds", type=float, default=6)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument(
+        "--baseline", type=Path, help="trusted pre-copyTo segment.py from the baseline commit"
+    )
+    p.add_argument(
         "--candidate", type=Path, help="trusted local copy of segment.py with the OpenCV update"
     )
     args = p.parse_args()
     result = [compare(path, args.seconds) for path in args.recordings]
-    if args.candidate:
-        candidate = load_candidate(args.candidate)
+    if args.baseline or args.candidate:
+        baseline = load_candidate(args.baseline) if args.baseline else None
+        candidate = load_candidate(args.candidate) if args.candidate else segment
         for row, path in zip(result, args.recordings, strict=True):
-            row["scan_comparison"] = compare_scans(path, args.seconds, candidate)
+            row["scan_comparison"] = compare_scans(path, args.seconds, baseline, candidate)
     print(result)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

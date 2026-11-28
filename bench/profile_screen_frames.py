@@ -2,15 +2,13 @@
 
 import argparse
 import hashlib
-import inspect
 import json
 import platform
 import subprocess
-import sys
 import threading
 import time
 from collections import defaultdict
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack
 from functools import wraps
 from pathlib import Path
 from unittest.mock import patch
@@ -66,38 +64,9 @@ class Meter:
 
         return measured
 
-    @contextmanager
-    def reference_write(self):
-        # Time the existing NumPy masked assignment without replacing its implementation.
-        source, first = inspect.getsourcelines(segment._scan)
-        line = next(
-            first + i for i, s in enumerate(source) if "ref[settled] = blurred[settled]" in s
-        )
-        start = None
 
-        def event(code, lineno):
-            nonlocal start
-            if start is not None:
-                self.stages["reference_write"] += clock() - start
-                start = None
-            if lineno == line:
-                start = clock()
-
-        mon = sys.monitoring
-        tool = mon.PROFILER_ID
-        mon.use_tool_id(tool, "svsg-profile")
-        try:
-            mon.register_callback(tool, mon.events.LINE, event)
-            mon.set_local_events(tool, segment._scan.__code__, mon.events.LINE)
-            yield
-        finally:
-            mon.set_local_events(tool, segment._scan.__code__, 0)
-            mon.register_callback(tool, mon.events.LINE, None)
-            mon.free_tool_id(tool)
-
-
-def replay(path, end, route, detailed):
-    src = FrameSource(path, end_ms=end)
+def replay(path, end, route, detailed, *, start_ms=None, max_dim=960):
+    src = FrameSource(path, start_ms=start_ms, end_ms=end, max_dim=max_dim)
     meter, rows = Meter(), []
 
     def stream():
@@ -135,22 +104,24 @@ def replay(path, end, route, detailed):
                     patch.object(module, name, meter.wrap(getattr(module, name), stage))
                 )
             if route == "scan":
-                stack.enter_context(meter.reference_write())
+                stack.enter_context(
+                    patch.object(cv2, "copyTo", meter.wrap(cv2.copyTo, "reference_write"))
+                )
         if route == "scan":
             result = segment.scan(stream())
             assert len(result.times) == len(rows)
         else:
-            watch = settle.SettleWatcher()
+            watch = settle.SettleWatcher(max_dim=max_dim)
             for _, t, frame in stream():
                 if watch.push(frame, t):
                     watch.rearm()
     return rows
 
 
-def paced(path, end, route):
+def paced(path, end, route, *, start_ms=None, max_dim=960):
     # The producer decodes all frames on an independent PTS clock. A busy consumer sees
     # only the newest frame; each overwrite is recorded at the handoff, without imputation.
-    source = FrameSource(path, end_ms=end)
+    source = FrameSource(path, start_ms=start_ms, end_ms=end, max_dim=max_dim)
     cv = threading.Condition()
     slot = None
     done = False
@@ -202,7 +173,7 @@ def paced(path, end, route):
         if route == "scan":
             segment.scan(consume())
         else:
-            watch = settle.SettleWatcher()
+            watch = settle.SettleWatcher(max_dim=max_dim)
             for _, t, frame in consume():
                 if watch.push(frame, t):
                     watch.rearm()
