@@ -1,0 +1,100 @@
+{
+  "baseline_commit": "cc5d159",
+  "scans": [
+    {
+      "file": "录屏-20261107-203048.mp4",
+      "frames": 129,
+      "start_ms": 0,
+      "end_ms": 6000,
+      "baseline_sha256": "28f6b68454ca6b88e547d57545dc137db61396656200cdd99dcbe82075f8db18",
+      "merged_sha256": "28f6b68454ca6b88e547d57545dc137db61396656200cdd99dcbe82075f8db18",
+      "matched_previous_report": true
+    },
+    {
+      "file": "docs-scroll.webm",
+      "frames": 151,
+      "start_ms": 0,
+      "end_ms": 6000,
+      "baseline_sha256": "e04fd2019540c5c0d2fd3639695a39fc3a66de6a798d26cde8170968679dd35e",
+      "merged_sha256": "e04fd2019540c5c0d2fd3639695a39fc3a66de6a798d26cde8170968679dd35e",
+      "matched_previous_report": true
+    },
+    {
+      "file": "player.webm",
+      "frames": 151,
+      "start_ms": 0,
+      "end_ms": 6000,
+      "baseline_sha256": "ddf9d529abf4a5c7da1f3bd50a22a44c33db7d4886dcf76de0488612a73e068b",
+      "merged_sha256": "ddf9d529abf4a5c7da1f3bd50a22a44c33db7d4886dcf76de0488612a73e068b",
+      "matched_previous_report": true
+    },
+    {
+      "file": "docs.webm",
+      "frames": 358,
+      "start_ms": 1000,
+      "end_ms": 7000,
+      "baseline_sha256": "5e84f459ecd50ea9b15f22146be5bc0e50410e9906813df65a13c85b08edab53",
+      "merged_sha256": "5e84f459ecd50ea9b15f22146be5bc0e50410e9906813df65a13c85b08edab53",
+      "matched_previous_report": null
+    },
+    {
+      "file": "photo.webm",
+      "frames": 360,
+      "start_ms": 1000,
+      "end_ms": 7000,
+      "baseline_sha256": "e1a1dcdd81a2cbe1b3b9ea405ca9e5180b95680eb0c1b0f75ef2f9ec5c6f3a7f",
+      "merged_sha256": "e1a1dcdd81a2cbe1b3b9ea405ca9e5180b95680eb0c1b0f75ef2f9ec5c6f3a7f",
+      "matched_previous_report": null
+    },
+    {
+      "file": "review.webm",
+      "frames": 359,
+      "start_ms": 1000,
+      "end_ms": 7000,
+      "baseline_sha256": "8512091d7f645a6c1a4d869b7771f8516701df45d50f6fb28cef70e586162067",
+      "merged_sha256": "8512091d7f645a6c1a4d869b7771f8516701df45d50f6fb28cef70e586162067",
+      "matched_previous_report": null
+    }
+  ],
+  "specs": [
+    {
+      "file": "docs.webm",
+      "segments": 1,
+      "options": {
+        "start_ms": 1000,
+        "end_ms": 2400
+      },
+      "baseline_sha256": "0501a80694b8bc9693aaa4cef1597ffd08d2c37a3196377c457b13693144dbce",
+      "merged_sha256": "0501a80694b8bc9693aaa4cef1597ffd08d2c37a3196377c457b13693144dbce"
+    },
+    {
+      "file": "photo.webm",
+      "segments": 1,
+      "options": {
+        "start_ms": 1000,
+        "end_ms": 2400
+      },
+      "baseline_sha256": "e3e8e154b1f2c9f556b234ae7d7bbce9bd81d25950b369879776599ad8510982",
+      "merged_sha256": "e3e8e154b1f2c9f556b234ae7d7bbce9bd81d25950b369879776599ad8510982"
+    },
+    {
+      "file": "review.webm",
+      "segments": 1,
+      "options": {
+        "start_ms": 1000,
+        "end_ms": 2400
+      },
+      "baseline_sha256": "30d47e9dd57f2106b37c2bc59f22b13b6f5e708964dc653cf4761c8222e1e02b",
+      "merged_sha256": "30d47e9dd57f2106b37c2bc59f22b13b6f5e708964dc653cf4761c8222e1e02b"
+    },
+    {
+      "file": "stagger",
+      "segments": 2,
+      "options": {
+        "fps": 60
+      },
+      "baseline_sha256": "4a14f2ec0b2654c0262eccab766e61295d5935dd423b0ac87f77609da7719557",
+      "merged_sha256": "4a14f2ec0b2654c0262eccab766e61295d5935dd423b0ac87f77609da7719557"
+    }
+  ]
+}

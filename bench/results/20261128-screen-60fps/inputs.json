@@ -1,0 +1,92 @@
+{
+  "captures": [
+    {
+      "file": "docs.webm",
+      "sha256": "be604829487621bc48fc769f6f83dc9a8a08bc079528c605967f5159cbbe65bc",
+      "track_rate": 60,
+      "display_surface": "browser",
+      "codec": "video/webm;codecs=H264",
+      "stream": {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "r_frame_rate": "240/1",
+        "avg_frame_rate": "0/0"
+      },
+      "asset": "docs.html",
+      "browser": "158.0.4370.45",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "capture_packets": 513,
+      "capture_duration_s": 8.982,
+      "whole_file_effective_fps": 57.00289467824538,
+      "pacers": "requestAnimationFrame for browser scrolling or image panning; MediaRecorder on native browser tab capture"
+    },
+    {
+      "file": "review.webm",
+      "sha256": "0a84044b1f9595906d6e0851710a8790fd84c03710281cd41d431d5a051cf56c",
+      "track_rate": 60,
+      "display_surface": "browser",
+      "codec": "video/webm;codecs=H264",
+      "stream": {
+        "codec_name": "h264",
+        "width": 2304,
+        "height": 1296,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1"
+      },
+      "asset": "review.html",
+      "browser": "158.0.4370.45",
+      "viewport": [
+        2304,
+        1296
+      ],
+      "capture_packets": 537,
+      "capture_duration_s": 8.985,
+      "whole_file_effective_fps": 59.654980523094046,
+      "pacers": "requestAnimationFrame for browser scrolling or image panning; MediaRecorder on native browser tab capture"
+    },
+    {
+      "file": "photo.webm",
+      "sha256": "81cddfa34fc8ab5871c9089e0068dabebcb8843b682ed8c62fe3773d167344d4",
+      "track_rate": 60,
+      "display_surface": "browser",
+      "codec": "video/webm;codecs=H264",
+      "stream": {
+        "codec_name": "h264",
+        "width": 2560,
+        "height": 1440,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1"
+      },
+      "asset": "img14.jpg",
+      "browser": "158.0.4370.45",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "capture_packets": 541,
+      "capture_duration_s": 8.998,
+      "whole_file_effective_fps": 60.01333629695488,
+      "pacers": "requestAnimationFrame for browser scrolling or image panning; MediaRecorder on native browser tab capture"
+    }
+  ],
+  "compiler": "g++ (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+  "compiler_flags": [
+    "-std=c++17",
+    "-O3",
+    "-march=native",
+    "-shared",
+    "-static-libgcc",
+    "-static-libstdc++"
+  ],
+  "cpp_sha256": "7aafd899e51c32850cc84d4ff6eae6f5e2f3617a0d72d3cb57945ef02b41f8ce",
+  "library_sha256": "d890fb371405f9d414ffc4bfce214b2ad86a499a132e5fbb9fff0efa1d0979d9",
+  "baseline_sha256": "5c51785f437f721d4bfff201836df2cc37b7838b980410ac1fee197a69890e6f",
+  "scanner_sha256": "15f08453a1ffac895633b9126b1711491cdea49f44310695e02b820f92ccf89f",
+  "inputs_zip_sha256": "58a6630ceabcbfb673d6b19cca6aacc065ee28efb4f95f4ea264d201d9a32796",
+  "source_hash_convention": "UTF-8 source with LF line endings; binary files use their exact bytes",
+  "host_cpu": "13th Gen Intel(R) Core(TM) i9-13900HX"
+}

@@ -2,7 +2,6 @@
 
 import numpy as np
 import pytest
-
 from motionspec import analyze, validate
 from motionspec.fit import bezier_ease
 from motionspec.synth import background, card, compose
@@ -98,3 +97,37 @@ def test_contaminated_ambient_bursts_do_not_evict_clean_motion():
     seg = spec["segments"][0]
     assert seg["kind"] == "transform" and seg["confidence"] == "high"
     assert seg["channels"]["translate"]["delta"][0] == pytest.approx(100, abs=3)
+
+
+def test_reference_update_preserves_moving_pixels_and_copies_settled_pixels(monkeypatch):
+    from motionspec import segment
+    from motionspec.frames import FrameSource
+
+    original = segment.cv2.copyTo
+    observed = set()
+
+    def check_copy(source, mask, destination):
+        active = mask != 0
+        expected = destination.copy()
+        expected[active] = source[active]
+        if active.all():
+            observed.add("all")
+        elif active.any():
+            observed.add("mixed")
+        else:
+            observed.add("none")
+        original(source, mask, destination)
+        np.testing.assert_array_equal(destination, expected)
+        return destination
+
+    monkeypatch.setattr(segment.cv2, "copyTo", check_copy)
+    frames = []
+    for i in range(36):
+        frame = np.zeros((79, 113, 3), dtype=np.uint8)
+        if 10 <= i < 20:
+            frame[:40, :47, 1] = (i % 2) * 255
+        elif i >= 20:
+            frame[:] = (i % 2) * 255
+        frames.append(frame)
+    segment.scan(FrameSource(frames, fps=60))
+    assert observed == {"none", "mixed", "all"}
