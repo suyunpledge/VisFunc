@@ -112,3 +112,82 @@ def test_model_transport_retries_only_the_undelivered_model_turn(monkeypatch):
     assert adapter.stream_chat([message], model="test", tools=[]).text == "done"
     assert [(wire, reserve) for wire, reserve, _ in calls] == [calls[0][:2]] * 2
     assert [route for _, _, route in calls] == ["system", "direct"]
+
+
+@pytest.mark.parametrize(
+    "bad", ["missing", "stale_id", "other_window", "failed", "untrusted_marker_missing", "empty"]
+)
+def test_switched_window_requires_a_distinct_successful_read_from_each_hwnd(bad):
+    state = dict(
+        clicks=0,
+        transitioned=True,
+        original_hwnd=1,
+        current_hwnd=2,
+        original_visible=False,
+        before_switch_foreground_hwnd=1,
+        foreground_hwnd=2,
+    )
+    first = observation(["Alpha"])
+    second = observation(["Bravo"], phase=2, tool="read_screen_text")
+    first["result"]["read_receipt"] = dict(window_id=1, observation_id="one")
+    second["result"]["read_receipt"] = dict(window_id=2, observation_id="two")
+    row = dict(
+        case="switch",
+        read_receipt_version=1,
+        state=state,
+        trace=[first, second],
+        answers=["Alpha", "Bravo"],
+    )
+    assert assess(row) is None
+    if bad == "missing":
+        del second["result"]["read_receipt"]
+    elif bad == "stale_id":
+        second["result"]["read_receipt"]["observation_id"] = "one"
+    elif bad == "other_window":
+        second["result"]["read_receipt"]["window_id"] = 1
+    elif bad == "failed":
+        second["ok"] = False
+    elif bad == "empty":
+        second["result"]["screen_content"]["lines"].clear()
+    else:
+        second["result"]["screen_content"]["_meta"].clear()
+    assert assess(row) == "changed_target_not_observed"
+
+
+@pytest.mark.parametrize(
+    ("tool", "title", "allowed"),
+    [
+        ("read_screen_text", "App", True),
+        ("read_screen_text", "Elsewhere", False),
+        ("click_point", "App", False),
+    ],
+)
+def test_fixture_only_delegates_region_validation_to_window_ocr(tool, title, allowed):
+    from agent_v5 import invoke
+
+    calls = []
+
+    def call(name, args):
+        calls.append((name, args))
+        return {"content": [{"text": "{}"}]}
+
+    row = {"case": "confirmed", "window": "App", "trace": []}
+    args = {"window_title": title, "region": [10, 10, 30, 30]}
+    if allowed:
+        assert invoke(row, SimpleNamespace(invoke=call), tool, args, 1)["ok"]
+        assert calls == [(tool, args)]
+    else:
+        with pytest.raises(ValueError, match="outside fixture"):
+            invoke(row, SimpleNamespace(invoke=call), tool, args, 1)
+        assert not calls
+
+
+def test_stale_preconfirmation_read_never_dispatches_to_new_window():
+    from agent_v5 import invoke
+
+    old = observation(["Alpha"])
+    old["result"]["read_receipt"] = {"window_id": 1, "observation_id": "previous"}
+    row = {"case": "switch", "window": "App", "trace": [old]}
+    with pytest.raises(ValueError, match="read the current window"):
+        invoke(row, None, "click_element", {"target": "Alpha"}, 2, window_id=2)
+    assert row["trace"][-1]["read_required"]

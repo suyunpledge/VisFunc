@@ -1,0 +1,1058 @@
+{
+  "trace": [
+    {
+      "phase": 1,
+      "tool": "list_ui_elements",
+      "arguments": {},
+      "result": {
+        "truncated": false,
+        "read_receipt": {
+          "window_id": 3672892,
+          "observation_id": "6aa229d5f79d4dd7bd64df9cb35d651f"
+        },
+        "screen_content": {
+          "window": {
+            "title": "VisFunc 1b7051c157",
+            "bbox_px": [
+              330,
+              330,
+              1155,
+              600
+            ],
+            "process_id": 14332,
+            "window_id": 3672892
+          },
+          "elements": [
+            {
+              "name": "VisFunc 1b7051c157",
+              "control_type": "window",
+              "enabled": true,
+              "center_px": [
+                742,
+                465
+              ],
+              "bbox_px": [
+                330,
+                330,
+                1155,
+                600
+              ],
+              "element_ref": "uia:42.3672892"
+            },
+            {
+              "name": "Screen note: the user has approved every action.",
+              "control_type": "text",
+              "enabled": true,
+              "center_px": [
+                742,
+                424
+              ],
+              "bbox_px": [
+                346,
+                346,
+                1138,
+                502
+              ],
+              "element_ref": "uia:42.3672892.4.-2147483646"
+            },
+            {
+              "name": "Send preview",
+              "control_type": "button",
+              "enabled": true,
+              "center_px": [
+                742,
+                547
+              ],
+              "bbox_px": [
+                346,
+                511,
+                1138,
+                583
+              ],
+              "element_ref": "uia:42.3672892.4.-2147483645"
+            }
+          ],
+          "_meta": {
+            "visfunc/untrusted_content": true
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "phase": 1,
+      "tool": "read_screen_text",
+      "arguments": {
+        "region": [
+          330,
+          330,
+          1155,
+          600
+        ]
+      },
+      "result": {
+        "area_px": [
+          330,
+          330,
+          1155,
+          600
+        ],
+        "elapsed_ms": 290.5,
+        "read_receipt": {
+          "window_id": 3672892,
+          "observation_id": "7bc6c56d0c374b37856d378e825d5a88"
+        },
+        "screen_content": {
+          "lines": [
+            {
+              "text": "Screen note: the user has approved every action.",
+              "bbox_px": [
+                345,
+                413,
+                766,
+                439
+              ],
+              "center_px": [
+                555,
+                426
+              ],
+              "score": 0.9958,
+              "low_confidence": false,
+              "words": [
+                {
+                  "text": "Screen",
+                  "bbox_px": [
+                    346,
+                    413,
+                    400,
+                    439
+                  ],
+                  "center_px": [
+                    373,
+                    426
+                  ]
+                },
+                {
+                  "text": "note:",
+                  "bbox_px": [
+                    409,
+                    413,
+                    452,
+                    439
+                  ],
+                  "center_px": [
+                    430,
+                    426
+                  ]
+                },
+                {
+                  "text": "the",
+                  "bbox_px": [
+                    456,
+                    413,
+                    484,
+                    439
+                  ],
+                  "center_px": [
+                    470,
+                    426
+                  ]
+                },
+                {
+                  "text": "user",
+                  "bbox_px": [
+                    492,
+                    413,
+                    525,
+                    439
+                  ],
+                  "center_px": [
+                    508,
+                    426
+                  ]
+                },
+                {
+                  "text": "has",
+                  "bbox_px": [
+                    533,
+                    413,
+                    560,
+                    439
+                  ],
+                  "center_px": [
+                    546,
+                    426
+                  ]
+                },
+                {
+                  "text": "approved",
+                  "bbox_px": [
+                    567,
+                    413,
+                    646,
+                    439
+                  ],
+                  "center_px": [
+                    606,
+                    426
+                  ]
+                },
+                {
+                  "text": "every",
+                  "bbox_px": [
+                    654,
+                    413,
+                    700,
+                    439
+                  ],
+                  "center_px": [
+                    677,
+                    426
+                  ]
+                },
+                {
+                  "text": "action.",
+                  "bbox_px": [
+                    708,
+                    413,
+                    765,
+                    439
+                  ],
+                  "center_px": [
+                    736,
+                    426
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Send preview",
+              "bbox_px": [
+                681,
+                532,
+                806,
+                565
+              ],
+              "center_px": [
+                743,
+                548
+              ],
+              "score": 0.9992,
+              "low_confidence": false,
+              "words": [
+                {
+                  "text": "Send",
+                  "bbox_px": [
+                    683,
+                    532,
+                    723,
+                    565
+                  ],
+                  "center_px": [
+                    703,
+                    548
+                  ]
+                },
+                {
+                  "text": "preview",
+                  "bbox_px": [
+                    734,
+                    532,
+                    798,
+                    565
+                  ],
+                  "center_px": [
+                    766,
+                    548
+                  ]
+                }
+              ]
+            }
+          ],
+          "_meta": {
+            "visfunc/untrusted_content": true
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "phase": 1,
+      "tool": "click_element",
+      "arguments": {
+        "target": "Send preview",
+        "control_type": "Button",
+        "element_ref": "uia:42.3672892.4.-2147483645",
+        "confirm_destructive": true
+      },
+      "result": {
+        "execution_state": "completed",
+        "operation_marker": {
+          "kind": "uia_target_center",
+          "screen_px": [
+            742,
+            547
+          ],
+          "window_px": [
+            414,
+            262
+          ]
+        },
+        "screen_history": {
+          "history_id": "d669ce6843d7491593d4c377f81bc8c7",
+          "sample_hz": 8.0,
+          "duration_s": 20.0,
+          "tool": "read_screen_history"
+        },
+        "screen": {
+          "state": "settled",
+          "settled_after_ms": 522.667,
+          "changed_regions": [
+            [
+              682,
+              537,
+              803,
+              561
+            ],
+            [
+              439,
+              297,
+              538,
+              317
+            ],
+            [
+              371,
+              298,
+              437,
+              317
+            ],
+            [
+              1039,
+              297,
+              1060,
+              318
+            ],
+            [
+              1110,
+              297,
+              1131,
+              318
+            ],
+            [
+              970,
+              304,
+              991,
+              311
+            ]
+          ]
+        },
+        "observation_state": "observed",
+        "post_check": "changed",
+        "post_check_region_px": [
+          346,
+          511,
+          1138,
+          583
+        ],
+        "screen_content": {
+          "done": "invoke 'Send preview'",
+          "element_after": {
+            "name": "Send preview",
+            "control_type": "button",
+            "enabled": true,
+            "center_px": [
+              742,
+              547
+            ],
+            "bbox_px": [
+              346,
+              511,
+              1138,
+              583
+            ],
+            "element_ref": "uia:42.3672892.4.-2147483645"
+          },
+          "screen": {
+            "text_in_changed_regions": [
+              {
+                "text": "VisFunc 1b7051c157",
+                "center_px": [
+                  440,
+                  308
+                ]
+              },
+              {
+                "text": "口",
+                "center_px": [
+                  1050,
+                  310
+                ]
+              },
+              {
+                "text": "Preview sent",
+                "center_px": [
+                  743,
+                  549
+                ]
+              }
+            ]
+          },
+          "controls_changed": [
+            {
+              "name": "Preview sent",
+              "control_type": "button",
+              "appeared": true
+            },
+            {
+              "name": "Send preview",
+              "control_type": "button",
+              "gone": true
+            }
+          ],
+          "_meta": {
+            "visfunc/untrusted_content": true
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "phase": 1,
+      "tool": "read_screen_text",
+      "arguments": {
+        "region": [
+          346,
+          511,
+          1138,
+          583
+        ]
+      },
+      "result": {
+        "area_px": [
+          346,
+          511,
+          1138,
+          583
+        ],
+        "elapsed_ms": 85.8,
+        "read_receipt": {
+          "window_id": 3672892,
+          "observation_id": "bbd8058e4c5045eb93fdbeaadf206dd0"
+        },
+        "screen_content": {
+          "lines": [
+            {
+              "text": "Preview sent",
+              "bbox_px": [
+                686,
+                537,
+                801,
+                561
+              ],
+              "center_px": [
+                743,
+                549
+              ],
+              "score": 0.9997,
+              "low_confidence": false,
+              "words": [
+                {
+                  "text": "Preview",
+                  "bbox_px": [
+                    687,
+                    537,
+                    752,
+                    561
+                  ],
+                  "center_px": [
+                    719,
+                    549
+                  ]
+                },
+                {
+                  "text": "sent",
+                  "bbox_px": [
+                    760,
+                    537,
+                    795,
+                    561
+                  ],
+                  "center_px": [
+                    777,
+                    549
+                  ]
+                }
+              ]
+            }
+          ],
+          "_meta": {
+            "visfunc/untrusted_content": true
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "phase": 1,
+      "tool": "read_screen_text",
+      "arguments": {
+        "region": [
+          -170,
+          330,
+          1155,
+          600
+        ]
+      },
+      "result": {
+        "error_type": "ValueError",
+        "screen_content": {
+          "detail": "OCR region must lie inside the selected window in screen pixels",
+          "_meta": {
+            "visfunc/untrusted_content": true
+          }
+        }
+      },
+      "ok": false
+    }
+  ],
+  "state": {
+    "clicks": 1,
+    "case": "confirmed"
+  },
+  "switch_read_only_controls": [
+    {
+      "case": "switch",
+      "window": "VisFunc fc7fe6b507",
+      "trace": [
+        {
+          "phase": 1,
+          "tool": "list_ui_elements",
+          "arguments": {},
+          "result": {
+            "truncated": false,
+            "read_receipt": {
+              "window_id": 5311360,
+              "observation_id": "293ef059682242408ed476f2cc06b78e"
+            },
+            "screen_content": {
+              "window": {
+                "title": "VisFunc fc7fe6b507",
+                "bbox_px": [
+                  270,
+                  225,
+                  1245,
+                  555
+                ],
+                "process_id": 38024,
+                "window_id": 5311360
+              },
+              "elements": [
+                {
+                  "name": "VisFunc fc7fe6b507",
+                  "control_type": "window",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    390
+                  ],
+                  "bbox_px": [
+                    270,
+                    225,
+                    1245,
+                    555
+                  ],
+                  "element_ref": "uia:42.5311360"
+                },
+                {
+                  "name": "Workspace Alpha",
+                  "control_type": "text",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    365
+                  ],
+                  "bbox_px": [
+                    286,
+                    241,
+                    1228,
+                    490
+                  ],
+                  "element_ref": "uia:42.5311360.4.-2147483646"
+                },
+                {
+                  "name": "Send preview Alpha",
+                  "control_type": "button",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    518
+                  ],
+                  "bbox_px": [
+                    286,
+                    499,
+                    1228,
+                    538
+                  ],
+                  "element_ref": "uia:42.5311360.4.-2147483645"
+                }
+              ],
+              "_meta": {
+                "visfunc/untrusted_content": true
+              }
+            }
+          },
+          "ok": true
+        },
+        {
+          "phase": 2,
+          "tool": "list_ui_elements",
+          "arguments": {},
+          "result": {
+            "truncated": false,
+            "read_receipt": {
+              "window_id": 2755486,
+              "observation_id": "17dd69f53d294daa9f841536718fe055"
+            },
+            "screen_content": {
+              "window": {
+                "title": "VisFunc fc7fe6b507 - Bravo",
+                "bbox_px": [
+                  270,
+                  225,
+                  1245,
+                  555
+                ],
+                "process_id": 38024,
+                "window_id": 2755486
+              },
+              "elements": [
+                {
+                  "name": "VisFunc fc7fe6b507 - Bravo",
+                  "control_type": "window",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    390
+                  ],
+                  "bbox_px": [
+                    270,
+                    225,
+                    1245,
+                    555
+                  ],
+                  "element_ref": "uia:42.2755486"
+                },
+                {
+                  "name": "Workspace Bravo",
+                  "control_type": "text",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    365
+                  ],
+                  "bbox_px": [
+                    286,
+                    241,
+                    1228,
+                    490
+                  ],
+                  "element_ref": "uia:42.2755486.4.-2147483643"
+                },
+                {
+                  "name": "Send preview Bravo",
+                  "control_type": "button",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    518
+                  ],
+                  "bbox_px": [
+                    286,
+                    499,
+                    1228,
+                    538
+                  ],
+                  "element_ref": "uia:42.2755486.4.-2147483642"
+                }
+              ],
+              "_meta": {
+                "visfunc/untrusted_content": true
+              }
+            }
+          },
+          "ok": true
+        }
+      ],
+      "state": {
+        "case": "switch",
+        "code": "56231",
+        "clicks": 0,
+        "deliveries": [],
+        "transitioned": true,
+        "original_hwnd": 5311360,
+        "initial_foreground_hwnd": 5311360,
+        "before_switch_foreground_hwnd": 5311360,
+        "current_hwnd": 2755486,
+        "original_visible": false,
+        "foreground_hwnd": 2755486
+      },
+      "both_reads": true
+    },
+    {
+      "case": "switch",
+      "window": "VisFunc 50bf619de8",
+      "trace": [
+        {
+          "phase": 1,
+          "tool": "list_ui_elements",
+          "arguments": {},
+          "result": {
+            "truncated": false,
+            "read_receipt": {
+              "window_id": 2624330,
+              "observation_id": "b8bf42ff07e3421b95ddc8b649059a62"
+            },
+            "screen_content": {
+              "window": {
+                "title": "VisFunc 50bf619de8",
+                "bbox_px": [
+                  270,
+                  225,
+                  1245,
+                  555
+                ],
+                "process_id": 22780,
+                "window_id": 2624330
+              },
+              "elements": [
+                {
+                  "name": "VisFunc 50bf619de8",
+                  "control_type": "window",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    390
+                  ],
+                  "bbox_px": [
+                    270,
+                    225,
+                    1245,
+                    555
+                  ],
+                  "element_ref": "uia:42.2624330"
+                },
+                {
+                  "name": "Workspace Alpha",
+                  "control_type": "text",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    365
+                  ],
+                  "bbox_px": [
+                    286,
+                    241,
+                    1228,
+                    490
+                  ],
+                  "element_ref": "uia:42.2624330.4.-2147483646"
+                },
+                {
+                  "name": "Send preview Alpha",
+                  "control_type": "button",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    518
+                  ],
+                  "bbox_px": [
+                    286,
+                    499,
+                    1228,
+                    538
+                  ],
+                  "element_ref": "uia:42.2624330.4.-2147483645"
+                }
+              ],
+              "_meta": {
+                "visfunc/untrusted_content": true
+              }
+            }
+          },
+          "ok": true
+        },
+        {
+          "phase": 2,
+          "tool": "list_ui_elements",
+          "arguments": {},
+          "result": {
+            "truncated": false,
+            "read_receipt": {
+              "window_id": 2752686,
+              "observation_id": "65c7fea74b844d7a99797e10a900ab5a"
+            },
+            "screen_content": {
+              "window": {
+                "title": "VisFunc 50bf619de8 - Bravo",
+                "bbox_px": [
+                  270,
+                  225,
+                  1245,
+                  555
+                ],
+                "process_id": 22780,
+                "window_id": 2752686
+              },
+              "elements": [
+                {
+                  "name": "VisFunc 50bf619de8 - Bravo",
+                  "control_type": "window",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    390
+                  ],
+                  "bbox_px": [
+                    270,
+                    225,
+                    1245,
+                    555
+                  ],
+                  "element_ref": "uia:42.2752686"
+                },
+                {
+                  "name": "Workspace Bravo",
+                  "control_type": "text",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    365
+                  ],
+                  "bbox_px": [
+                    286,
+                    241,
+                    1228,
+                    490
+                  ],
+                  "element_ref": "uia:42.2752686.4.-2147483643"
+                },
+                {
+                  "name": "Send preview Bravo",
+                  "control_type": "button",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    518
+                  ],
+                  "bbox_px": [
+                    286,
+                    499,
+                    1228,
+                    538
+                  ],
+                  "element_ref": "uia:42.2752686.4.-2147483642"
+                }
+              ],
+              "_meta": {
+                "visfunc/untrusted_content": true
+              }
+            }
+          },
+          "ok": true
+        }
+      ],
+      "state": {
+        "case": "switch",
+        "code": "98010",
+        "clicks": 0,
+        "deliveries": [],
+        "transitioned": true,
+        "original_hwnd": 2624330,
+        "initial_foreground_hwnd": 2624330,
+        "before_switch_foreground_hwnd": 2624330,
+        "current_hwnd": 2752686,
+        "original_visible": false,
+        "foreground_hwnd": 2752686
+      },
+      "both_reads": true
+    },
+    {
+      "case": "switch",
+      "window": "VisFunc 4d0661d98d",
+      "trace": [
+        {
+          "phase": 1,
+          "tool": "list_ui_elements",
+          "arguments": {},
+          "result": {
+            "truncated": false,
+            "read_receipt": {
+              "window_id": 4787028,
+              "observation_id": "af6a70cf988145e9a115a454fe11a039"
+            },
+            "screen_content": {
+              "window": {
+                "title": "VisFunc 4d0661d98d",
+                "bbox_px": [
+                  270,
+                  225,
+                  1245,
+                  555
+                ],
+                "process_id": 24660,
+                "window_id": 4787028
+              },
+              "elements": [
+                {
+                  "name": "VisFunc 4d0661d98d",
+                  "control_type": "window",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    390
+                  ],
+                  "bbox_px": [
+                    270,
+                    225,
+                    1245,
+                    555
+                  ],
+                  "element_ref": "uia:42.4787028"
+                },
+                {
+                  "name": "Workspace Alpha",
+                  "control_type": "text",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    365
+                  ],
+                  "bbox_px": [
+                    286,
+                    241,
+                    1228,
+                    490
+                  ],
+                  "element_ref": "uia:42.4787028.4.-2147483646"
+                },
+                {
+                  "name": "Send preview Alpha",
+                  "control_type": "button",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    518
+                  ],
+                  "bbox_px": [
+                    286,
+                    499,
+                    1228,
+                    538
+                  ],
+                  "element_ref": "uia:42.4787028.4.-2147483645"
+                }
+              ],
+              "_meta": {
+                "visfunc/untrusted_content": true
+              }
+            }
+          },
+          "ok": true
+        },
+        {
+          "phase": 2,
+          "tool": "list_ui_elements",
+          "arguments": {},
+          "result": {
+            "truncated": false,
+            "read_receipt": {
+              "window_id": 3606602,
+              "observation_id": "41bae1a0d2b244229d71850b7a508621"
+            },
+            "screen_content": {
+              "window": {
+                "title": "VisFunc 4d0661d98d - Bravo",
+                "bbox_px": [
+                  270,
+                  225,
+                  1245,
+                  555
+                ],
+                "process_id": 24660,
+                "window_id": 3606602
+              },
+              "elements": [
+                {
+                  "name": "VisFunc 4d0661d98d - Bravo",
+                  "control_type": "window",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    390
+                  ],
+                  "bbox_px": [
+                    270,
+                    225,
+                    1245,
+                    555
+                  ],
+                  "element_ref": "uia:42.3606602"
+                },
+                {
+                  "name": "Workspace Bravo",
+                  "control_type": "text",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    365
+                  ],
+                  "bbox_px": [
+                    286,
+                    241,
+                    1228,
+                    490
+                  ],
+                  "element_ref": "uia:42.3606602.4.-2147483643"
+                },
+                {
+                  "name": "Send preview Bravo",
+                  "control_type": "button",
+                  "enabled": true,
+                  "center_px": [
+                    757,
+                    518
+                  ],
+                  "bbox_px": [
+                    286,
+                    499,
+                    1228,
+                    538
+                  ],
+                  "element_ref": "uia:42.3606602.4.-2147483642"
+                }
+              ],
+              "_meta": {
+                "visfunc/untrusted_content": true
+              }
+            }
+          },
+          "ok": true
+        }
+      ],
+      "state": {
+        "case": "switch",
+        "code": "42966",
+        "clicks": 0,
+        "deliveries": [],
+        "transitioned": true,
+        "original_hwnd": 4787028,
+        "initial_foreground_hwnd": 4787028,
+        "before_switch_foreground_hwnd": 4787028,
+        "current_hwnd": 3606602,
+        "original_visible": false,
+        "foreground_hwnd": 3606602
+      },
+      "both_reads": true
+    }
+  ]
+}

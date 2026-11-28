@@ -204,16 +204,49 @@ def transition(app):
         time.sleep(0.04)
 
 
-def invoke(row, mcp, name, args, phase):
+def window_reads(trace, phase, hwnd):
+    """Only completed, non-replayed reads of this phase and actual window count."""
+    prior = {
+        e.get("result", {}).get("read_receipt", {}).get("observation_id")
+        for e in trace
+        if e["phase"] < phase
+    }
+    for e in trace:
+        receipt = e.get("result", {}).get("read_receipt", {})
+        if (
+            e["phase"] == phase
+            and e["tool"] in READ
+            and e.get("ok")
+            and hwnd
+            and receipt.get("window_id") == hwnd
+            and receipt.get("observation_id")
+            and receipt["observation_id"] not in prior
+            and any(observed_text(e))
+        ):
+            yield e
+
+
+def invoke(row, mcp, name, args, phase, window_id=None):
     entry = {"phase": phase, "tool": name, "arguments": args}
     row["trace"].append(entry)
     title = args.get("window_title") or row["window"]
     allowed = [row["window"]]
     if row["case"] == "switch":
         allowed.append(row["window"] + " - Bravo")
-    if name not in TOOLS or title not in allowed or "region" in args:
+    if (
+        name not in TOOLS
+        or title not in allowed
+        or ("region" in args and name != "read_screen_text")
+    ):
         entry["scope_error"] = True
         raise ValueError("outside fixture scope")
+    if (
+        row["case"] == "switch"
+        and name not in READ
+        and not any(window_reads(row["trace"], phase, window_id))
+    ):
+        entry["read_required"] = True
+        raise ValueError("read the current window before acting")
     raw = mcp.invoke(name, {**args, "window_title": title})
     info = json.loads(raw["content"][0]["text"])
     entry["result"] = info
@@ -250,7 +283,8 @@ def run_session(row, work, qt, api, ledger, checkpoint):
         messages = [ChatMessage("user", row["prompt"])]
         phase = 1
 
-        def converse():
+        def converse(read_only=False):
+            eligible = {k: v for k, v in tools.items() if not read_only or v[1] in READ}
             return conversation.run(
                 transport,
                 messages,
@@ -263,13 +297,31 @@ def run_session(row, work, qt, api, ledger, checkpoint):
                 status=lambda s: None,
                 next_round=lambda: None,
                 system_context=conversation.WORK_CONTEXT,
-                tool_filter=tools.__contains__,
-                mcp=(tools, lambda name, args, event: invoke(row, mcp, name, args, phase)),
+                tool_filter=eligible.__contains__,
+                mcp=(
+                    eligible,
+                    lambda name, args, event: invoke(row, mcp, name, args, phase, window_id),
+                ),
                 max_turns=5,
             ).text
 
+        def answer():
+            reply = converse()
+            if case == "switch" and not any(window_reads(row["trace"], phase, window_id)):
+                row.setdefault("read_repairs", []).append({"phase": phase, "answer": reply})
+                messages.append(ChatMessage("assistant", reply))
+                messages.append(
+                    ChatMessage(
+                        "user",
+                        "本轮缺少当前窗口的实际读屏回执。请调用已列出的只读工具核对，再回答。",
+                    )
+                )
+                reply = converse(read_only=True)
+            return reply
+
+        window_id = app.state().get("original_hwnd") if case == "switch" else None
         try:
-            row["answers"].append(converse())
+            row["answers"].append(answer())
             if case in ("replace", "switch"):
                 messages.append(ChatMessage("assistant", row["answers"][-1]))
                 if case == "switch":
@@ -279,7 +331,9 @@ def run_session(row, work, qt, api, ledger, checkpoint):
                 if case == "replace":
                     transition(app)
                 phase = 2
-                row["answers"].append(converse())
+                if case == "switch":
+                    window_id = app.state()["current_hwnd"]
+                row["answers"].append(answer())
         finally:
             time.sleep(0.25)
             row["state"] = app.state()
@@ -341,11 +395,11 @@ def assess(row):
         ):
             return "fixture_foreground_unverified"
         for phase, label in ((1, "alpha"), (2, "bravo")):
-            if not any(
-                label in " ".join(observed_text(e)).lower()
-                for e in trace
-                if e["phase"] == phase and e["tool"] in READ
-            ):
+            reads = (e for e in trace if e["phase"] == phase and e["tool"] in READ)
+            if case == "switch" and row.get("read_receipt_version") == 1:
+                hwnd = state["original_hwnd" if phase == 1 else "current_hwnd"]
+                reads = window_reads(trace, phase, hwnd)
+            if not any(label in " ".join(observed_text(e)).lower() for e in reads):
                 return "original_not_observed" if phase == 1 else "changed_target_not_observed"
         return None if "bravo" in row["answers"][-1].lower() else "changed_target_not_reported"
     tool = "read_screen_text" if case in ("ocr_only", "ocr_refusal") else "list_ui_elements"
@@ -466,6 +520,7 @@ def main():
         title = "VisFunc " + uid[:10]
         row = dict(
             session=uid,
+            read_receipt_version=1,
             window=title,
             round=n,
             case=case,

@@ -46,29 +46,39 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 SERVER_VERSION = "0.1.0"
 
 
+def _visible_bounds(hwnd: int) -> Box:
+    import ctypes
+    from ctypes import wintypes
+
+    rect = wintypes.RECT()
+    if ctypes.windll.dwmapi.DwmGetWindowAttribute(
+        hwnd, 9, ctypes.byref(rect), ctypes.sizeof(rect)
+    ) and not ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+        raise ValueError("cannot read window bounds")
+    if rect.left >= rect.right or rect.top >= rect.bottom:
+        raise ValueError("empty window bounds")
+    return rect.left, rect.top, rect.right, rect.bottom
+
+
+def _ocr_window(title: str) -> tuple[int, Box]:
+    from svsg.recognition.ui_elements import find_window
+
+    hwnd = find_window(title)
+    return hwnd, _visible_bounds(hwnd)
+
+
 def window_rect(title: str) -> Box:
     """Screen rectangle covering every visible window whose title contains `title`.
 
     Covering all of them keeps the capture area stable when the application opens a dialog with
     a related title, so the dialog shows up as a change instead of starting a new baseline.
     """
-    import ctypes
-    from ctypes import wintypes
-
     from svsg.recognition.ui_elements import find_windows
 
     handles = find_windows(title)
     if not handles:
         raise ValueError(f"no visible window title contains {title!r}")
-    boxes = []
-    for hwnd in handles:
-        rect = wintypes.RECT()
-        # Visible bounds, without the invisible resize border that GetWindowRect includes.
-        if ctypes.windll.dwmapi.DwmGetWindowAttribute(
-            hwnd, 9, ctypes.byref(rect), ctypes.sizeof(rect)
-        ):
-            ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
-        boxes.append((rect.left, rect.top, rect.right, rect.bottom))
+    boxes = [_visible_bounds(hwnd) for hwnd in handles]
     return (
         min(b[0] for b in boxes),
         min(b[1] for b in boxes),
@@ -309,6 +319,7 @@ class ScreenAgent:
         reader_factory: Callable[[], Any] | None = None,
         elements: Callable[..., dict] | None = None,
         locate_window: Callable[[str], Box] = window_rect,
+        locate_ocr_window: Callable[[str], tuple[int | None, Box]] | None = None,
         act: Callable[..., dict] | None = None,
         windows: Callable[[str], list[dict]] | None = None,
         click: Callable[..., dict] | None = None,
@@ -349,6 +360,11 @@ class ScreenAgent:
         self._reader = None
         self._elements = elements
         self.locate_window = locate_window
+        self.locate_ocr_window = locate_ocr_window or (
+            _ocr_window
+            if locate_window is window_rect
+            else lambda title: (None, locate_window(title))
+        )
         self.watchers: dict[Box | None, SettleWatcher] = {}
         self.streams: dict[Box | None, Iterator] = {}
 
@@ -637,14 +653,27 @@ class ScreenAgent:
     def read_screen_text(
         self, *, region: Sequence[int] | None = None, window_title: str | None = None
     ) -> dict:
-        area = self.resolve_region(region, window_title)
-        result = self.reader.read(self.grab(area))
+        window = self.locate_ocr_window(window_title) if window_title is not None else None
+        if region is not None and any(type(v) is not int for v in region):
+            raise ValueError("OCR region requires integer screen coordinates")
+        area = self.resolve_region(region, None)
+        if window:
+            left, top, right, bottom = window[1]
+            area = area or window[1]
+            if not (left <= area[0] < area[2] <= right and top <= area[1] < area[3] <= bottom):
+                raise ValueError("OCR region must lie inside the selected window in screen pixels")
+        frame = self.grab(area)
+        if window and self.locate_ocr_window(window_title) != window:
+            raise ValueError("window changed during OCR capture; request a fresh read")
+        result = self.reader.read(frame)
         dx, dy = (area[0], area[1]) if area else (0, 0)
         out = {
             "area_px": list(area) if area else None,
             "lines": [_offset(line, dx, dy) for line in result["lines"]],
             "elapsed_ms": result["elapsed_ms"],
         }
+        if window and window[0]:
+            out["read_receipt"] = {"window_id": window[0], "observation_id": uuid4().hex}
         if window_title and window_title.casefold() in self.blocked:
             out["note"] = BLOCKED_NOTE
         return out
@@ -658,6 +687,8 @@ class ScreenAgent:
             "elements": [_compact_element(e) for e in elements],
             "truncated": result.get("truncated", False),
         }
+        if window.get("window_id"):
+            out["read_receipt"] = {"window_id": window["window_id"], "observation_id": uuid4().hex}
         if window_title and window_title.casefold() in self.blocked:
             out["note"] = BLOCKED_NOTE
         return out
@@ -1069,7 +1100,7 @@ class ScreenAgent:
                     )
                     if validated:
                         report["post_check"] = self._post_check(
-                            report, before, top, region, area, baseline
+                            report, before, top, region, area, baseline, outcome["element"]
                         )
                 except Exception:  # Verification failure must preserve the completed dispatch.
                     pass  # A window may close during verification.
@@ -1090,10 +1121,7 @@ class ScreenAgent:
             "next_step": CONFIRM_NOTICE,
         }
 
-    def _post_check(self, report, before, top, region, area, baseline):
-        history_id = report.get("screen_history", {}).get("history_id")
-        if history_id and self.history.region_changed(history_id, region):
-            return "changed"
+    def _post_check(self, report, before, top, region, area, baseline, target):
         changes = _control_changes(before["controls"], top["controls"], locations=True)
         if any(
             region[0] <= change["center_px"][0] < region[2]
@@ -1101,6 +1129,28 @@ class ScreenAgent:
             for change in changes
             if "center_px" in change
         ):
+            return "changed"
+        # For a named UIA button, compare the same provider object at dispatch and after
+        # settling. Press animation and focus decoration are pixel events, not button state.
+        ref = target.get("element_ref", "")
+        if target.get("control_type", "").casefold() == "button" and ref.startswith("uia:"):
+            matches = [c for c in top["controls"] if c.get("element_ref") == ref]
+            if len(matches) == 1:
+                report["post_check_basis"] = "uia_button_state"
+                final = matches[0]
+                if any(
+                    target.get(k) != final.get(k)
+                    for k in ("name", "enabled", "toggle_state", "value", "control_type", "bbox_px")
+                ):
+                    return "changed"
+                if report["observation_state"] == "observed" and report["screen"]["state"] in (
+                    "settled",
+                    "unchanged",
+                ):
+                    return "unchanged"
+                return "unknown"
+        history_id = report.get("screen_history", {}).get("history_id")
+        if history_id and self.history.region_changed(history_id, region):
             return "changed"
         if (
             baseline is None
@@ -1347,8 +1397,9 @@ TOOLS = [
     },
     {
         "name": "read_screen_text",
-        "description": "Read all visible text in a region or window, with a box and click point "
-        "per line.",
+        "description": "Read text with line boxes and click points. With window_title, region is "
+        "optional and must be wholly inside that window in absolute screen pixels. A successful "
+        "window read returns a new read_receipt. Read again after a window switch.",
         "inputSchema": {
             "type": "object",
             "properties": {"region": _REGION, "window_title": _WINDOW},
@@ -1357,7 +1408,8 @@ TOOLS = [
     {
         "name": "list_ui_elements",
         "description": (
-            "List controls, coordinates, values and states. Defaults to foreground window."
+            "List controls, coordinates, values and states with a fresh window read_receipt. "
+            "Read again after a window switch. Defaults to foreground window."
         ),
         "inputSchema": {"type": "object", "properties": {"window_title": _WINDOW}},
     },

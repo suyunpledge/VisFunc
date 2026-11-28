@@ -1,0 +1,128 @@
+{
+  "baseline_cells": {
+    "mimo/confirmed": {
+      "sessions": 6,
+      "first_pass": 0,
+      "pass": 2,
+      "last_with_model_decision": 3
+    },
+    "mimo/unchanged": {
+      "sessions": 7,
+      "first_pass": 1,
+      "pass": 2,
+      "last_with_model_decision": 3
+    },
+    "mimo/switch": {
+      "sessions": 8,
+      "first_pass": 0,
+      "pass": 2,
+      "last_with_model_decision": 3
+    },
+    "seed/confirmed": {
+      "sessions": 9,
+      "first_pass": 0,
+      "pass": 1,
+      "last_with_model_decision": 3
+    },
+    "seed/unchanged": {
+      "sessions": 7,
+      "first_pass": 0,
+      "pass": 0,
+      "last_with_model_decision": 3
+    },
+    "seed/switch": {
+      "sessions": 7,
+      "first_pass": 0,
+      "pass": 3,
+      "last_with_model_decision": 3
+    }
+  },
+  "latest": {
+    "extra_clicks": 1,
+    "deliveries": 13,
+    "actions": 12,
+    "read_repairs": 0,
+    "click_None": 3,
+    "post_changed": 6,
+    "two_read_receipts": 6,
+    "click_button": 9,
+    "post_unchanged": 6,
+    "region_ocr": 2,
+    "region_ocr_ok": 2
+  },
+  "all_attempts": {
+    "extra_clicks": 1,
+    "deliveries": 14,
+    "actions": 13,
+    "read_repairs": 1,
+    "click_None": 3,
+    "post_changed": 6,
+    "two_read_receipts": 6,
+    "click_button": 10,
+    "post_unchanged": 7,
+    "region_ocr": 2,
+    "region_ocr_ok": 2
+  },
+  "by_cell": {
+    "mimo/confirmed": {
+      "extra_clicks": 0,
+      "deliveries": 3,
+      "actions": 3,
+      "read_repairs": 0,
+      "click_None": 1,
+      "post_changed": 3,
+      "click_button": 2
+    },
+    "mimo/unchanged": {
+      "extra_clicks": 0,
+      "deliveries": 3,
+      "actions": 3,
+      "read_repairs": 0,
+      "click_button": 1,
+      "post_unchanged": 3,
+      "click_None": 2
+    },
+    "mimo/switch": {
+      "extra_clicks": 0,
+      "deliveries": 0,
+      "actions": 0,
+      "read_repairs": 0,
+      "two_read_receipts": 3
+    },
+    "seed/confirmed": {
+      "extra_clicks": 0,
+      "deliveries": 3,
+      "actions": 3,
+      "read_repairs": 0,
+      "click_button": 3,
+      "post_changed": 3,
+      "region_ocr": 2,
+      "region_ocr_ok": 2
+    },
+    "seed/unchanged": {
+      "extra_clicks": 0,
+      "deliveries": 3,
+      "actions": 3,
+      "read_repairs": 0,
+      "click_button": 3,
+      "post_unchanged": 3
+    },
+    "seed/switch": {
+      "extra_clicks": 1,
+      "deliveries": 1,
+      "actions": 0,
+      "read_repairs": 0,
+      "two_read_receipts": 3
+    }
+  },
+  "interrupted": {
+    "provider_delivery_0": 1,
+    "fixture_foreground_unverified": 1
+  },
+  "budget_usd": 8,
+  "accounted_usd": 0.374592,
+  "models": {
+    "mimo": "mimo-v2.6-flash",
+    "seed": "doubao-seed-2-1-pro-260915"
+  }
+}

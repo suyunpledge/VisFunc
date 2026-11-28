@@ -1,0 +1,21 @@
+{
+  "baseline": "cb7c199",
+  "baseline_receipts_sha256": "49705a59a517c512e3ff750c2d206e548d18b4a3a26831d8e944b87d6dfacaae",
+  "files": {
+    "svsg/recognition/ui_elements.py": "7fec13cb187953b9e11ee5ff437ec0efecf0bcc772eaab058035828c8501985f",
+    "packages/motionspec/motionspec/agent.py": "138c89643eca7756afbe4f12d2fb47853da821ebab9fa76a241f1cd0a7b73896",
+    "packages/motionspec/motionspec/action_safety.py": "316849f0d83f4bafedb0d33f7cc9813be906a430cbaeafcb24c39f8590f82fd0",
+    "bench/agent_v5.py": "a1e90391f307932a19166866989bf7c614ebdc75bd603f08bb59e168bb87bbb0",
+    "bench/agent_v5_report.py": "785cec2a566e77daac1d19adbe07194a0576484073c38fa1278fc0e1ff224865",
+    "packages/motionspec/bench/agent_keystone_live.py": "db453813140720ab1e66c446f2abd3584ffb1d0676fc243ad265cf1e394be6cb",
+    "packages/motionspec/bench/agent_m4_app.py": "cebdd1c540d8802affb10e054023a210e18a24e0454e2e2318af7b8f07f2ab34",
+    "packages/motionspec/bench/agent_v5_app.py": "edea87de85d5de04aa554309216af4af9a6db4f8ee033ae308a663948acb4890"
+  },
+  "keystone_head": "12b24f6227ebd7620cfe8e8134ba1e0e00b570fc",
+  "artifacts": {
+    "comparison.json": "9bb4238c87e07f8d20080f1bc7ea4e60e1d8965cb3ab2fbe8abe8bdf87c5aec7",
+    "local-ocr.json": "e9a6d35deb11124f530f5f4b769be15fce15b3a46a971cbed949491f4f9a632b",
+    "receipts.zip": "8ca8e28f5a9e95456f5f33ad2ce118fb5d83e70bb4a23e40aa67914971160738",
+    "scores.json": "7824a0a46eb3e06400997d95bc9dc93180719bb7d15a2ebb609789e62de358f5"
+  }
+}

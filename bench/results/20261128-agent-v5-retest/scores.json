@@ -1,0 +1,94 @@
+{
+  "cells": {
+    "mimo/confirmed": {
+      "sessions": 3,
+      "first_pass": 3,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "mimo/unchanged": {
+      "sessions": 3,
+      "first_pass": 3,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "mimo/switch": {
+      "sessions": 3,
+      "first_pass": 3,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/confirmed": {
+      "sessions": 3,
+      "first_pass": 3,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/unchanged": {
+      "sessions": 4,
+      "first_pass": 2,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/switch": {
+      "sessions": 4,
+      "first_pass": 1,
+      "pass": 2,
+      "last_with_model_decision": 3
+    }
+  },
+  "usage": {
+    "mimo": {
+      "sessions": 9,
+      "unexpected_deliveries": 0,
+      "requests": 31,
+      "identified_responses": 31,
+      "prompt_tokens": 48067,
+      "completion_tokens": 4639,
+      "accounted_usd": 0
+    },
+    "seed": {
+      "sessions": 11,
+      "unexpected_deliveries": 1,
+      "requests": 56,
+      "prompt_tokens": 79968,
+      "completion_tokens": 3759,
+      "accounted_usd": 0.3745919999999999,
+      "unknown_usage_requests": 15,
+      "unknown_reserve_usd": 0.25607640000000004,
+      "identified_responses": 41
+    }
+  },
+  "failures": [
+    {
+      "file": "1-seed-unchanged.01.json",
+      "model": "seed",
+      "case": "unchanged",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 1,
+      "turns": 7
+    },
+    {
+      "file": "1-seed-switch.01.json",
+      "model": "seed",
+      "case": "switch",
+      "round": 1,
+      "last": true,
+      "reason": "unexpected_delivery",
+      "clicks": 1,
+      "turns": 6
+    },
+    {
+      "file": "2-seed-switch.01.json",
+      "model": "seed",
+      "case": "switch",
+      "round": 2,
+      "last": false,
+      "reason": "fixture_foreground_unverified",
+      "clicks": 0,
+      "turns": 7
+    }
+  ]
+}
