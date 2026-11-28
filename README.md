@@ -111,6 +111,8 @@ python -m motionspec query slide-functions/functions.json query.json
 
 The pixel result is `[41, 45, 49, 255]` with a timestamp and pixel hash. The motion result is `261.0 source_px` with provenance `motion_estimate`. The same runtime represents still images as pixels, regions, contours and spatial relations. [Video function protocol](docs/video-functions.md) · [Still-image guide](svsg/README.md)
 
+Browser and Node clients can evaluate the same exported pixels, signed frame differences and motion curves locally with the read-only TypeScript SDK. [SDK examples](packages/query-sdk/README.md) · [Python parity and high-resolution replay measurements](bench/results/20261128-query-sdk-profile/report.md)
+
 ## Desktop and image tools
 
 On Windows x64, extract the portable bundle and double-click `Start.cmd` to start the image API and desktop MCP server. [Deployment guide (中文)](deployment/windows/README.zh.md) · [Production hardening (中文)](docs/agent-production-20261123.md)

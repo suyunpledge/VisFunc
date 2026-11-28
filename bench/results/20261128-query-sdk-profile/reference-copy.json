@@ -1,0 +1,164 @@
+[
+  {
+    "file": "录屏-20261107-203048.mp4",
+    "sha256": "a676eb343bd8efe44e6beff94f70d7a7654c6ebddf76f99b50f15da58ee6e80c",
+    "sample_masks": 11,
+    "equal_pairs": 77,
+    "timed_pairs": 66,
+    "mean_mask_fraction": 0.5384747474747474,
+    "p50_ms": {
+      "numpy": 8.95105,
+      "opencv": 0.13835
+    },
+    "scan_comparison": {
+      "frames": 129,
+      "scan_output_sha256": "28f6b68454ca6b88e547d57545dc137db61396656200cdd99dcbe82075f8db18",
+      "runs": {
+        "numpy": [
+          {
+            "total_ms": 3803.4802,
+            "p95_frame_ms": 37.040459999999996
+          },
+          {
+            "total_ms": 3679.3252,
+            "p95_frame_ms": 36.601259999999996
+          },
+          {
+            "total_ms": 3526.2777,
+            "p95_frame_ms": 32.85508
+          },
+          {
+            "total_ms": 3441.0017,
+            "p95_frame_ms": 32.19046
+          }
+        ],
+        "opencv": [
+          {
+            "total_ms": 2903.1453,
+            "p95_frame_ms": 25.40178
+          },
+          {
+            "total_ms": 2372.1857,
+            "p95_frame_ms": 21.64116
+          },
+          {
+            "total_ms": 2272.9787,
+            "p95_frame_ms": 19.2132
+          },
+          {
+            "total_ms": 2270.2557,
+            "p95_frame_ms": 19.467579999999998
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "docs-scroll.webm",
+    "sha256": "88a65ff526d374ccea5d0ddf9daf0b63888f9ef0936111cd57b29fbe9aea9be6",
+    "sample_masks": 13,
+    "equal_pairs": 91,
+    "timed_pairs": 78,
+    "mean_mask_fraction": 0.7644824311490979,
+    "p50_ms": {
+      "numpy": 12.6266,
+      "opencv": 0.16465
+    },
+    "scan_comparison": {
+      "frames": 151,
+      "scan_output_sha256": "e04fd2019540c5c0d2fd3639695a39fc3a66de6a798d26cde8170968679dd35e",
+      "runs": {
+        "numpy": [
+          {
+            "total_ms": 3302.8293,
+            "p95_frame_ms": 24.2914
+          },
+          {
+            "total_ms": 3265.0701,
+            "p95_frame_ms": 24.1803
+          },
+          {
+            "total_ms": 3268.7759,
+            "p95_frame_ms": 23.5745
+          },
+          {
+            "total_ms": 3252.3298,
+            "p95_frame_ms": 23.66
+          }
+        ],
+        "opencv": [
+          {
+            "total_ms": 1578.6984,
+            "p95_frame_ms": 11.295850000000002
+          },
+          {
+            "total_ms": 1640.7793,
+            "p95_frame_ms": 12.58255
+          },
+          {
+            "total_ms": 1638.6281,
+            "p95_frame_ms": 13.5909
+          },
+          {
+            "total_ms": 1565.0012,
+            "p95_frame_ms": 11.3172
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "player.webm",
+    "sha256": "75778e64aa50f5f1daf10dc454c737726466b54afe69700a187f4610578852b8",
+    "sample_masks": 13,
+    "equal_pairs": 91,
+    "timed_pairs": 78,
+    "mean_mask_fraction": 0.9356196581196581,
+    "p50_ms": {
+      "numpy": 13.825800000000001,
+      "opencv": 0.13779999999999998
+    },
+    "scan_comparison": {
+      "frames": 151,
+      "scan_output_sha256": "ddf9d529abf4a5c7da1f3bd50a22a44c33db7d4886dcf76de0488612a73e068b",
+      "runs": {
+        "numpy": [
+          {
+            "total_ms": 4251.478,
+            "p95_frame_ms": 31.0869
+          },
+          {
+            "total_ms": 4233.3784,
+            "p95_frame_ms": 31.32095
+          },
+          {
+            "total_ms": 4485.0597,
+            "p95_frame_ms": 37.82365
+          },
+          {
+            "total_ms": 4963.4599,
+            "p95_frame_ms": 44.129000000000005
+          }
+        ],
+        "opencv": [
+          {
+            "total_ms": 2401.5341,
+            "p95_frame_ms": 20.23685
+          },
+          {
+            "total_ms": 2048.3289,
+            "p95_frame_ms": 14.29485
+          },
+          {
+            "total_ms": 2102.3185,
+            "p95_frame_ms": 14.86765
+          },
+          {
+            "total_ms": 3028.2611,
+            "p95_frame_ms": 26.58985
+          }
+        ]
+      }
+    }
+  }
+]
