@@ -20,6 +20,12 @@ MODELS = {"gpt": "gpt-6.1-sol", "mimo": "mimo-v2.6-flash", "seed": "doubao-seed-
 SLOTS = {"gpt": "gpt-6.1-sol", "mimo": "mimo-v2.6-flash", "seed": "seed-2.1-pro"}
 
 
+def missing_completion(reply):
+    """Some gateways return HTTP 200 with no evidence of a model completion."""
+    evidence = ("response_id", "served_model", "finish_reason", "usage", "answer")
+    return reply["status"] == 200 and not any(reply.get(key) for key in evidence)
+
+
 def metered_usd(model, usage):
     if model != "gpt":
         return 0.0  # Subscription quota; record tokens separately.
@@ -67,10 +73,11 @@ class Ledger:
 
 
 class PaidModels:
-    def __init__(self, slots, ledger, models=None):
+    def __init__(self, slots, ledger, models=None, *, budget_seed_tariff=False):
         config = json.loads(Path(slots).read_text(encoding="utf8"))
         self.slots = {key: find(config[SLOTS[key]]) for key in models or MODELS}
         self.ledger = ledger
+        self.budget_seed_tariff = budget_seed_tariff
         for key, provider in self.slots.items():
             url = urlsplit(provider.base_url)
             if url.scheme != "https" or not (
@@ -140,6 +147,8 @@ class PaidModels:
                     "answer": "",
                 }
         worst = ((counted + 256) * 5 + max_output * 10) / 1e6 if counted is not None else 0.0
+        if model == "seed" and self.budget_seed_tariff:
+            worst = .06  # Includes >32k input tokens and up to 3k output at ¥5/$.
         charge = self.ledger.reserve(task, worst)
         status, payload, seconds = client.post(url, provider.key, body, timeout=140)
         data = payload if isinstance(payload, dict) else {}
@@ -147,6 +156,9 @@ class PaidModels:
         inputs = usage.get("input_tokens", usage.get("prompt_tokens", 0))
         outputs = usage.get("output_tokens", usage.get("completion_tokens", 0))
         usd = metered_usd(model, usage)
+        if model == "seed" and self.budget_seed_tariff:
+            seed_cny = (6 * inputs + 30 * outputs) / 1e6
+            usd = seed_cny / 5  # Conservative budget conversion, separate from billed USD.
         # Unknown billing after a lost response retains the full reservation.
         known = bool(usage) or 400 <= status < 500
         charge_usd = usd if known else worst
@@ -187,4 +199,6 @@ class PaidModels:
                 record["error_code"] = str(error.get("code", ""))[:90]
             except (ValueError, AttributeError):
                 record["error_code"] = "transport" if not status else "request_failed"
+        if model == "seed" and self.budget_seed_tariff and usage:
+            record["seed_reference_cny"] = round(seed_cny, 7)
         return record

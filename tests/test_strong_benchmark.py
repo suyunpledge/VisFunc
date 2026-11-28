@@ -29,6 +29,99 @@ def test_selects_two_distinct_holdouts_per_family(source):
     assert set(chosen).isdisjoint(c["id"] for c in cases(source, "dev"))
 
 
+def test_m1_replay_visits_every_task_and_retains_failed_pairs(tmp_path):
+    from zipfile import ZipFile
+
+    from strong_report import report
+
+    receipts = tmp_path / "receipts.zip"
+    with ZipFile(receipts, "w"):
+        pass
+    with ZipFile(receipts) as archive:
+        corpus = Path(__file__).resolve().parents[1] / "bench/corpus"
+        result = report(archive, corpus, m1_paired=True)
+    assert len(result["missing"]) == len(set(result["missing"])) == (30+12)*3*2
+    assert all(name.endswith(("-V0.json", "-V3.json")) for name in result["missing"])
+
+
+def test_frozen_payload_is_checked_before_any_provider_call(tmp_path):
+    from strong_eval import trial
+
+    (tmp_path / "clip.mp4").write_bytes(b"video")
+    (tmp_path / "media.json").write_text('{"size":[80,40],"sparse":[]}')
+    with pytest.raises(ValueError, match="frozen payload"):
+        trial(None, tmp_path, "mimo", "V0", None, 0, expected_payload_sha256="mismatch")
+
+
+@pytest.mark.parametrize("base,path", [
+    ("https://api.openai.com/v1/responses", "/v1/responses"),
+    ("https://ark.cn-beijing.volces.com/api/plan/v3", "/api/plan/v3/chat/completions"),
+])
+def test_connectivity_probe_uses_configured_api_path_without_credentials(monkeypatch, base, path):
+    from urllib.error import HTTPError
+    from urllib.parse import urlsplit
+
+    import m1_model_eval
+
+    def probe(request, timeout):
+        assert urlsplit(request.full_url).path == path
+        assert request.get_method() == "HEAD"
+        assert request.data is None and not request.has_header("Authorization")
+        raise HTTPError(request.full_url, 401, "unauthorized", {}, None)
+
+    monkeypatch.setattr(m1_model_eval, "urlopen", probe)
+    m1_model_eval.check_connection(base)
+
+
+def test_seed_budget_counts_known_usage_and_keeps_unknown_attempts_reserved(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from strong_client import PaidModels, client
+
+    ledger = Ledger(tmp_path / "cost.sqlite", 8)
+    api = PaidModels.__new__(PaidModels)
+    slot = SimpleNamespace(base_url="https://ark.cn-beijing.volces.com/api/plan/v3", key="fixture")
+    api.slots = {"seed": slot}
+    api.ledger, api.budget_seed_tariff = ledger, True
+    monkeypatch.setattr(client, "post", lambda *a, **k: (200, {
+        "choices": [{"message": {"content": "ok"}}],
+        "usage": {"prompt_tokens": 2000, "completion_tokens": 100}}, .1))
+    known = api.call("seed", [], "test")
+    assert known["seed_reference_cny"] == .015
+    assert known["budget_usd"] == .003
+    monkeypatch.setattr(client, "post", lambda *a, **k: (0, "connection lost", .1))
+    lost = api.call("seed", [], "test")
+    assert lost["budget_usd"] == .06 and not lost["usage_known"]
+    with ledger.database() as db:
+        assert db.execute("select count(*),sum(usd) from charge").fetchone() == (2, .063)
+
+
+@pytest.mark.parametrize(("completion", "expected"), [
+    ({}, "transport_fail"),
+    ({"response_id": "test-reply", "finish_reason": "length"}, "format_fail"),
+])
+def test_empty_http_200_is_distinct_from_truncated_answer(tmp_path, completion, expected):
+    from types import SimpleNamespace
+
+    from strong_eval import trial
+    from strong_report import metrics
+
+    (tmp_path / "clip.mp4").write_bytes(b"test")
+    (tmp_path / "media.json").write_text('{"size":[32,32],"sparse":[]}')
+    reply = dict(status=200, answer="", input_tokens=0, output_tokens=0,
+                 budget_usd=0, usage_known=False, **completion)
+    api = SimpleNamespace(call=lambda *args, **kwargs: reply)
+    receipt = trial(api, tmp_path, "mimo", "V0", None, 0)
+    assert receipt["failure"] == expected
+    # Replay archived receipts whose writer labeled both cases as a format failure.
+    receipt["failure"] = "format_fail"
+    row = metrics(receipt, {"id": "test", "family": "test"}, [])
+    assert row["status"] == row["initial_status"] == expected
+    assert row["score"] == 0
+    assert row["errors"] == ([{"status": 200, "code": "missing_completion"}]
+                             if expected == "transport_fail" else [])
+
+
 def test_m2_only_uses_development_recordings():
     selected = cohort()
     assert {k: len(set(v)) for k, v in selected.items()} == {"qt": 21, "browser": 6}
