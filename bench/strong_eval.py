@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from analyzer_eval import FAMILY
 from motionspec.functions import catalogue, run_queries
-from strong_client import MODELS, Ledger, PaidModels, client
+from strong_client import MODELS, Ledger, PaidModels, client, missing_completion
 from strong_inputs import select
 
 QUESTION = (
@@ -168,7 +168,7 @@ def media(folder, model, condition, dense_index):
     return parts, n
 
 
-def trial(api, folder, model, cond, image, variant):
+def trial(api, folder, model, cond, image, variant, *, expected_payload_sha256=None):
     parts, n = media(folder, model, cond, variant)
     task = f"{model}-{folder.name}-{cond}"
     turns = []
@@ -186,12 +186,14 @@ def trial(api, folder, model, cond, image, variant):
         "tool_results": [],
         "predictions": [],
     }
+    if expected_payload_sha256 is not None and result["payload_sha256"] != expected_payload_sha256:
+        raise ValueError("trial input differs from the frozen payload")
     began = time.monotonic()
     try:
         for step in range(3 if cond in AUX else 1):
             reply = api.call(model, msgs, task, max_output=3000)
             turns.append(reply)
-            if reply["status"] != 200:
+            if reply["status"] != 200 or missing_completion(reply):
                 result["failure"] = "transport_fail"
                 break
             answer = reply["answer"]

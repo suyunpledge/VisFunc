@@ -4,6 +4,24 @@ English · [中文](README.zh.md)
 
 **Give a multimodal model the UI recording and its measurement summary.** VisFunc measures changes in source pixels, separates visible motion from estimated design timing, and writes the evidence to `summary.md`. A model can use the recording to identify the control and the summary to quantify what it did.
 
+### M1 holdout results
+
+Each cell shows the **mean scene score with visual input alone → with the same input plus a measurement summary**. Three models answered independently on 42 frozen UI clips, giving 126 trials per condition.
+
+| Model | Qt animations, 30 clips | Chromium recordings, 12 clips |
+| --- | ---: | ---: |
+| GPT-6.1 Sol | 81.0% → 93.8% | 75.0% → 100.0% |
+| MiMo V2.6 Flash | 24.8% → 93.8% | 37.5% → 83.3% |
+| Doubao Seed 2.1 Pro | 30.1% → 77.1% | 38.2% → 100.0% |
+| Three-model mean | 45.3% → 88.2% | 50.2% → 94.4% |
+
+On clips where both answers were valid, the summary still improved MiMo’s mean score by 47.1 / 47.9 percentage points (Qt / Chromium), Seed’s by 51.8 / 42.7, and GPT’s by 8.4 / 10.0. These clips cover held-out examples of familiar UI motion families.
+
+GPT received eight timestamped frames spanning each clip. MiMo and Seed received the original video. Only the locally measured full-video summary differed between conditions. Valid answers went from 88/126 to 116/126. Answers with the correct count and every applicable field went from 21/126 to 107/126. Format and transport failures score zero. [Paired intervals, failures and raw answers](bench/results/20261128-m1-model-comparison/report.md)
+
+<details>
+<summary>Historical comparison on a separate 24-clip holdout, including dense frames and OpenCV</summary>
+
 | Input or measurement method | Qt animations (12 held out) | Chrome recordings (12 held out) | Valid answers / 72 |
 | --- | ---: | ---: | ---: |
 | Video or timestamped sparse frames | 48.1% | 52.3% | 60 |
@@ -20,6 +38,8 @@ This model comparison used the analyzer before four-edge tracking was introduced
 | MiMo V2.6 Flash | 32.2% → 80.9% | 27.8% → 63.9% |
 | Doubao Seed 2.1 Pro | 39.0% → 71.2% | 37.5% → 72.2% |
 | GPT-6.1 Sol | 73.1% → 95.8% | 91.7% → 98.6% |
+
+</details>
 
 ## Quick start
 
@@ -66,7 +86,7 @@ Both groups received identical visual input in independent sessions. GPT already
 
 ### Query pixels and motion by time
 
-Use a function when you need a reproducible answer at a particular frame, coordinate or timestamp. In the same 24-clip holdout, visual input plus the function catalogue and optional queries scored **46.9% on Qt and 66.0% on Chrome**, compared with **82.7% and 78.2%** for the summary. The query workflow delivered 50/72 valid answers and the summary delivered 69/72. Extra turns and delivery failures contributed to the gap. [Function-query comparison](bench/results/20261127-strong-baselines/report.md)
+Use a function when you need a reproducible answer at a particular frame, coordinate or timestamp. In the earlier 24-clip strong-baseline holdout, visual input plus the function catalogue and optional queries scored **46.9% on Qt and 66.0% on Chrome**, compared with **82.7% and 78.2%** for the summary. The query workflow delivered 50/72 valid answers and the summary delivered 69/72. Extra turns and delivery failures contributed to the gap. [Function-query comparison](bench/results/20261127-strong-baselines/report.md)
 
 Install the image runtime from the repository root, then export the measurements and evidence frames from the quick start.
 
@@ -147,7 +167,7 @@ Connected to Pledge Keystone (`--http`), GPT-6.1 sol and terra completed four ki
 
 ## Historical results
 
-Earlier development tests used six model configurations and a visual-input-only baseline. The six basic Qt animations scored 55% with visual input, 92% with added measurements and 94% with live Qt properties. The nine harder Qt scenes scored 58%, 82% and 100%, respectively. These were repeatedly used development scenes with field-by-field scoring. The analyzer alone scored 85% on those nine scenes. An earlier measurement-version comparison on those same scenes scored 68% and 86%. The holdout table at the top uses scene averages and includes dense frames and OpenCV. [Historical runs and scoring](bench/results/README.md) · [Sampling-rate ablation](docs/evidence-ablation-20261116.md)
+Earlier development tests used six model configurations and a visual-input-only baseline. The six basic Qt animations scored 55% with visual input, 92% with added measurements and 94% with live Qt properties. The nine harder Qt scenes scored 58%, 82% and 100%, respectively. These were repeatedly used development scenes with field-by-field scoring. The analyzer alone scored 85% on those nine scenes. An earlier measurement-version comparison on those same scenes scored 68% and 86%. The earlier strong-baseline evaluation also tested dense frames and OpenCV. Both holdouts use mean scene scores. [Historical runs and scoring](bench/results/README.md) · [Sampling-rate ablation](docs/evidence-ablation-20261116.md)
 
 In a separate two-animation, two-model test without images, across nine matched runs with valid answers, models got 145/147 items right from parameters and 147/147 from the text summary. In the basic Qt scenes, evaluating exported functions against the recorded properties gave position and entering/exiting size errors of at most 1 px, and zero opacity error. [Parameter-only retest](docs/timing-protocol-retest-20261117.md) · [Function evidence](docs/video-functions.md)
 

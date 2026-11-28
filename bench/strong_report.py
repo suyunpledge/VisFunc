@@ -10,7 +10,7 @@ from zipfile import ZipFile
 import numpy as np
 from analyzer_eval import score
 from motion_corpus import BENCH, cases, save
-from strong_client import metered_usd
+from strong_client import metered_usd, missing_completion
 from strong_inputs import select
 
 PAIRS = (("V1", "V0"), ("V2", "V3"), ("V4", "V3"), ("V3", "V0"), ("V5", "V3"))
@@ -34,8 +34,14 @@ def histories(receipt):
         receipt = receipt.get("previous")
 
 
+def delivery_status(receipt):
+    if receipt["attempts"] and missing_completion(receipt["attempts"][-1]):
+        return "transport_fail"
+    return receipt.get("failure", "ok")
+
+
 def metrics(receipt, case, truth):
-    current = receipt.get("failure", "ok")
+    current = delivery_status(receipt)
     result = score(
         case,
         truth,
@@ -54,7 +60,7 @@ def metrics(receipt, case, truth):
         "model": receipt["model"],
         "condition": receipt["condition"],
         "status": current,
-        "initial_status": runs[-1].get("failure", "ok"),
+        "initial_status": delivery_status(runs[-1]),
         "score": round(result["score"], 8),
         "strict": bool(result["all_correct"]),
         "fields": dict(fields),
@@ -73,9 +79,12 @@ def metrics(receipt, case, truth):
         "requests": len(calls),
         "served_models": sorted({a["served_model"] for a in calls if a.get("served_model")}),
         "errors": [
-            {"status": a["status"], "code": a.get("error_code", "")}
+            {
+                "status": a["status"],
+                "code": "missing_completion" if a["status"] == 200 else a.get("error_code", ""),
+            }
             for a in calls
-            if a["status"] != 200
+            if a["status"] != 200 or missing_completion(a)
         ],
         "bare_array": receipt.get("bare_array", False),
         "frames": receipt["frame_count_supplied"],
@@ -118,21 +127,27 @@ def summarize(rows):
     }
 
 
-def report(trials, corpus):
+def report(trials, corpus, *, m1_paired=False):
     all_rows = []
     by_scene = defaultdict(list)
     missing = []
     for source in ("qt", "browser"):
-        chosen = select(source)
-        with ZipFile(corpus / f"{source}.zip") as clips:
-            for case in cases(source, "test"):
+        split = "m1-test" if m1_paired else "test"
+        inventory = cases(source, split)
+        chosen = {c["id"] for c in inventory} if m1_paired else select(source)
+        suffix = "-m1-test.zip" if m1_paired else ".zip"
+        conditions = ("V0", "V3") if m1_paired else tuple(
+            f"V{i}" for i in range(6 if source == "qt" else 5)
+        )
+        with ZipFile(corpus / (source + suffix)) as clips:
+            for case in inventory:
                 scene = case["id"]
                 if scene not in chosen:
                     continue
                 truth = json.loads(clips.read(scene + "/truth.json"))["segments"]
                 digest = hashlib.sha256(clips.read(scene + "/video.mp4")).hexdigest()
                 for model in ("mimo", "seed", "gpt"):
-                    for cond in (f"V{i}" for i in range(6 if source == "qt" else 5)):
+                    for cond in conditions:
                         name = f"{model}-{scene}-{cond}.json"
                         try:
                             receipt = json.loads(trials.read(name))
@@ -179,7 +194,7 @@ def report(trials, corpus):
             if a in values and b in values:
                 cluster_diffs[source, a + "-" + b].append(values[a] - values[b])
     return {
-        "protocol": "motion-strong/1",
+        "protocol": "motion-strong/m1-paired-1" if m1_paired else "motion-strong/1",
         "missing": missing,
         "trials": all_rows,
         "three_model_scene_macro": {"/".join(k): interval(v) for k, v in sorted(cluster.items())},
@@ -196,9 +211,11 @@ def main():
     p.add_argument("receipts", type=Path, help="ZIP with the raw JSON receipts at its root")
     p.add_argument("output", type=Path)
     p.add_argument("--corpus", type=Path, default=BENCH / "corpus")
+    p.add_argument("--m1-paired", action="store_true",
+                   help="Score V0 and V3 on all 42 frozen M1 clips")
     args = p.parse_args()
     with ZipFile(args.receipts) as z:
-        result = report(z, args.corpus)
+        result = report(z, args.corpus, m1_paired=args.m1_paired)
     save(args.output, result)
     print(len(result["trials"]), "trials,", len(result["missing"]), "absent")
 
