@@ -10,7 +10,7 @@ from agent_v5 import CASES, assess, recoverable
 from strong_client import MODELS
 
 
-def summarize(files):
+def summarize(files, cases=CASES):
     by_slot = defaultdict(list)
     sessions, ids = set(), set()
     usage = defaultdict(Counter)
@@ -19,6 +19,8 @@ def summarize(files):
         slot = (row["model"], row["case"], row["round"])
         if slot[0] not in ("mimo", "seed") or slot[1] not in CASES or slot[2] not in (1, 2, 3):
             raise ValueError(f"unexpected slot: {name}")
+        if slot[1] not in cases:
+            continue
         if row["session"] in sessions or "failure" not in row:
             raise ValueError(f"duplicate or unfinished session: {name}")
         sessions.add(row["session"])
@@ -48,7 +50,7 @@ def summarize(files):
                 counts["unknown_reserve_usd"] += t["accounted_usd"]
     cells, failures = {}, []
     for model in ("mimo", "seed"):
-        for case in CASES:
+        for case in cases:
             cell = Counter()
             for n in range(1, 4):
                 attempts = by_slot[model, case, n]
@@ -82,9 +84,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("receipts", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--cases", choices=CASES, nargs="+", default=CASES)
     args = parser.parse_args()
     with ZipFile(args.receipts) as archive:
-        result = summarize((n, archive.read(n)) for n in archive.namelist())
+        result = summarize(((n, archive.read(n)) for n in archive.namelist()), args.cases)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
 

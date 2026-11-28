@@ -289,3 +289,82 @@ def test_custom_canvas_uses_full_ocr_label_at_point(label, method, expected):
     report = getattr(agent, method)(window_title="App", **args)
     assert report["execution_state"] == expected
     assert len(clicks) == int(expected == "completed")
+
+
+@pytest.mark.parametrize("kind", ["Button", "button", "BUTTON"])
+def test_button_type_casing_preserves_identity_and_ambiguity(kind):
+    first = dict(name="Send preview", enabled=True, control_type="button", element_ref="uia:1")
+    second = {**first, "element_ref": "uia:2"}
+    label = {**first, "control_type": "text", "element_ref": "uia:3"}
+    items = [label, first, second]
+    assert ui_elements.find_element({"elements": items}, "send", control_type=kind) == [
+        first,
+        second,
+    ]
+    with pytest.raises(ValueError, match="ambiguous"):
+        ui_elements._action_target(items, "send", "click", kind, None)
+    assert ui_elements._action_target(items, "send", "click", kind, "uia:2") is second
+
+
+def test_window_ocr_crops_one_window_and_offsets_nested_words(monkeypatch):
+    agent, _, _, _ = fixture()
+    area = (-160, 20, -70, 80)
+    crop = [-140, 26, -100, 66]
+    agent.locate_ocr_window = lambda _: (19, area)
+    captures = []
+    monkeypatch.setattr(agent, "grab", lambda box: captures.append(box) or np.zeros((40, 40, 3)))
+    word = dict(text="PAYLOAD", bbox_px=[2, 3, 10, 15], center_px=[6, 9])
+    agent.reader.read = lambda _: {"elapsed_ms": 1, "lines": [{**word, "words": [word]}]}
+    args = dict(window_title="App", region=crop)
+    a, b = [body(McpServer(agent), "read_screen_text", args) for _ in range(2)]
+    assert captures == [tuple(crop)] * 2 and a["area_px"] == crop
+    assert a["read_receipt"]["window_id"] == 19
+    assert a["read_receipt"]["observation_id"] != b["read_receipt"]["observation_id"]
+    (line,) = a["screen_content"]["lines"]
+    assert line["bbox_px"] == line["words"][0]["bbox_px"] == [-138, 29, -130, 41]
+    assert line["center_px"] == line["words"][0]["center_px"] == [-134, 35]
+    assert a["screen_content"]["_meta"] == UNTRUSTED
+
+
+@pytest.mark.parametrize(
+    "region", [[-1, 2, 12, 20], [1, 2, 81, 20], [3, 2, 3, 10], [1.5, 1, 10, 10]]
+)
+def test_window_ocr_rejects_outside_empty_or_fractional_regions_before_capture(region):
+    agent, _, _, _ = fixture()
+    agent.grab = lambda _: pytest.fail("invalid region captured")
+    with pytest.raises(ValueError):
+        agent.read_screen_text(region=region, window_title="App")
+
+
+@pytest.mark.parametrize("new", [(2, (0, 0, 80, 60)), (1, (3, 0, 83, 60))])
+def test_window_or_bounds_change_invalidates_ocr_receipt(new):
+    agent, _, _, _ = fixture()
+    selected = iter([(1, (0, 0, 80, 60)), new])
+    agent.locate_ocr_window = lambda _: next(selected)
+    agent.reader.read = lambda _: pytest.fail("stale pixels sent to OCR")
+    reply = body(
+        McpServer(agent), "read_screen_text", {"window_title": "App", "region": [2, 2, 40, 40]}
+    )
+    assert reply["error_type"] == "ValueError" and "read_receipt" not in reply
+
+
+@pytest.mark.parametrize(
+    ("field", "expected"),
+    [(None, "unchanged"), ("enabled", "changed"), ("toggle_state", "changed")],
+)
+def test_uia_button_state_ignores_press_pixels_but_keeps_semantic_changes(field, expected):
+    agent, _, target, top = fixture()
+    target.update(element_ref="uia:9", enabled=True, toggle_state="off")
+    before = {**top, "controls": [target.copy()]}
+    if field:
+        top["controls"] = [{**target, field: False if field == "enabled" else "on"}]
+    agent.history.region_changed = lambda *args: True
+    report = dict(
+        screen_history={"history_id": "recent"},
+        screen={"state": "settled"},
+        observation_state="observed",
+    )
+    value = agent._post_check(report, before, top, target["bbox_px"], (0, 0, 80, 60), None, target)
+    assert value == expected
+    if not field:
+        assert report["post_check_basis"] == "uia_button_state"

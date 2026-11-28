@@ -277,7 +277,9 @@ def run_once(task_name, task, model, mcp_url, gateway, max_turns, tag, token) ->
                 raise ValueError("unknown benchmark history")
         else:
             title = arguments.get("window_title") or task["window"]
-            if task["window"].casefold() not in title.casefold() or "region" in arguments:
+            if task["window"].casefold() not in title.casefold() or (
+                "region" in arguments and target != "read_screen_text"
+            ):
                 raise ValueError("window-scoped benchmark")
             arguments = {**arguments, "window_title": title}
         if task_name == "canvas_reflow" and target in (

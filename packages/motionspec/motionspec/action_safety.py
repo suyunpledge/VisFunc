@@ -64,7 +64,8 @@ class ClickPolicy:
 # cross this boundary. Nested records that mix evidence with status use their own list.
 _STATUS = frozenset(
     """
-    execution_state observation_state post_check post_check_region_px confirmation_required
+    execution_state observation_state post_check post_check_basis post_check_region_px
+    confirmation_required
     next_step replayed receipt_warning error_type state source baseline area_px elapsed_ms
     settled_after_ms size_px image_scale changed_regions ambient_regions truncated ambiguous
     history_id sample_hz duration_s tool samples sampled_until_ms ui_state repeated_motion_samples
@@ -74,6 +75,7 @@ _STATUS = frozenset(
 """.split()
 )
 _NESTED = {
+    "read_receipt": {"window_id", "observation_id"},
     "screen": {"state", "source", "settled_after_ms", "changed_regions"},
     "screen_history": {"state", "history_id", "sample_hz", "duration_s", "tool"},
     "operation_marker": {
