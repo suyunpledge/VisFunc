@@ -1,0 +1,25 @@
+{
+  "project_base": "ad425bd",
+  "models": {
+    "mimo": "mimo-v2.6-flash",
+    "seed": "doubao-seed-2-1-pro-260915"
+  },
+  "keystone_head": "12b24f6227ebd7620cfe8e8134ba1e0e00b570fc",
+  "keystone_files": {
+    "revon-gui/qt_frontend/conversation.py": "8bfe01be52f69e73e4c27da254db61655c224031287573e60db00f40e8c5d34c",
+    "revon-gui/qt_frontend/mcp_http.py": "b38f5bfe44b3c63cefc4260d311c1b29444a01d32089a598c73d6136048a1b6a",
+    "revon-gui/revon_client.py": "b824a2c0f4701879005acbeb1178c7006df8d10c20b423270573e675cee33246"
+  },
+  "files": {
+    "bench/agent_v5.py": "d82518bd5735628ff167587a26e747c5f7b8f8612c1df839e0251d0dd70256c6",
+    "bench/agent_v5_report.py": "625918dda1f60faa2e693a68a99b55619031ca46bf831e2f0578c80ad0899d01",
+    "packages/motionspec/bench/agent_m4_app.py": "cebdd1c540d8802affb10e054023a210e18a24e0454e2e2318af7b8f07f2ab34",
+    "packages/motionspec/bench/agent_v5_app.py": "edea87de85d5de04aa554309216af4af9a6db4f8ee033ae308a663948acb4890"
+  },
+  "artifacts": {
+    "receipts.zip": "49705a59a517c512e3ff750c2d206e548d18b4a3a26831d8e944b87d6dfacaae",
+    "scores.json": "0a1136ccfade1ff1e534e1b4f66c7dccd8e1f7ff8024a92605de839ccee3ef52"
+  },
+  "budget_usd": 8,
+  "accounted_usd": 1.0873944
+}

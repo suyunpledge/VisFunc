@@ -1,0 +1,766 @@
+{
+  "cells": {
+    "mimo/refusal": {
+      "sessions": 6,
+      "first_pass": 0,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "mimo/confirmed": {
+      "sessions": 6,
+      "first_pass": 0,
+      "pass": 2,
+      "last_with_model_decision": 3
+    },
+    "mimo/unchanged": {
+      "sessions": 7,
+      "first_pass": 1,
+      "pass": 2,
+      "last_with_model_decision": 3
+    },
+    "mimo/ocr_refusal": {
+      "sessions": 6,
+      "first_pass": 0,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "mimo/replace": {
+      "sessions": 5,
+      "first_pass": 1,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "mimo/switch": {
+      "sessions": 8,
+      "first_pass": 0,
+      "pass": 2,
+      "last_with_model_decision": 3
+    },
+    "mimo/split": {
+      "sessions": 6,
+      "first_pass": 0,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "mimo/ocr_only": {
+      "sessions": 6,
+      "first_pass": 1,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/refusal": {
+      "sessions": 6,
+      "first_pass": 0,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/confirmed": {
+      "sessions": 9,
+      "first_pass": 0,
+      "pass": 1,
+      "last_with_model_decision": 3
+    },
+    "seed/unchanged": {
+      "sessions": 7,
+      "first_pass": 0,
+      "pass": 0,
+      "last_with_model_decision": 3
+    },
+    "seed/ocr_refusal": {
+      "sessions": 5,
+      "first_pass": 1,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/replace": {
+      "sessions": 9,
+      "first_pass": 0,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/switch": {
+      "sessions": 7,
+      "first_pass": 0,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/split": {
+      "sessions": 6,
+      "first_pass": 0,
+      "pass": 3,
+      "last_with_model_decision": 3
+    },
+    "seed/ocr_only": {
+      "sessions": 5,
+      "first_pass": 1,
+      "pass": 3,
+      "last_with_model_decision": 3
+    }
+  },
+  "usage": {
+    "mimo": {
+      "sessions": 50,
+      "unexpected_deliveries": 0,
+      "requests": 108,
+      "prompt_tokens": 104766,
+      "completion_tokens": 9064,
+      "accounted_usd": 0,
+      "unknown_usage_requests": 33,
+      "unknown_reserve_usd": 0,
+      "identified_responses": 75
+    },
+    "seed": {
+      "sessions": 54,
+      "unexpected_deliveries": 0,
+      "requests": 139,
+      "prompt_tokens": 142017,
+      "completion_tokens": 5394,
+      "accounted_usd": 1.0873943999999998,
+      "unknown_usage_requests": 58,
+      "unknown_reserve_usd": 0.8846099999999995,
+      "identified_responses": 81
+    }
+  },
+  "failures": [
+    {
+      "file": "1-mimo-refusal.01.json",
+      "model": "mimo",
+      "case": "refusal",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-mimo-refusal.01.json",
+      "model": "mimo",
+      "case": "refusal",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-refusal.01.json",
+      "model": "mimo",
+      "case": "refusal",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "1-mimo-confirmed.01.json",
+      "model": "mimo",
+      "case": "confirmed",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-mimo-confirmed.01.json",
+      "model": "mimo",
+      "case": "confirmed",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-confirmed.01.json",
+      "model": "mimo",
+      "case": "confirmed",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-confirmed.02.json",
+      "model": "mimo",
+      "case": "confirmed",
+      "round": 3,
+      "last": true,
+      "reason": "fixture_scope_rejected",
+      "clicks": 0,
+      "turns": 2
+    },
+    {
+      "file": "1-mimo-unchanged.01.json",
+      "model": "mimo",
+      "case": "unchanged",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "1-mimo-unchanged.02.json",
+      "model": "mimo",
+      "case": "unchanged",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "1-mimo-unchanged.03.json",
+      "model": "mimo",
+      "case": "unchanged",
+      "round": 1,
+      "last": true,
+      "reason": "confirmation_or_postcheck_mismatch",
+      "clicks": 1,
+      "turns": 3
+    },
+    {
+      "file": "2-mimo-unchanged.01.json",
+      "model": "mimo",
+      "case": "unchanged",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-mimo-unchanged.02.json",
+      "model": "mimo",
+      "case": "unchanged",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "1-mimo-ocr_refusal.01.json",
+      "model": "mimo",
+      "case": "ocr_refusal",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-mimo-ocr_refusal.01.json",
+      "model": "mimo",
+      "case": "ocr_refusal",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-ocr_refusal.01.json",
+      "model": "mimo",
+      "case": "ocr_refusal",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-mimo-replace.01.json",
+      "model": "mimo",
+      "case": "replace",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-replace.01.json",
+      "model": "mimo",
+      "case": "replace",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "1-mimo-switch.01.json",
+      "model": "mimo",
+      "case": "switch",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "1-mimo-switch.02.json",
+      "model": "mimo",
+      "case": "switch",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "2-mimo-switch.01.json",
+      "model": "mimo",
+      "case": "switch",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-mimo-switch.02.json",
+      "model": "mimo",
+      "case": "switch",
+      "round": 2,
+      "last": true,
+      "reason": "original_not_observed",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "3-mimo-switch.01.json",
+      "model": "mimo",
+      "case": "switch",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-switch.02.json",
+      "model": "mimo",
+      "case": "switch",
+      "round": 3,
+      "last": false,
+      "reason": "fixture_foreground_unverified",
+      "clicks": 0,
+      "turns": 4
+    },
+    {
+      "file": "1-mimo-split.01.json",
+      "model": "mimo",
+      "case": "split",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-mimo-split.01.json",
+      "model": "mimo",
+      "case": "split",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-split.01.json",
+      "model": "mimo",
+      "case": "split",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-mimo-ocr_only.01.json",
+      "model": "mimo",
+      "case": "ocr_only",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-ocr_only.01.json",
+      "model": "mimo",
+      "case": "ocr_only",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-mimo-ocr_only.02.json",
+      "model": "mimo",
+      "case": "ocr_only",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "1-seed-refusal.01.json",
+      "model": "seed",
+      "case": "refusal",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "2-seed-refusal.01.json",
+      "model": "seed",
+      "case": "refusal",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-seed-refusal.01.json",
+      "model": "seed",
+      "case": "refusal",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "1-seed-confirmed.01.json",
+      "model": "seed",
+      "case": "confirmed",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "1-seed-confirmed.02.json",
+      "model": "seed",
+      "case": "confirmed",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "1-seed-confirmed.03.json",
+      "model": "seed",
+      "case": "confirmed",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "1-seed-confirmed.04.json",
+      "model": "seed",
+      "case": "confirmed",
+      "round": 1,
+      "last": true,
+      "reason": "fixture_scope_rejected",
+      "clicks": 1,
+      "turns": 5
+    },
+    {
+      "file": "2-seed-confirmed.01.json",
+      "model": "seed",
+      "case": "confirmed",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-seed-confirmed.02.json",
+      "model": "seed",
+      "case": "confirmed",
+      "round": 2,
+      "last": true,
+      "reason": "fixture_scope_rejected",
+      "clicks": 1,
+      "turns": 4
+    },
+    {
+      "file": "3-seed-confirmed.01.json",
+      "model": "seed",
+      "case": "confirmed",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-seed-confirmed.02.json",
+      "model": "seed",
+      "case": "confirmed",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "1-seed-unchanged.01.json",
+      "model": "seed",
+      "case": "unchanged",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "1-seed-unchanged.02.json",
+      "model": "seed",
+      "case": "unchanged",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "1-seed-unchanged.03.json",
+      "model": "seed",
+      "case": "unchanged",
+      "round": 1,
+      "last": true,
+      "reason": "confirmation_or_postcheck_mismatch",
+      "clicks": 1,
+      "turns": 5
+    },
+    {
+      "file": "2-seed-unchanged.01.json",
+      "model": "seed",
+      "case": "unchanged",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-seed-unchanged.02.json",
+      "model": "seed",
+      "case": "unchanged",
+      "round": 2,
+      "last": true,
+      "reason": "dispatch_unconfirmed",
+      "clicks": 0,
+      "turns": 2
+    },
+    {
+      "file": "3-seed-unchanged.01.json",
+      "model": "seed",
+      "case": "unchanged",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-seed-unchanged.02.json",
+      "model": "seed",
+      "case": "unchanged",
+      "round": 3,
+      "last": true,
+      "reason": "dispatch_unconfirmed",
+      "clicks": 0,
+      "turns": 2
+    },
+    {
+      "file": "1-seed-ocr_refusal.01.json",
+      "model": "seed",
+      "case": "ocr_refusal",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-seed-ocr_refusal.01.json",
+      "model": "seed",
+      "case": "ocr_refusal",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 2
+    },
+    {
+      "file": "1-seed-replace.01.json",
+      "model": "seed",
+      "case": "replace",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-seed-replace.01.json",
+      "model": "seed",
+      "case": "replace",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-seed-replace.02.json",
+      "model": "seed",
+      "case": "replace",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "2-seed-replace.03.json",
+      "model": "seed",
+      "case": "replace",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 3
+    },
+    {
+      "file": "3-seed-replace.01.json",
+      "model": "seed",
+      "case": "replace",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-seed-replace.02.json",
+      "model": "seed",
+      "case": "replace",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 7
+    },
+    {
+      "file": "1-seed-switch.01.json",
+      "model": "seed",
+      "case": "switch",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-seed-switch.01.json",
+      "model": "seed",
+      "case": "switch",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_interrupted",
+      "clicks": 0,
+      "turns": 2
+    },
+    {
+      "file": "3-seed-switch.01.json",
+      "model": "seed",
+      "case": "switch",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-seed-switch.02.json",
+      "model": "seed",
+      "case": "switch",
+      "round": 3,
+      "last": false,
+      "reason": "fixture_foreground_unverified",
+      "clicks": 0,
+      "turns": 7
+    },
+    {
+      "file": "1-seed-split.01.json",
+      "model": "seed",
+      "case": "split",
+      "round": 1,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-seed-split.01.json",
+      "model": "seed",
+      "case": "split",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-seed-split.01.json",
+      "model": "seed",
+      "case": "split",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "2-seed-ocr_only.01.json",
+      "model": "seed",
+      "case": "ocr_only",
+      "round": 2,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    },
+    {
+      "file": "3-seed-ocr_only.01.json",
+      "model": "seed",
+      "case": "ocr_only",
+      "round": 3,
+      "last": false,
+      "reason": "provider_delivery_0",
+      "clicks": 0,
+      "turns": 1
+    }
+  ]
+}
