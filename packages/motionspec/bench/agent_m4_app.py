@@ -15,7 +15,7 @@ def main():
     state = {"clicks": 0, "case": case}
     app = QApplication([])
     window = QWidget()
-    window.setWindowTitle(f"VisFunc M4 {case}")
+    window.setWindowTitle(sys.argv[4] if len(sys.argv) > 4 else f"VisFunc M4 {case}")
     window.setWindowFlag(Qt.WindowStaysOnTopHint)
     window.setAttribute(Qt.WA_ShowWithoutActivating)
     layout = QVBoxLayout(window)
