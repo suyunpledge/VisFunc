@@ -1,0 +1,28 @@
+{
+ "case": "v1",
+ "mode": "after",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "d6029ba59ef3a0c3c0eb38cc6e93cd459976384274bd739a225efb0cca77615f",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[0,0,1000,1000]}],\"actions\":[{\"subject\":0,\"verb\":\"weave\",\"target\":null}]}",
+ "usage": {
+  "completion_tokens": 41,
+  "prompt_tokens": 5419,
+  "total_tokens": 5460,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "seconds": 4.002,
+ "error": null,
+ "response_id": "17262c97-e708-4f54-bb12-5cead2d97bfb_2srmefg5rv02x4y0ow_cbdd5a03c8b54149a556eabbe9d473d3",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

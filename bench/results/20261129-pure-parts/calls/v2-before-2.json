@@ -1,0 +1,26 @@
+{
+ "case": "v2",
+ "mode": "before",
+ "repeat": 2,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "24c9fe5b77aab2ac714cb15d828984b83bf33d527f62dc789f2be0a16932c82e",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[437,187,562,500]},{\"label\":\"skateboard\",\"box\":[400,450,600,520]}],\"actions\":[{\"subject\":0,\"verb\":\"skate_on\",\"target\":1}]}",
+ "usage": {
+  "completion_tokens": 69,
+  "prompt_tokens": 1395,
+  "total_tokens": 1464,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": null
+ },
+ "seconds": 5.45,
+ "error": null,
+ "response_id": "368b3d2e-8160-4caf-a932-5e42573c9400_2y3cdlg5ruxqv0bym8_ffaaf78dfff541efa14f3b60fe30d9d2",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

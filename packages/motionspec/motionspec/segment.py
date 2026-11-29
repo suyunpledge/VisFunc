@@ -13,6 +13,7 @@ from tempfile import TemporaryFile
 import cv2
 import numpy as np
 
+from .color_mask import changed_mask
 from .frames import FrameSource
 
 LAG = 6
@@ -132,13 +133,6 @@ class _Ambient:
                 }
             )
         return sorted(regions, key=lambda r: -r["cells"])
-
-
-def changed_mask(prev: np.ndarray, cur: np.ndarray, threshold: int) -> np.ndarray:
-    delta = cv2.absdiff(prev, cur)
-    if delta.ndim == 3:
-        delta = np.maximum(np.maximum(delta[:, :, 0], delta[:, :, 1]), delta[:, :, 2])
-    return (delta > threshold).astype(np.uint8)
 
 
 def to_gray(frame: np.ndarray) -> np.ndarray:

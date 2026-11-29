@@ -1,0 +1,28 @@
+{
+ "case": "v1",
+ "mode": "after",
+ "repeat": 0,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "7d9b99922c5d77c56eceac900f144712b0e792d9557d726af410861502f89d7e",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[500,440,720,999]},{\"label\":\"person\",\"box\":[540,440,720,999]}],\"actions\":[{\"subject\":0,\"verb\":\"grapple\",\"target\":1}]}",
+ "usage": {
+  "completion_tokens": 66,
+  "prompt_tokens": 5500,
+  "total_tokens": 5566,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 5440
+  }
+ },
+ "seconds": 5.057,
+ "error": null,
+ "response_id": "d4ea72e1-2346-4cfc-8ad3-26a59cb6e205_2sruafg5rwzfe5boxt_71c77494ab6640ba8356bcec9afcb3fd",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

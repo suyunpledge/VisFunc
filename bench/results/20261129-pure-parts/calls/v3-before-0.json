@@ -1,0 +1,26 @@
+{
+ "case": "v3",
+ "mode": "before",
+ "repeat": 0,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "9b736a0972bd43d8f437f9d8c5282ba0d2244d418dea7076c93d65da99c80171",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[156,267,244,480]},{\"label\":\"person\",\"box\":[431,0,552,480]},{\"label\":\"person\",\"box\":[619,0,748,480]},{\"label\":\"person\",\"box\":[844,0,1000,480]}],\"actions\":[{\"subject\":0,\"verb\":\"carry\",\"target\":null},{\"subject\":1,\"verb\":\"carry\",\"target\":null},{\"subject\":2,\"verb\":\"carry\",\"target\":null},{\"subject\":3,\"verb\":\"carry\",\"target\":null}]}",
+ "usage": {
+  "completion_tokens": 142,
+  "prompt_tokens": 1297,
+  "total_tokens": 1439,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": null
+ },
+ "seconds": 8.267,
+ "error": null,
+ "response_id": "45d91468-cf2d-4cbc-babe-65eeb8651921_2srl9qg5ruv0ratgqo_52f2c37f3b0b4148a6af577e6bd0a141",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

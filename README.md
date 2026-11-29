@@ -115,6 +115,8 @@ Browser and Node clients can evaluate the same exported pixels, signed frame dif
 
 ## Desktop and image tools
 
+The motion scanner and screen watcher can use a shared C++ color mask. Both fall back automatically when the library is unavailable. [Build and selection](packages/motionspec/README.md#optional-c-color-mask) · [60 fps production replay](bench/results/20261128-native-color-mask/report.md)
+
 On Windows x64, extract the portable bundle and double-click `Start.cmd` to start the image API and desktop MCP server. [Deployment guide (中文)](deployment/windows/README.zh.md) · [Production hardening (中文)](docs/agent-production-20261123.md)
 
 ### Read subtitles and UI icons

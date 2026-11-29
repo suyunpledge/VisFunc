@@ -40,7 +40,8 @@ from collections.abc import Iterable, Iterator, Sequence
 import cv2
 import numpy as np
 
-from .segment import ACTIVE, changed_mask
+from .color_mask import changed_mask
+from .segment import ACTIVE
 
 Box = tuple[int, int, int, int]
 STATES = ("settled", "unchanged", "timeout", "ended")

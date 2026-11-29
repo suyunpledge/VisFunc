@@ -1,0 +1,28 @@
+{
+ "case": "i2",
+ "mode": "after",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "fa6d88ffdaff02a89ac1da957a6f3626a2f65a7f36eda9c86c1a6781ef23ccac",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[100,450,350,999]},{\"label\":\"dog\",\"box\":[350,550,750,999]}],\"actions\":[{\"subject\":0,\"verb\":\"carry\",\"target\":1}]}",
+ "usage": {
+  "completion_tokens": 65,
+  "prompt_tokens": 6486,
+  "total_tokens": 6551,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 6464
+  }
+ },
+ "seconds": 4.954,
+ "error": null,
+ "response_id": "5fa7ac27-df68-4a60-903a-de9185171508_2sr8pfg5ruyigffa4g_2c3d6a3a3e4744bb98fd2a5c4c061997",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

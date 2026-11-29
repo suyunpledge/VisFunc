@@ -1,0 +1,401 @@
+{
+ "model": "mimo-v2.6-flash",
+ "prompt": "Infer visible entities in the final observation solely from unlabeled numerical measurements.\nFor a still, enumerate visible instances in the allowed classes. For a sequence, enumerate prominent foreground actors and their interacting objects in the final observation. Omit incidental background bystanders in sequences.\nAllowed classes: airplane, bear, bicycle, bird, boat, bus, car, cat, cow, dog, elephant, horse, motorcycle, person, sheep, skateboard, sports_ball, tennis_racket, train. Allowed actions with subject and target: ride(person,vehicle or animal), serve_with(person,tennis_racket), skate_on(person,skateboard), control_ball(person,sports_ball), carry(actor,object), jump(actor,null), weave(actor,null), swim(actor,null), fly(actor,null), dance(actor,null), grapple(actor,null). Use only supported actions in this vocabulary.\nReturn JSON {\"objects\":[{\"label\":\"...\", \"box\":[left,top,right,bottom]}],\"actions\":[{\"subject\":0,\"verb\":\"...\",\"target\":null}]}. Boxes tightly enclose the visible extent, normalized 0..1000 in each axis. Action subject/target are zero-based indices into your own objects. Empty lists are valid.\nMeasurements can mix parts of an object and background. Color-region boxes use their stated grid. Optional fragment polylines and anchors use 0..1000 coordinates; texture cell ID = row*columns+column. Earlier anchor positions are ordered oldest first; null means loss of correspondence. Common translation is median observed forward translation per interval and may include foreground motion. Local tracks give evidence about motion but have no semantic identity. The packet declares fragment column order. co_motion lists zero-based fragment indices with similar movement, not certified object identities. Each coordinate is scaled independently. Ignore the trailing padding field. Output only JSON.",
+ "verbs": {
+  "ride": true,
+  "serve_with": true,
+  "skate_on": true,
+  "control_ball": true,
+  "jump": false,
+  "weave": false,
+  "swim": false,
+  "fly": false,
+  "carry": true,
+  "dance": false,
+  "grapple": false
+ },
+ "repeats": 3,
+ "iou": 0.5,
+ "input_tokens": 5500,
+ "cases": {
+  "v1": {
+   "source": "judo",
+   "frame_ids": [
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26
+   ],
+   "jpeg_sha256": [
+    "37a18fe65bcec1a731b4098df5b211fbbdb9f1761e376efa8fba91ae38b90df7",
+    "cb2c6782999ae7dafef4b21904b3cbce0cb6d364eb4e1e9d9aae18be5815dfd3",
+    "545d032da0761cdd357f4ceb6df6060865c62e4f399c10749ba8404023f5ef2a",
+    "859c95e4cbe679bf82093e0d29b289572ec1161cbbafdecfa8fb5c231a296a71",
+    "9db51da7a3acdb62fab12d4812be61cf4fa1f83f8572df4a02a6cc6c69b2b895",
+    "84e18b5f2268567ccd92dd474b39bdc4c5912b4e1eb9b434e7fbad01381e906e",
+    "98b99b70620a4d4dc9eacb663c9e2f7a4d218f2810464c7d9c92a73a87fca1e2",
+    "4c9fd252ca2fddab3356ebdef2f449467a195d64329dc6bd8dd8094b9fed2c44"
+   ],
+   "mask_sha256": [
+    "c1357beb115291382a2e31b49925adee315be787bd79bba688c14c1883ef27d2",
+    "dd90d582a993925ad5662fa83397fdf819345f2c7ae94ea1d9183619897a9f1e",
+    "dede23a2c7ee2b3bb6e89230109ec6ad14e32182f9493247df5635ba553785e6",
+    "2a5919366165c41c7694e6e72a22dd763e449e59115e8e4653c86521551d863a",
+    "649a70586a7ed58b3672b5becf6dc8a25e5a2f8cbbf26a3e37cea1af394543a2",
+    "16d62d87d055c73bebb199451e550d7211fbd10437866b3907fddd9dab3e0c94",
+    "5706bfbcb5532c12b1b2d539b154c0d47e507be463c56e457b7a848efc62b3ba",
+    "c7c55e9d2d6066336b8aa1dc62240c38c06d35444e216ee678e1b593483727e2"
+   ],
+   "actions": [
+    [
+     1,
+     "grapple",
+     null
+    ],
+    [
+     2,
+     "grapple",
+     null
+    ]
+   ],
+   "targets": [
+    {
+     "id": 1,
+     "label": "person",
+     "bbox_px": [
+      446.135831381733,
+      256.25,
+      617.096018735363,
+      879.1666666666666
+     ]
+    },
+    {
+     "id": 2,
+     "label": "person",
+     "bbox_px": [
+      125.2927400468384,
+      452.0833333333333,
+      496.4871194379391,
+      991.6666666666667
+     ]
+    }
+   ],
+   "packets": {
+    "before": "033bea874a161ca1f98d37f6de4c921fa9356934c4cb5077486b42939643f135",
+    "after": "2361613f5ee29516fdf262ac1fb3899bbaea5c0364b4ca94cc748e0a67adbbed"
+   }
+  },
+  "v2": {
+   "source": "lab-coat",
+   "frame_ids": [
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32
+   ],
+   "jpeg_sha256": [
+    "8f4d8a776fb2509f1367dd225226f99055bf9d7ff3d7303213fb923e1cc7bd36",
+    "83656c5051a4b74fdddbb0d3d2df21f451353ce95f4a55606bcaca819a58e179",
+    "51f93a665b26c64ffae52269f199bd66861d0ab3ed83230e14895911c93aab84",
+    "df9de2b998da78e9d1f25c5053078a0234b1eb9c431ddb0f86e02e32c9443098",
+    "0af87336eb35917c01617ff5fe4a4d89dbb519ff4875d6aef8312cb2fc8278ab",
+    "42cc9db401a97f67a97a70d8f56e44f580f987d67abdd133efadaee433853b25",
+    "b737d9c91b7309af8057f041ed68a57ecf31591268183c5cf5346361ed0ac8b7",
+    "65839ac3459d09cec7040fc93f30c9616da0bca4533478aa9d3b9cd63285da32"
+   ],
+   "mask_sha256": [
+    "228b4fd41d37120c252d253a75dd897cad62c2533515fc4491b2ab9f28cb45e7",
+    "265ffcd0da243c798c3a1c1a24fae3dc5088451a3b4ca7c41fde7fbf5c0d31cc",
+    "56bd822823c95edd0c9b2ec25f99e5d1c4bdfc8ba21b673e5200f820838b4d4b",
+    "06276bb1467e0a1264bb2d15d8b56103ef93bd8537d74393119723551ee376d8",
+    "fffc462fce055af9b7512315fa33523d9bf3e9a3b3375b9a6bf259f2254ff422",
+    "58a5c2fbbadf6407f47bbb97bf64be82a711de6bd16e7e7a918f2f8c55d80fa8",
+    "1b33dcd9eb4aee12047056a4dbcf2c6d2415ce2f87f87fc8c6eb157a969e6a06",
+    "3af6a5f809a3e4c794e640ab7f1b9c860a4bb86c04b9b367a17dae1a24a8c7b7"
+   ],
+   "actions": [],
+   "targets": [
+    {
+     "id": 3,
+     "label": "person",
+     "bbox_px": [
+      548.0093676814989,
+      0.0,
+      833.7236533957846,
+      1000.0
+     ]
+    },
+    {
+     "id": 4,
+     "label": "person",
+     "bbox_px": [
+      291.56908665105385,
+      0.0,
+      583.1381733021077,
+      1000.0
+     ]
+    },
+    {
+     "id": 5,
+     "label": "person",
+     "bbox_px": [
+      125.2927400468384,
+      87.5,
+      362.9976580796253,
+      1000.0
+     ]
+    }
+   ],
+   "packets": {
+    "before": "be48445a381eb1ad206d1012db9e5290adf9232b23e8750555f3ee28fc7d67de",
+    "after": "66b27a0b8a4b673ced9a9adeda96d8475405dd831400fcbbbd96d0cbbd39f781"
+   }
+  },
+  "v3": {
+   "source": "lindy-hop",
+   "frame_ids": [
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64
+   ],
+   "jpeg_sha256": [
+    "4488f3c7c8fd9f56cdc2af6679210e0ea969b1cfe1bb462544cac42f21135050",
+    "517780b787a1b2c61b0ce59c2d72a32979541517e3a0756d62c63810ce0bea39",
+    "eaec061902964b24ece55219c6fe86ad22612c4ed8185e030526c37e97fdf5ea",
+    "7242703cd5e5f0deec7d4cc8d83fc383efd21b60270b541d06329199a852e43d",
+    "dd814f33994c80e026adaa9a0d0485bf49eb9a4da7daa78fd5911504aa25a80b",
+    "4dd5d03af04d2a5a355e368da0341d3ed0b76c2c1454245f04d3aae2eb5b71d4",
+    "3a7c56a0824c1c60b9f0e31b02dca76549f3310c31d43efbef18555fdb069005",
+    "3d0f6d96d96d41da874c173be89f3d92ec91a0d4a9d2b00f3f03caeb19dc1162"
+   ],
+   "mask_sha256": [
+    "4a5bbbff1ef8e76d42dd639fadf0d7a98d843869f74713bd5f06421c4013134f",
+    "0799c2674288b4620e67694c09df877303ccadd46dbf94b1b0aca6e8d212c910",
+    "93fc4d5363d91498dc02b5777a97165ed33ba6ef03175221783b47593e8f9178",
+    "4a70714b070f824a837b381e00385827f7c3f2adb3ee0ecabeba810219f1fdc5",
+    "8c98f646f079a501d8325441484ca5c62022684d8521119805df2a069ab7d7fb",
+    "e2363454e35ee84bbfea3a7000247e176bb2125ba64e89e806e92e75e2ddc1a6",
+    "4a84766f5d4994c0a757029891810b6aaf4ac65598c2b571556354fb96b35961",
+    "49019e049ada362ab0523a1a3b9b6b94f34f64549c08b5825829df8796ee7672"
+   ],
+   "actions": [
+    [
+     1,
+     "dance",
+     null
+    ],
+    [
+     2,
+     "dance",
+     null
+    ],
+    [
+     3,
+     "dance",
+     null
+    ],
+    [
+     4,
+     "dance",
+     null
+    ],
+    [
+     5,
+     "dance",
+     null
+    ],
+    [
+     6,
+     "dance",
+     null
+    ],
+    [
+     7,
+     "dance",
+     null
+    ],
+    [
+     8,
+     "dance",
+     null
+    ]
+   ],
+   "targets": [
+    {
+     "id": 1,
+     "label": "person",
+     "bbox_px": [
+      920.3747072599532,
+      114.58333333333333,
+      1000.0,
+      1000.0
+     ]
+    },
+    {
+     "id": 2,
+     "label": "person",
+     "bbox_px": [
+      501.1709601873536,
+      156.25,
+      632.3185011709602,
+      745.8333333333334
+     ]
+    },
+    {
+     "id": 3,
+     "label": "person",
+     "bbox_px": [
+      578.4543325526931,
+      154.16666666666669,
+      667.4473067915691,
+      539.5833333333333
+     ]
+    },
+    {
+     "id": 4,
+     "label": "person",
+     "bbox_px": [
+      954.3325526932084,
+      318.75,
+      988.2903981264637,
+      350.0
+     ]
+    },
+    {
+     "id": 5,
+     "label": "person",
+     "bbox_px": [
+      877.0491803278688,
+      122.91666666666666,
+      992.9742388758782,
+      579.1666666666667
+     ]
+    },
+    {
+     "id": 6,
+     "label": "person",
+     "bbox_px": [
+      976.5807962529274,
+      402.08333333333337,
+      1000.0,
+      489.5833333333333
+     ]
+    },
+    {
+     "id": 7,
+     "label": "person",
+     "bbox_px": [
+      365.3395784543326,
+      122.91666666666666,
+      508.1967213114754,
+      733.3333333333333
+     ]
+    },
+    {
+     "id": 8,
+     "label": "person",
+     "bbox_px": [
+      590.1639344262295,
+      156.25,
+      656.9086651053864,
+      506.25
+     ]
+    }
+   ],
+   "packets": {
+    "before": "2f605656814e7d4df2f791f8a3308d35b436f0eb31ac4db78a1e6a86a98430be",
+    "after": "bd991d7783225b1aee74e1b7a6783aad245bf08b80aaa09520cccc4bda2eb355"
+   }
+  },
+  "v4": {
+   "source": "dogs-jump",
+   "frame_ids": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "jpeg_sha256": [
+    "555aa00fd3762f7132573ad2247b39515afb95ed6e3ade9aa418bf9c6442f063",
+    "7b8b04e56291f1d9a2b4f17e91a04b979b4bdff56e9fa4ae24d980fb3ba455db",
+    "3ef030365a519f3d544305c2fdd7117f1e507a7e8fd5a48819e11d666e67bf44",
+    "56cffee9eaf412cce7b0d207dd502676af3bc360b3040b375e020a6040e80ede",
+    "41ff75a0bf0069b2f275e88892136c3a5744017e39f56da7ba5c744bd7e899f6",
+    "993ca893f5e482801e20fad2c0039cba9cf373c0aa8d0985a3803295cec6866b",
+    "d3b602faa76b6f6286a1c3b2d197db3454e07e8cee1d1d971e04ea7b003d84dd",
+    "e7d481069a213adefdc75cfb886a741458eef9ff6c7d83aff85cf44bffcf71bc"
+   ],
+   "mask_sha256": [
+    "4ba5690cd1647a206217ee29c66bd7cbc28f974a682b666d96629cd4371eed12",
+    "b4b386c410d4028ad005720eeac18a92c15874c89d776d24518d85d4b934a664",
+    "9b95dc36b4a4e2339eb3fccfef690a48b43dccf533effa09bd4257b790c290a7",
+    "d8fdf015ce131e8b771d1784b0d9cbc0e33f0e2f0f1b47dff3e42613804f1dbf",
+    "c32dec1163b7829b20359f52f1bef09d00d242e66d95c1a002e491a93375ad47",
+    "6b466009b1a9dbc5ade54d1e112b281ea1679afe6bd5f6b598b34ed0a34b445a",
+    "2400102b2462bd0b4602232aa09cedb3d00db4c00ab7bbefefeeba56d0363085",
+    "3f5bcf3120d809506f9b5dcf519ee7c356a483490568a13a990c0051d3d1ab6b"
+   ],
+   "actions": [
+    [
+     2,
+     "jump",
+     null
+    ]
+   ],
+   "targets": [
+    {
+     "id": 1,
+     "label": "dog",
+     "bbox_px": [
+      485.9484777517564,
+      464.58333333333337,
+      551.5222482435597,
+      802.0833333333334
+     ]
+    },
+    {
+     "id": 2,
+     "label": "dog",
+     "bbox_px": [
+      0.0,
+      439.5833333333333,
+      353.62997658079627,
+      789.5833333333333
+     ]
+    },
+    {
+     "id": 3,
+     "label": "person",
+     "bbox_px": [
+      406.3231850117096,
+      310.4166666666667,
+      516.3934426229508,
+      791.6666666666666
+     ]
+    }
+   ],
+   "packets": {
+    "before": "da233cf20a9c1bb316fedf9fa99d3f1a2d85a35bef48b7b1f3597906c15ede6a",
+    "after": "5b2b7c2df885e1a6d7ab5ae38b4e21d08b22d72246484f4aa2b47319c26a6386"
+   }
+  }
+ },
+ "calibrated": true
+}

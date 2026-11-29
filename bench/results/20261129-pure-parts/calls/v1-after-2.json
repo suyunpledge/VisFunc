@@ -1,0 +1,28 @@
+{
+ "case": "v1",
+ "mode": "after",
+ "repeat": 2,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "d6029ba59ef3a0c3c0eb38cc6e93cd459976384274bd739a225efb0cca77615f",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[0,0,1000,1000]}],\"actions\":[{\"subject\":0,\"verb\":\"swim\",\"target\":null}]}",
+ "usage": {
+  "completion_tokens": 41,
+  "prompt_tokens": 5419,
+  "total_tokens": 5460,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 5376
+  }
+ },
+ "seconds": 6.02,
+ "error": null,
+ "response_id": "1933e926-3734-4069-bcd5-ab15bac1a185_2y2vxhg5ruxn6bw7b4_6b7121dceed44089a46a27ecd6bc5b76",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

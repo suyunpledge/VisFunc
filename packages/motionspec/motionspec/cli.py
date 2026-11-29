@@ -6,6 +6,7 @@
     motionspec settle --screen --read-text     等屏幕停止变化，报告变化区域和其中的文字
     motionspec screen-text shot.png            读出截图上所有文字，带框和点击点
     motionspec agent-mcp                       以 MCP 服务提供屏幕工具，供 Agent 调用
+    motionspec connect tianshu                 一键把屏幕 MCP 服务接入天枢客户端
 """
 
 from __future__ import annotations
@@ -168,6 +169,30 @@ def main(argv: list[str] | None = None) -> int:
     am.add_argument("--insecure-no-token", action="store_true",
                     help="serve HTTP without VISFUNC_MCP_TOKEN (any local program may then "
                          "read the screen and act on allowed windows)")
+    am.add_argument("--token-file", metavar="PATH",
+                    help="read the HTTP bearer token from this file when VISFUNC_MCP_TOKEN "
+                         "is unset; 'motionspec connect tianshu' writes one by default")
+
+    cn = sub.add_parser("connect", help="one-click setup of an agent client (tianshu)")
+    cn.add_argument("client", choices=["tianshu"])
+    cn.add_argument("--stdio", action="store_true",
+                    help="register a stdio server (Tianshu spawns agent-mcp itself) instead of HTTP")
+    cn.add_argument("--url", metavar="URL",
+                    help="HTTP endpoint (default http://127.0.0.1:8765/mcp)")
+    cn.add_argument("--token", help="bearer token; default: reuse the stored one, else generate")
+    cn.add_argument("--token-file", metavar="PATH",
+                    help="where to keep the HTTP token (default: VisFunc state dir)")
+    cn.add_argument("--allow-window", action="append", default=[], metavar="TITLE",
+                    help="windows the server may act on; repeatable")
+    cn.add_argument("--no-images", action="store_true",
+                    help="omit the screenshot tool (for text-only clients)")
+    cn.add_argument("--config-path", metavar="PATH",
+                    help="Tianshu config.json (default: resolved the way Tianshu itself does)")
+    cn.add_argument("--server-id", default="visfunc", help="server name in Tianshu's config")
+    cn.add_argument("--dry-run", action="store_true", help="print the entry without writing")
+    cn.add_argument("--check", action="store_true",
+                    help="probe the running server: initialize, list tools, report action availability")
+    cn.add_argument("--remove", action="store_true", help="remove the server entry from Tianshu's config")
 
     t = sub.add_parser("trace", help="convert a Qt probe trace (motionspec.qt_probe) into a spec")
     t.add_argument("trace")
@@ -280,15 +305,104 @@ def main(argv: list[str] | None = None) -> int:
             host, _, port = args.http.rpartition(":")
             if not host or not port.isdigit():
                 am.exit(2, "motionspec agent-mcp: --http needs HOST:PORT\n")
+            from .tianshu_connect import default_token_path, read_token_file
+
             token = os.environ.get("VISFUNC_MCP_TOKEN", "").strip()
+            if not token and args.token_file:
+                try:
+                    token = read_token_file(args.token_file)
+                except OSError as exc:
+                    am.exit(2, f"motionspec agent-mcp: cannot read --token-file: {exc}\n")
+            if not token:
+                stored = default_token_path()
+                if stored.exists():
+                    try:
+                        token = read_token_file(stored)
+                    except OSError:
+                        token = ""
             if not token and not args.insecure_no_token:
-                am.exit(2, "motionspec agent-mcp: set VISFUNC_MCP_TOKEN so that only clients "
+                am.exit(2, "motionspec agent-mcp: set VISFUNC_MCP_TOKEN (or --token-file, or run "
+                           "'motionspec connect tianshu' to create one) so that only clients "
                            "holding it can read the screen or act; pass --insecure-no-token "
                            "to serve without one\n")
             serve_http(agent, host, int(port), token=token, workers=args.workers,
                        log_file=args.log_file)
         else:
             serve_mcp(agent, log_file=args.log_file)
+        return 0
+
+    if args.command == "connect":
+        from . import tianshu_connect as tc
+
+        config_path = Path(args.config_path) if args.config_path else tc.resolve_config_path()
+        if args.remove:
+            try:
+                result = tc.remove_entry(config_path, server_id=args.server_id)
+            except (ValueError, OSError) as exc:
+                cn.exit(2, f"motionspec connect: {exc}\n")
+            state = "removed" if result["removed"] else "not present"
+            print(f"{config_path}: server '{args.server_id}' {state}")
+            return 0
+        if args.check:
+            try:
+                config = tc.load_config(config_path)
+            except ValueError as exc:
+                cn.exit(2, f"motionspec connect: {exc}\n")
+            entry = (config.get("mcp") or {}).get("servers", {}).get(args.server_id) or {}
+            url = args.url or entry.get("url") or tc.DEFAULT_URL
+            token = args.token or tc.existing_token(config, args.server_id)
+            if not token:
+                token_path = Path(args.token_file) if args.token_file else tc.default_token_path()
+                if token_path.exists():
+                    token = tc.read_token_file(token_path)
+            result = tc.probe(url, token)
+            if result["ok"]:
+                actions = ("enabled" if result["actions_enabled"] else
+                           "disabled (start the server with --allow-window to enable clicks)")
+                print(f"{result['url']}: OK - {len(result['tools'])} tools, actions {actions}")
+                print("tools: " + ", ".join(result["tools"]))
+                return 0
+            status = f"HTTP {result['status']} " if result.get("status") else ""
+            print(f"{result['url']}: FAILED - {status}{result.get('error')}")
+            return 1
+
+        token = None
+        token_path = None
+        try:
+            config = tc.load_config(config_path)
+            if args.stdio:
+                entry = tc.build_entry(command=sys.executable, allow_windows=args.allow_window,
+                                       no_images=args.no_images)
+            else:
+                token_path = Path(args.token_file) if args.token_file else tc.default_token_path()
+                token = args.token or tc.existing_token(config, args.server_id)
+                if not token and token_path.exists():
+                    token = tc.read_token_file(token_path)
+                if not token:
+                    token = tc.make_token()
+                entry = tc.build_entry(url=args.url or tc.DEFAULT_URL, token=token)
+            if args.dry_run:
+                print(f"would write {config_path} (server id '{args.server_id}'):")
+                print(json.dumps(entry, ensure_ascii=False, indent=2))
+                return 0
+            result = tc.install_entry(config_path, entry, server_id=args.server_id)
+            if token_path is not None:
+                tc.write_token_file(token_path, token)
+        except (ValueError, OSError) as exc:
+            cn.exit(2, f"motionspec connect: {exc}\n")
+        print(f"Tianshu config: {result['path']}")
+        state = "written" if result["changed"] else "already up to date"
+        backup = f" (backup: {result['backup']})" if result["backup"] else ""
+        print(f"server '{args.server_id}' {state}{backup}")
+        if args.stdio:
+            print("Restart Tianshu, then run /mcp and approve the server on first connect.")
+        else:
+            print(f"Token file: {token_path}")
+            print("Start the screen server:")
+            print("  " + tc.server_command(args.url or tc.DEFAULT_URL, token_file=token_path,
+                                          allow_windows=args.allow_window, no_images=args.no_images))
+            print("Then in Tianshu run /mcp and approve 'visfunc' on first connect.")
+            print("Verify anytime: motionspec connect tianshu --check")
         return 0
 
     if args.command == "screen-text":

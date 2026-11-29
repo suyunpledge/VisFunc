@@ -1,0 +1,83 @@
+{
+ "model": "mimo-v2.6-flash",
+ "prompt": "Infer visible entities in the final observation solely from unlabeled numerical measurements.\nFor a still, enumerate visible instances in the allowed classes. For a sequence, enumerate prominent foreground actors and their interacting objects in the final observation. Omit incidental background bystanders in sequences.\nAllowed classes: airplane, bear, bicycle, bird, boat, bus, car, cat, cow, dog, elephant, horse, motorcycle, person, sheep, skateboard, sports_ball, tennis_racket, train. Allowed actions with subject and target: ride(person,vehicle or animal), serve_with(person,tennis_racket), skate_on(person,skateboard), control_ball(person,sports_ball), carry(actor,object), jump(actor,null), weave(actor,null), swim(actor,null), fly(actor,null), dance(actor,null), grapple(actor,null). Use only supported actions in this vocabulary.\nReturn JSON {\"objects\":[{\"label\":\"...\", \"box\":[left,top,right,bottom]}],\"actions\":[{\"subject\":0,\"verb\":\"...\",\"target\":null}]}. Boxes tightly enclose the visible extent, normalized 0..1000 in each axis. Action subject/target are zero-based indices into your own objects. Empty lists are valid.\nMeasurements can mix parts of an object and background. Color-region boxes use their stated grid. Optional fragment polylines and anchors use 0..1000 coordinates; texture cell ID = row*columns+column. Earlier anchor positions are ordered oldest first; null means loss of correspondence. Common translation is median observed forward translation per interval and may include foreground motion. Local tracks give evidence about motion but have no semantic identity. The packet declares fragment column order. co_motion lists zero-based fragment indices with similar movement, not certified object identities. Each coordinate is scaled independently. Ignore the trailing padding field. Output only JSON.",
+ "verbs": {
+  "ride": true,
+  "serve_with": true,
+  "skate_on": true,
+  "control_ball": true,
+  "jump": false,
+  "weave": false,
+  "swim": false,
+  "fly": false,
+  "carry": true,
+  "dance": false,
+  "grapple": false
+ },
+ "repeats": 3,
+ "iou": 0.5,
+ "input_tokens": 5500,
+ "cases": {
+  "v1": {
+   "source": "india",
+   "frame_ids": [
+    26,
+    32,
+    38,
+    44,
+    50,
+    56,
+    62,
+    68
+   ],
+   "jpeg_sha256": [
+    "a461aff22e5ccfb0b7a8581d1d31b6e32edb79eaec133bf08c0fa5f01f05df67",
+    "4e060319a839f5d9840a974d7cfc294ff9cb00cb18e431fecf82c7d024b62d9c",
+    "ed4707f892898a37a5a24946080df1691c95785bbb5732301b74de89a0d3d0ff",
+    "80ff856e71ab5d27140c37a4c9817112f869b33256bdb4a5ac68cca2fa3b4cd8",
+    "93604dd503b5b6e8ba7da3e9ae635a334055aec9e6e825ed5dcb78e058dc8040",
+    "61991160371cd84a9b0bcba6eed421de47b536367f37097740e758a00522fc48",
+    "c6d990bfa6bd460aa68e4c0abe4c594c058e70ffd5428f41370440b5812b151a",
+    "b2e27cb787d08cd7de8f6f8978146c1e935b1ee28aaff9ceab2da3b98e083b24"
+   ],
+   "mask_sha256": [
+    "4d125aa998f12118b6f3ac01da445b0c42a6fd4033568a81e3ba3d19fb8d0b6d",
+    "f25f1b2b0708689935b018e04f4e3c87fefb410274b898318263e55783bb463b",
+    "78ceb1c988c144bb9388540a2c13ac33e75d9b40bad43924af939afdcf3185a2",
+    "33b59c85088de71f52abebbd51ac2b451e007892b9806d4c5bc6408d23aaf1c9",
+    "bb7d3d6a8d55deafa6e704896191bcba61cc9e2bdeb37681f564e8d5733ae854",
+    "4db92f9fa1757a594efea3f4fbcd1c9ec20988bb651e44d4b3e7fbed2004379d",
+    "f99f06eeb659291e811f54e69cdb9a795a810c0f9ded386381e51ffff4fc2f82",
+    "c34a6d5c11a8bd4d470efb54cff3b6baa28388c1e3f4da45ff4c74018c9806c8"
+   ],
+   "actions": [],
+   "targets": [
+    {
+     "id": 2,
+     "label": "person",
+     "bbox_px": [
+      257.6112412177986,
+      493.75,
+      290.39812646370024,
+      585.4166666666667
+     ]
+    },
+    {
+     "id": 3,
+     "label": "person",
+     "bbox_px": [
+      352.45901639344265,
+      435.4166666666667,
+      606.5573770491803,
+      1000.0
+     ]
+    }
+   ],
+   "packets": {
+    "before": "4fc21b37d612fd304e8e1852a737a698c6413f4b5dd9a84f9020110379297da5",
+    "after": "904192cc5b2b79784a67e404de5df756a0c7996d96777e93e7563a3615f4fcad"
+   }
+  }
+ },
+ "calibrated": true
+}

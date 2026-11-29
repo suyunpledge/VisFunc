@@ -1,0 +1,28 @@
+{
+ "case": "v3",
+ "mode": "after",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "20282168a5cd53b5620e191748fad11c673625319de8acf26c99c77d20ab33be",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[100,0,300,1000]},{\"label\":\"person\",\"box\":[300,0,500,1000]},{\"label\":\"person\",\"box\":[500,0,700,1000]},{\"label\":\"person\",\"box\":[700,0,900,1000]}],\"actions\":[{\"subject\":0,\"verb\":\"jump\",\"target\":null},{\"subject\":1,\"verb\":\"jump\",\"target\":null},{\"subject\":2,\"verb\":\"jump\",\"target\":null},{\"subject\":3,\"verb\":\"jump\",\"target\":null}]}",
+ "usage": {
+  "completion_tokens": 143,
+  "prompt_tokens": 5433,
+  "total_tokens": 5576,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 5376
+  }
+ },
+ "seconds": 7.033,
+ "error": null,
+ "response_id": "487c3214-45ef-4519-90e0-3a70b735e633_2y3wzlg5ruyu6im2gw_609fad7c40f64b27ac72301ba8b65ab2",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

@@ -1,0 +1,559 @@
+{
+ "model": "mimo-v2.6-flash",
+ "prompt": "Infer visible entities in the final observation solely from unlabeled numerical measurements.\nFor a still, enumerate visible instances in the allowed classes. For a sequence, enumerate prominent foreground actors and their interacting objects in the final observation. Omit incidental background bystanders in sequences.\nAllowed classes: airplane, bear, bicycle, bird, boat, bus, car, cat, cow, dog, elephant, horse, motorcycle, person, sheep, skateboard, sports_ball, tennis_racket, train. Allowed actions with subject and target: ride(person,vehicle or animal), serve_with(person,tennis_racket), skate_on(person,skateboard), control_ball(person,sports_ball), carry(actor,object), jump(actor,null), weave(actor,null), swim(actor,null), fly(actor,null). Use only supported actions in this vocabulary.\nReturn JSON {\"objects\":[{\"label\":\"...\", \"box\":[left,top,right,bottom]}],\"actions\":[{\"subject\":0,\"verb\":\"...\",\"target\":null}]}. Boxes tightly enclose the visible extent, normalized 0..1000 in each axis. Action subject/target are zero-based indices into your own objects. Empty lists are valid.\nMeasurements can mix parts of an object and background. Color-region boxes use their stated grid. Optional fragment polylines and anchors use 0..1000 coordinates; texture cell ID = row*columns+column. Earlier anchor positions are ordered oldest first; null means loss of correspondence. Common translation is median observed forward translation per interval and may include foreground motion. Local tracks give evidence about motion but have no semantic identity. Output only JSON.",
+ "repeats": 3,
+ "iou": 0.5,
+ "cases": {
+  "i1": {
+   "source": "000000000312",
+   "frame_ids": [
+    0
+   ],
+   "jpeg_sha256": [
+    "cd2fac2dfdc17fb1af0d12228e344d2e828fbe28a7c1e32396a95cb0b129d096"
+   ],
+   "annotation_sha256": "844b73eee9d1069909d2393129cb87c3d060ced64e1a0393ef21888a67722837",
+   "targets": [
+    {
+     "id": 0,
+     "label": "elephant",
+     "bbox_px": [
+      4.5000000000000036,
+      433.70000000000005,
+      358.328,
+      919.1100000000001
+     ]
+    },
+    {
+     "id": 1,
+     "label": "elephant",
+     "bbox_px": [
+      352.85900000000004,
+      454.28549999999996,
+      679.187,
+      878.0325
+     ]
+    },
+    {
+     "id": 2,
+     "label": "elephant",
+     "bbox_px": [
+      503.46899999999994,
+      689.859,
+      629.891,
+      879.953
+     ]
+    },
+    {
+     "id": 3,
+     "label": "elephant",
+     "bbox_px": [
+      767.828,
+      412.81,
+      1000,
+      879.8119999999999
+     ]
+    },
+    {
+     "id": 4,
+     "label": "elephant",
+     "bbox_px": [
+      734.2812,
+      540.211,
+      803.0468000000001,
+      872.131
+     ]
+    },
+    {
+     "id": 5,
+     "label": "elephant",
+     "bbox_px": [
+      655.2185000000001,
+      584.1685,
+      886.0314999999999,
+      871.4055
+     ]
+    }
+   ],
+   "actions": [],
+   "packets": {
+    "before": "3576a431b9ceaf4309765969ca521dd3e53a88491c2166b1b1b3bd6b22d6a9b2",
+    "after": "c4b5459746f1b1ef83843841890d22f2689aa2607e68230229d981edb43640c4"
+   }
+  },
+  "i2": {
+   "source": "000000000349",
+   "frame_ids": [
+    0
+   ],
+   "jpeg_sha256": [
+    "8ad9716416dc27aeff76bb09d936949f67627cb30948288b61c117df34501049"
+   ],
+   "annotation_sha256": "74f59e33aef5fd680bba4466c9842a4c12e08bc82ee46c41d29c65e849560135",
+   "targets": [
+    {
+     "id": 0,
+     "label": "train",
+     "bbox_px": [
+      0.0005000000000143778,
+      271.91700000000003,
+      842.7035000000001,
+      808.9790000000002
+     ]
+    }
+   ],
+   "actions": [],
+   "packets": {
+    "before": "27d0744ea5da2e8959034a65f35f776e51e89399e1fab992aff52a5e18d2840d",
+    "after": "54e52b89075c3e68ea5444738552ba1ce331e36b76e33fd91a5b1f7d1d24ae94"
+   }
+  },
+  "i3": {
+   "source": "000000000419",
+   "frame_ids": [
+    0
+   ],
+   "jpeg_sha256": [
+    "4b4e5c24a3aafa6d591ab385cc3756f90a804212a8e060ba374d1658b69b308e"
+   ],
+   "annotation_sha256": "2fb0b0b2ac52772d2bf7873cf825c4f45a000bed352826afe06e152de9c38511",
+   "targets": [
+    {
+     "id": 0,
+     "label": "person",
+     "bbox_px": [
+      195.0625,
+      271.187,
+      265.68749999999994,
+      589.583
+     ]
+    },
+    {
+     "id": 1,
+     "label": "tennis_racket",
+     "bbox_px": [
+      220.00035,
+      247.77085000000005,
+      279.53164999999996,
+      281.97915
+     ]
+    },
+    {
+     "id": 2,
+     "label": "sports_ball",
+     "bbox_px": [
+      194.1096,
+      190.3954,
+      204.32840000000002,
+      205.37460000000002
+     ]
+    },
+    {
+     "id": 3,
+     "label": "person",
+     "bbox_px": [
+      716.4375,
+      476.72900000000004,
+      921.1405,
+      843.6250000000001
+     ]
+    },
+    {
+     "id": 4,
+     "label": "car",
+     "bbox_px": [
+      678.4687500000001,
+      421.85425000000004,
+      701.28125,
+      451.79175
+     ]
+    },
+    {
+     "id": 5,
+     "label": "car",
+     "bbox_px": [
+      827.0629500000001,
+      423.5421,
+      852.6410500000001,
+      446.4379
+     ]
+    },
+    {
+     "id": 6,
+     "label": "car",
+     "bbox_px": [
+      515.5313,
+      422.33365,
+      567.6407,
+      446.75034999999997
+     ]
+    }
+   ],
+   "actions": [
+    [
+     0,
+     "serve_with",
+     1
+    ]
+   ],
+   "packets": {
+    "before": "af7e70b89e39c76dfab551939ab5cf6e84a93bac5be77b390028e829a8838c2d",
+    "after": "480616a58e86df0fcc3af3a7c0ae5d834348b09ceff3db8d1dc5f7a4a4c20862"
+   }
+  },
+  "i4": {
+   "source": "000000000502",
+   "frame_ids": [
+    0
+   ],
+   "jpeg_sha256": [
+    "f7ce0feeb7699cd56886c64ac4ea923c76be97b34ee3a2ea0909c45e08411ec0"
+   ],
+   "annotation_sha256": "7e55ba9ada732337f1e90fdbcd171a3c83ee519334bb857827d6394f72cf4cf5",
+   "targets": [
+    {
+     "id": 0,
+     "label": "bear",
+     "bbox_px": [
+      354.62499999999994,
+      206.0885,
+      781.391,
+      809.6955
+     ]
+    }
+   ],
+   "actions": [],
+   "packets": {
+    "before": "fff0db2a3a6be180654f6de03fb04a0db4dac13ca036701af083c18aa3386f50",
+    "after": "798b1d3b3c1ab721ca59e9d0060638c401c485f7d1676d0959f9e5335217ccfa"
+   }
+  },
+  "i5": {
+   "source": "000000000599",
+   "frame_ids": [
+    0
+   ],
+   "jpeg_sha256": [
+    "9d924b4353cca7295c149e3659866a18e78234f0dc701df119191152f4a31fec"
+   ],
+   "annotation_sha256": "fe82e4bf3713b39b51c8cc0073f42b7b68e02d77299a397a0935a7d812b858d9",
+   "targets": [
+    {
+     "id": 1,
+     "label": "cat",
+     "bbox_px": [
+      1.437500000000036,
+      91.22849999999994,
+      645.9685,
+      989.8774999999999
+     ]
+    }
+   ],
+   "actions": [],
+   "packets": {
+    "before": "831eac8d1d98825d3e5f4b015c766def9bcdd15ecfd28fe5244a5d1ffadbbd18",
+    "after": "706d908e70010dcc6dcba9f9f773b146586024e1f38d6cdbd2ae860afa3f067a"
+   }
+  },
+  "i6": {
+   "source": "000000000634",
+   "frame_ids": [
+    0
+   ],
+   "jpeg_sha256": [
+    "d769636e9b9d22fa6fd4dcc2e683b2c95a5a9c247b3cc95df7367b1dba52f9bc"
+   ],
+   "annotation_sha256": "7607e99d5b2eab1560d67535bd40c8f2647eba69d47223bb89c973f5e6095bd0",
+   "targets": [
+    {
+     "id": 0,
+     "label": "person",
+     "bbox_px": [
+      134.73049999999998,
+      413.48400000000004,
+      815.0815,
+      741.5780000000001
+     ]
+    },
+    {
+     "id": 1,
+     "label": "skateboard",
+     "bbox_px": [
+      362.85699999999997,
+      697.5308,
+      740.257,
+      782.0152
+     ]
+    },
+    {
+     "id": 2,
+     "label": "person",
+     "bbox_px": [
+      349.95360000000005,
+      25.50005,
+      400.72639999999996,
+      73.57815000000001
+     ]
+    },
+    {
+     "id": 3,
+     "label": "person",
+     "bbox_px": [
+      793.0915,
+      0.21870000000000223,
+      1000,
+      179.5937
+     ]
+    },
+    {
+     "id": 4,
+     "label": "person",
+     "bbox_px": [
+      414.23915,
+      26.718799999999998,
+      463.44284999999996,
+      64.46879999999999
+     ]
+    },
+    {
+     "id": 5,
+     "label": "person",
+     "bbox_px": [
+      182.99725,
+      60.125,
+      242.85675,
+      104.7812
+     ]
+    }
+   ],
+   "actions": [
+    [
+     0,
+     "skate_on",
+     1
+    ]
+   ],
+   "packets": {
+    "before": "cd70e81a1dc6aa4c7ce0f1b4b041428e9d826d4bc86e55e10dc947ab61313976",
+    "after": "24478ee0062e7dc13908a1032c544a289b87d8e6afa2fbba746458b151c95efc"
+   }
+  },
+  "v1": {
+   "source": "bmx-trees",
+   "frame_ids": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21
+   ],
+   "jpeg_sha256": [
+    "64d01a321146130b47a751da835ff244b8065148e3a75763d4cc6e2287f2f47f",
+    "aa176ce5fbc91ff3385d4f31aa8344e72fbd2eb7351938ed7176a9650446cc33",
+    "53633c42c3ece996d8ee4d20aa52ff966161e262884ffc4f90ff1368b01751f8",
+    "862337906c37bdeec2e9108385990de78ab27550869c6c197d2858edee097185",
+    "f5494a3c26aa719074d2de67c1baa0cf2e8eeb67b9a276afb741e29a07a2c769",
+    "c88775721733b4e87c781617bb74d1434343dc46d554708150080f8342fd2ad5",
+    "9c86304608b1ab3596db591e9d45eed4bc54512fb778556d1fcd3737a03e590d",
+    "c50491eb8adbda20c58fb3c69945c58b7754cdc80f801609e3bc49e5c143d339"
+   ],
+   "annotation_sha256": "95711bdc3133104c656c5721cbf87d73258482ea2424e57b47180679bf9d06b6",
+   "targets": [
+    {
+     "id": 1,
+     "label": "bicycle",
+     "bbox_px": [
+      388.75878220140515,
+      445.8333333333333,
+      552.6932084309134,
+      741.6666666666666
+     ]
+    },
+    {
+     "id": 2,
+     "label": "person",
+     "bbox_px": [
+      420.37470725995314,
+      270.8333333333333,
+      528.1030444964871,
+      641.6666666666666
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2,
+     "ride",
+     1
+    ]
+   ],
+   "packets": {
+    "before": "18b1e71f18e5569e62dff3f66565cd168f68f1909f7225104585292a44554b71",
+    "after": "e5dac7fd172830455bb4987fadff26db30446b6eee4b2ec92b94b0ae129b4de4"
+   }
+  },
+  "v2": {
+   "source": "horsejump-high",
+   "frame_ids": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18
+   ],
+   "jpeg_sha256": [
+    "e7e358cd7239446ea45db423acfb1bc59bcd658d72c424370caf1b1b9bc91ef0",
+    "894460b9f80f343bfee64b725195d9a516382a23fccc11b0cd7ff263cdc5ac2e",
+    "b6ab07b7f5a535231e4b941827e8f9a3745602f5325ea4c78af1f82cead98c7b",
+    "60711f48c6a55d83c6653f21a484ec741e2475b793879fb9bcfd4c584f856da0",
+    "686c71814668f80f3c141a1227988615695b54e99761dbfd9c72a547b46223ea",
+    "0733832bc66164a0d9b4f4ba1ccfc6a72dc2ab015794a04134a2b1ab8f8dc9af",
+    "fd6db0195d54b5d261415c137ac42063e32bb3b11810e591c69b0107bdd0c37b"
+   ],
+   "annotation_sha256": "ca085fd3539dbc51d1c67b4111cdd166bc41feeffd42170a99b9bcca5ee93ce1",
+   "targets": [
+    {
+     "id": 1,
+     "label": "horse",
+     "bbox_px": [
+      200.23419203747073,
+      285.4166666666667,
+      539.8126463700235,
+      585.4166666666666
+     ]
+    },
+    {
+     "id": 2,
+     "label": "person",
+     "bbox_px": [
+      366.5105386416862,
+      133.33333333333334,
+      466.0421545667447,
+      422.9166666666667
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2,
+     "ride",
+     1
+    ],
+    [
+     1,
+     "jump",
+     null
+    ]
+   ],
+   "packets": {
+    "before": "19a3ad39c26bfa9aeeb3494b21680c9bb9c1e056ac34b1a4c6e3cb1083124371",
+    "after": "b1bfef67a639c6890271c6b38b6636b2d4a63d794840c257af5601412ca076d0"
+   }
+  },
+  "v3": {
+   "source": "dog-agility",
+   "frame_ids": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15
+   ],
+   "jpeg_sha256": [
+    "6e4a434035014290210cabb222654459076acb5863933dee54728759e4f0e94f",
+    "bdd6b5a73c8eeaad967a6254a69c88ced1bc782d7e2a3fb418fe8327d58f0577",
+    "365283ab3a906e7b11a7b7bc6b5cbd44cedde8c2ba5bed04674b16e73b910c38",
+    "4268e4b63561829e5a476c3b923e3212a844d2a1d4b962f5b9e2af0831703858",
+    "8e19e34dec2329c252af6748caedd23080cc74d1df5b2ba967acef4a2d0fe98f",
+    "c4aa6ad3f5a71f058ae951559d5a6fd2fe72f2998c6f3f916f2dc3484fc14474"
+   ],
+   "annotation_sha256": "fd3618989be35b107d3a4187ff5c6f57aa4f5bedf4775b92bc600509def9d8aa",
+   "targets": [
+    {
+     "id": 1,
+     "label": "dog",
+     "bbox_px": [
+      22.24824355971897,
+      387.5,
+      446.135831381733,
+      977.0833333333334
+     ]
+    }
+   ],
+   "actions": [
+    [
+     1,
+     "weave",
+     null
+    ]
+   ],
+   "packets": {
+    "before": "6467ec8211261938aa56ca05a0e33ece0b2c2de2a53b95c76b3893fc2ed5863f",
+    "after": "d693aed37d05b5cfe8b249b887e77d806eb6546073afd6d27647e81a50d6878d"
+   }
+  },
+  "v4": {
+   "source": "kid-football",
+   "frame_ids": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21
+   ],
+   "jpeg_sha256": [
+    "94cbcb7329e269807bb6ab0235833857399f82b74715a08871abfe9694243f1d",
+    "e2babe01719ee9cfe87d680b430c15d516388177ca630495a400c09347217f12",
+    "3f2a2f0f5bf88b58a17f258f7fbd4599d51b424bf47e7ab537b18e77ed62561a",
+    "f3abc75f726f6e40836df4f5cfe5f017b0ff9bf7956b0e84f22f820ff7e97cf0",
+    "1b3922d825f956f78c7c589e162618fd823d159181933d67712b51932fedf26e",
+    "246594d4285e89a224090fac712a4a0c8db28a327c2b0e9976047e96e073b0aa",
+    "db7dceb416ecf8b65cb1c0533e2cbde1fb28f73017c8fda8243dd460fffe678b",
+    "5e98630ad32fa999b0066f74bfaed7fba0a83813be6cbd6f6749b4e12244748b"
+   ],
+   "annotation_sha256": "9046852eb3d5e3287112516f1b6b95eadc7c4983383ad4ec59bbaca7a4cb1ad2",
+   "targets": [
+    {
+     "id": 1,
+     "label": "person",
+     "bbox_px": [
+      108.89929742388759,
+      125.0,
+      845.4332552693209,
+      1000.0
+     ]
+    },
+    {
+     "id": 2,
+     "label": "sports_ball",
+     "bbox_px": [
+      213.11475409836066,
+      422.9166666666667,
+      378.2201405152225,
+      666.6666666666666
+     ]
+    }
+   ],
+   "actions": [
+    [
+     1,
+     "control_ball",
+     2
+    ]
+   ],
+   "packets": {
+    "before": "4e0da4bd95decba8d674f3669309a077ea8fe94da422a0eb6feb297bc224f66a",
+    "after": "0fcfd4c2eef8a522c0480513c3df67d757d8cb5f50b6762587313e55f432b3ab"
+   }
+  }
+ }
+}

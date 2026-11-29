@@ -65,7 +65,7 @@ class Meter:
         return measured
 
 
-def replay(path, end, route, detailed, *, start_ms=None, max_dim=960):
+def replay(path, end, route, detailed, *, start_ms=None, max_dim=960, breakdown=False):
     src = FrameSource(path, start_ms=start_ms, end_ms=end, max_dim=max_dim)
     meter, rows = Meter(), []
 
@@ -82,6 +82,8 @@ def replay(path, end, route, detailed, *, start_ms=None, max_dim=960):
                 meter.stages["source_read"] = clock() - start
                 yield i, t, src.resized(frame) if route == "scan" else frame
                 total = clock() - start
+                if breakdown and detailed:
+                    meter.stages["other"] = total - sum(meter.stages.values())
                 rows.append(
                     dict(
                         frame=i,
@@ -95,11 +97,36 @@ def replay(path, end, route, detailed, *, start_ms=None, max_dim=960):
 
     with ExitStack() as stack:
         if detailed:
-            for module, name, stage in [
-                (cv2, "resize", "resize"),
+            resize = cv2.resize
+
+            def classified_resize(src, size, *args, **kwargs):
+                if src.dtype == np.float32:
+                    stage = "reduce_mask_to_grid"
+                elif size[0] > src.shape[1] or size[1] > src.shape[0]:
+                    stage = "expand_grid"
+                else:
+                    stage = "input_resize"
+                start = clock()
+                try:
+                    return resize(src, size, *args, **kwargs)
+                finally:
+                    meter.stages[stage] += clock() - start
+
+            stack.enter_context(
+                patch.object(
+                    cv2, "resize", classified_resize if breakdown else meter.wrap(resize, "resize")
+                )
+            )
+            operations = [
                 (cv2, "GaussianBlur", "blur"),
                 (segment if route == "scan" else settle, "changed_mask", "change_mask"),
-            ]:
+            ]
+            if breakdown:
+                operations.extend(
+                    (cv2, name, "components_and_dilation")
+                    for name in ("dilate", "connectedComponents", "connectedComponentsWithStats")
+                )
+            for module, name, stage in operations:
                 stack.enter_context(
                     patch.object(module, name, meter.wrap(getattr(module, name), stage))
                 )
@@ -118,7 +145,7 @@ def replay(path, end, route, detailed, *, start_ms=None, max_dim=960):
     return rows
 
 
-def paced(path, end, route, *, start_ms=None, max_dim=960):
+def paced(path, end, route, *, start_ms=None, max_dim=960, consumer_timing=False):
     # The producer decodes all frames on an independent PTS clock. A busy consumer sees
     # only the newest frame; each overwrite is recorded at the handoff, without imputation.
     source = FrameSource(path, start_ms=start_ms, end_ms=end, max_dim=max_dim)
@@ -126,6 +153,8 @@ def paced(path, end, route, *, start_ms=None, max_dim=960):
     slot = None
     done = False
     errors, lost, taken, offered, late = [], [], [], [], []
+
+    consumer_ms = []
 
     def produce():
         nonlocal slot, done
@@ -165,7 +194,11 @@ def paced(path, end, route, *, start_ms=None, max_dim=960):
                 i, t, frame = slot
                 slot = None
             taken.append(i)
+            if consumer_timing:
+                start = clock()
             yield i, t, source.resized(frame) if route == "scan" else frame
+            if consumer_timing:
+                consumer_ms.append((clock() - start) / 1e6)
 
     worker = threading.Thread(target=produce)
     worker.start()
@@ -182,12 +215,15 @@ def paced(path, end, route, *, start_ms=None, max_dim=960):
     if errors:
         raise errors[0]
     assert sorted(taken + lost) == offered
-    return dict(
+    result = dict(
         offered=len(offered),
         processed=len(taken),
         overwritten=lost,
         producer_late_ms=quantiles(late),
     )
+    if consumer_timing and len(consumer_ms) > 1:
+        result["consumer_ms"] = quantiles(consumer_ms[1:])
+    return result
 
 
 def main():

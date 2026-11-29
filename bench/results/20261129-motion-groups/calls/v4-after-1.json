@@ -1,0 +1,28 @@
+{
+ "case": "v4",
+ "mode": "after",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "173b01a34724ec4eac4ec14b04de98552dbe7878f4e83b12b0432aa6252b98b9",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[540,540,660,999]},{\"label\":\"person\",\"box\":[560,640,680,999]},{\"label\":\"person\",\"box\":[570,740,690,999]}],\"actions\":[{\"subject\":0,\"verb\":\"jump\",\"target\":null},{\"subject\":1,\"verb\":\"jump\",\"target\":null},{\"subject\":2,\"verb\":\"jump\",\"target\":null}]}",
+ "usage": {
+  "completion_tokens": 112,
+  "prompt_tokens": 5500,
+  "total_tokens": 5612,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 5440
+  }
+ },
+ "seconds": 6.803,
+ "error": null,
+ "response_id": "e2c482b9-63f3-4210-bc51-a017c4ef878b_2y3tljg5rx0pieygw0_3759e12e1f7b4311a757ee9c073e40b4",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

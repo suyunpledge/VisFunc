@@ -23,6 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 functions = ["pillow>=10.0"]
+parts = ["pillow>=10.0", "numpy>=1.24", "opencv-python>=4.8"]
 api = [
     "fastapi>=0.110",
     "uvicorn>=0.29",

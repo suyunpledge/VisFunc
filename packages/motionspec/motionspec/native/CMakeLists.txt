@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.15)
+project(motionspec_mask LANGUAGES CXX)
+
+add_library(motionspec_mask SHARED changed_mask.cpp)
+target_compile_features(motionspec_mask PRIVATE cxx_std_17)
+set_target_properties(motionspec_mask PROPERTIES PREFIX "")
+if(MINGW)
+    target_link_options(motionspec_mask PRIVATE -static-libgcc -static-libstdc++)
+endif()
+install(TARGETS motionspec_mask LIBRARY DESTINATION . RUNTIME DESTINATION .)

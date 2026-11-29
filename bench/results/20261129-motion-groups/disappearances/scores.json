@@ -1,0 +1,232 @@
+[
+ {
+  "case": "v1",
+  "mode": "before",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 2,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 1
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 1
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 1
+  },
+  "action_predictions": [
+   [
+    "person",
+    "ride",
+    "horse"
+   ]
+  ]
+ },
+ {
+  "case": "v1",
+  "mode": "before",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 1,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 1
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 1
+  },
+  "action_predictions": [
+   [
+    "person",
+    "jump",
+    null
+   ]
+  ]
+ },
+ {
+  "case": "v1",
+  "mode": "before",
+  "repeat": 2,
+  "status": "format_fail",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v1",
+  "mode": "after",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 2,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 1
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 1
+  },
+  "action_predictions": [
+   [
+    "person",
+    "ride",
+    "person"
+   ]
+  ]
+ },
+ {
+  "case": "v1",
+  "mode": "after",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 3,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 3
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 3
+  },
+  "action_predictions": [
+   [
+    "person",
+    "jump",
+    null
+   ],
+   [
+    "person",
+    "jump",
+    null
+   ],
+   [
+    "person",
+    "jump",
+    null
+   ]
+  ]
+ },
+ {
+  "case": "v1",
+  "mode": "after",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 3,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 3
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 3
+  },
+  "action_predictions": [
+   [
+    "person",
+    "jump",
+    null
+   ],
+   [
+    "person",
+    "jump",
+    null
+   ],
+   [
+    "person",
+    "jump",
+    null
+   ]
+  ]
+ }
+]
