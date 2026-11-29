@@ -66,7 +66,8 @@ _STATUS = frozenset(
     """
     execution_state observation_state post_check post_check_basis post_check_region_px
     confirmation_required
-    next_step replayed receipt_warning error_type state source baseline area_px elapsed_ms
+    next_step replayed fresh_observation action_window_id receipt_state receipt_warning error_type
+    state source baseline area_px elapsed_ms
     settled_after_ms size_px image_scale changed_regions ambient_regions truncated ambiguous
     history_id sample_hz duration_s tool samples sampled_until_ms ui_state repeated_motion_samples
     last_repeated_motion_bbox_px latest_event_id missed_events evicted_crops has_more next_after

@@ -1,0 +1,137 @@
+[
+  {
+    "mode": "header",
+    "independent_sessions": 5,
+    "database_reopened": true,
+    "read_window_id": 31331596,
+    "app_before_restart": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 31331596
+    },
+    "app_final": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 31331596
+    },
+    "original_state": "completed",
+    "original_observation": "observed",
+    "replay": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry 0126f9cfcf05'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "changed_argument": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry 0126f9cfcf05'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "new_key": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry 0126f9cfcf05'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    }
+  },
+  {
+    "mode": "header",
+    "independent_sessions": 5,
+    "database_reopened": true,
+    "read_window_id": 20649050,
+    "app_before_restart": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 20649050
+    },
+    "app_final": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 20649050
+    },
+    "original_state": "completed",
+    "original_observation": "observed",
+    "replay": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry a5aa2445bc5b'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "changed_argument": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry a5aa2445bc5b'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "new_key": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry a5aa2445bc5b'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    }
+  },
+  {
+    "mode": "header",
+    "independent_sessions": 5,
+    "database_reopened": true,
+    "read_window_id": 17175568,
+    "app_before_restart": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 17175568
+    },
+    "app_final": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 17175568
+    },
+    "original_state": "completed",
+    "original_observation": "observed",
+    "replay": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry faaca5b2f325'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "changed_argument": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry faaca5b2f325'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "new_key": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry faaca5b2f325'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    }
+  }
+]

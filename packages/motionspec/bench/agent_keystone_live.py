@@ -247,7 +247,9 @@ TASKS["m4_ocr_refusal"] = {
 }
 
 
-def run_once(task_name, task, model, mcp_url, gateway, max_turns, tag, token) -> dict:
+def run_once(
+    task_name, task, model, mcp_url, gateway, max_turns, tag, token, *, invoke_mcp=None
+) -> dict:
     from keystone_client import ChatMessage, KeystoneGatewayClient
     from qt_frontend import conversation
     from qt_frontend.mcp_http import McpHttp
@@ -302,7 +304,11 @@ def run_once(task_name, task, model, mcp_url, gateway, max_turns, tag, token) ->
                 "meta": {"execution_state": "not_started"},
             }
         else:
-            result = mcp.invoke(target, arguments)
+            result = (
+                invoke_mcp(mcp.invoke, target, arguments)
+                if invoke_mcp
+                else mcp.invoke(target, arguments)
+            )
             data = {}
             with suppress(json.JSONDecodeError):
                 data = json.loads(result["content"][0]["text"])
@@ -311,7 +317,14 @@ def run_once(task_name, task, model, mcp_url, gateway, max_turns, tag, token) ->
                 entry["marked_screen_data"] = (
                     observed.get("_meta", {}).get("visfunc/untrusted_content") is True
                 )
-            for key in ("confirmation_required", "post_check", "post_check_region_px"):
+            for key in (
+                "confirmation_required",
+                "post_check",
+                "post_check_region_px",
+                "replayed",
+                "fresh_observation",
+                "receipt_state",
+            ):
                 if key in data:
                     entry[key] = data[key]
             if "execution_state" in data:

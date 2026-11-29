@@ -1035,6 +1035,8 @@ class ScreenAgent:
             "done": f"{outcome['performed']} {outcome['element']['name'] or label!r}",
             "element_after": _compact_element(outcome.get("after")),
         }
+        if expected_hwnd:
+            report["action_window_id"] = expected_hwnd
         pos = point or outcome["element"].get("center_px")
         region = (match or {}).get("bbox_px") or point_box or outcome["element"].get("bbox_px")
         if region is None and pos is not None:
@@ -1554,6 +1556,20 @@ TOOLS.append(
 NO_DESKTOP_TOOLS = {"read_screen_history"}  # reads what was recorded; needs no live desktop
 
 for _tool in TOOLS:
+    if _tool["name"] in ACTION_TOOLS:
+        _tool["inputSchema"]["properties"]["operation_id"] = {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional UUID for one action. Keep it and the target arguments "
+            "identical when retrying a lost reply or reconnecting. A replay is the old receipt. "
+            "Use a new UUID for a new action.",
+        }
+        _tool["inputSchema"]["properties"]["receipt_only"] = {
+            "type": "boolean",
+            "default": False,
+            "description": "True only looks up an earlier outcome using its operation UUID and "
+            "original arguments. It cannot dispatch, even when the record is missing.",
+        }
     if _tool["name"] in ("click_element", "click_text", "click_point"):
         _tool["inputSchema"]["properties"]["confirm_destructive"] = {
             "type": "boolean",
@@ -1641,15 +1657,35 @@ class McpServer:
             )
         return content
 
-    def _action(self, key, name, args):
+    def _action(self, key, name, args, *, receipt_only=False):
         if "confirm_destructive" in args and type(args["confirm_destructive"]) is not bool:
             raise ValueError("confirm_destructive must be a JSON boolean")
-        replay = self.receipts.reserve(key, name, args)
+
+        def precheck():
+            check = getattr(self.agent, "precheck_action", None)
+            if check is not None:
+                check(args.get("window_title"))
+            else:
+                self.agent.require_desktop()
+
+        replay = self.receipts.reserve(
+            key,
+            name,
+            args,
+            precheck=precheck,
+            window_policy=self.agent.allow_rules,
+            receipt_only=receipt_only,
+        )
         if replay is not None:
             history_id = replay.get("screen_history", {}).get("history_id")
             if history_id and not self.agent.history.contains(history_id):
                 replay.pop("screen_history")
-            return [{"type": "text", "text": json.dumps(replay)}]
+            # The fingerprint already matched. Echo the requested scope without storing its
+            # text on disk or reading the current window, which may now belong to another app.
+            replay.update(
+                tool=name, fresh_observation=False, requested_window=args.get("window_title")
+            )
+            return [{"type": "text", "text": json.dumps(mcp_report(replay))}]
         # A crash from here onwards leaves a reservation. The next caller must inspect the UI.
         try:
             content = self.call(name, args)
@@ -1662,6 +1698,7 @@ class McpServer:
             k: report[k]
             for k in (
                 "execution_state",
+                "action_window_id",
                 "observation_state",
                 "confirmation_required",
                 "post_check",
@@ -1722,22 +1759,28 @@ class McpServer:
             window = args.get("window_title") if isinstance(args, dict) else None
             try:
                 if name in ACTION_TOOLS:
-                    # Refuse before reserving: a locked desktop, a missing window or one outside
-                    # the allowed list must not leave an unknown receipt behind.
-                    precheck = getattr(self.agent, "precheck_action", None)
-                    if precheck is not None:
-                        precheck(args.get("window_title") if isinstance(args, dict) else None)
-                    else:
-                        self.agent.require_desktop()
+                    args = dict(args)
                     scope = self.scope if session is True else session
                     meta_id = (params.get("_meta") or {}).get("visfunc/operationId")
-                    if operation_id and meta_id and operation_id != meta_id:
+                    keys = {
+                        operation_key(None, None, explicit)
+                        for explicit in (operation_id, meta_id)
+                        if explicit is not None
+                    }
+                    if "operation_id" in args:
+                        keys.add(operation_key(None, None, args.pop("operation_id")))
+                    if len(keys) > 1:
                         raise ValueError("conflicting operation IDs")
-                    key = operation_key(
-                        scope, mid, operation_id if operation_id is not None else meta_id
-                    )
+                    receipt_only = args.pop("receipt_only", False)
+                    if type(receipt_only) is not bool:
+                        raise ValueError("receipt_only must be a JSON boolean")
+                    if receipt_only and not keys:
+                        raise ValueError(
+                            "a receipt-only lookup requires an explicit operation UUID"
+                        )
+                    key = keys.pop() if keys else operation_key(scope, mid, None)
                     with self._lock_for(args):
-                        content = self._action(key, name, args)
+                        content = self._action(key, name, args, receipt_only=receipt_only)
                 else:
                     with self._lock_for(args):
                         content = self.call(name, args)
