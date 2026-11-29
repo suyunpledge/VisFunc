@@ -67,6 +67,8 @@ The experimental `--identity-motion` option compensates for camera translation, 
 
 The experimental `--detail-motion` option adds fine-scale colour and texture measurements at up to 640 pixels on the long side. It exports up to 24 fragments as `svsg.contour-texture-motion/4` and reserves up to eight slots for checked tracks across missing samples. On five previously unused OVIS clips, foreground coverage went from 69/222 to 74/222 person-frames. Both versions reconnected 0/5 fully occluded people and produced zero correct last-frame person boxes in the parameter-only trial. [Measurements, ranking ablation and independent trials](../bench/results/20261129-small-reappearance/report.md)
 
+The experimental `--reappearance-motion` mode retains short tracks even when a fragment disappears before the last frame. V5 compares shape, texture and motion across multiple observations on both sides of a gap. On six new OVIS clips, V4 and V5 both retained the first return in 1 of 8 events. Tracks that retained the same person through the final sample fell from 1/8 to 0/8. Models given only the measurements produced 2/69 correct person boxes with V4 and 0/69 with V5. [Working with missing samples](../docs/video-functions.md) · [Paired trial and raw answers](../bench/results/20261129-reappearance-retention/report.md)
+
 ## Question answering and claim checking
 
 `/v1/analyze-image` handles a question in this order:

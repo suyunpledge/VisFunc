@@ -150,7 +150,9 @@ motionspec overlays slide-functions/functions.json --player-toolbar
 
 动作回执会给出 `screen_history.history_id`。用 `read_screen_history` 并设置 `compact=true`，可以查到提示文字、字段状态、对话框和局部画面变化。后续传入 `after=next_after` 增量读取，需要识别裁图时加 `read_text=true`。默认每次记录 20 秒，像素采样最高 8 Hz，控件最高 4 Hz。`watch_screen_changes` 可单独开始记录，`--history-seconds 0` 可关闭。[界面事件缓存与 token 实测](docs/agent-ui-events-20261123.md)
 
-客户端为每次有意操作生成一个 UUID，跨连接重试时沿用同一个 HTTP `Idempotency-Key` 或 MCP `params._meta["visfunc/operationId"]`。已协商的同一会话也可用原 JSON-RPC 请求编号重试。动作回执保留 24 小时，遇到 `unknown` 时先只读核对窗口状态。[回执与恢复方式](docs/agent-ui-events-20261123.md)
+在点击或填表前为这一次操作生成 UUID。若回复丢失，只查原回执时传 `receipt_only: true`、原 `operation_id` 和相同的目标参数。没有回执时也不会派发操作。HTTP 客户端也可用 `Idempotency-Key`，MCP 客户端可用 `params._meta["visfunc/operationId"]`。已协商的同一会话也可沿用 JSON-RPC 请求编号。动作回执保留 24 小时。收到 `replayed: true`、`fresh_observation: false` 时，读到的是原操作的结果；需要当前界面时单独读屏。收到 `unknown` 时先只读核对。[动作回执与恢复](docs/agent-ui-events-20261123.md)
+
+天枢可用 `motionspec connect tianshu --check` 验证已登记的 stdio 或 HTTP 服务，输出会列出实际发现的工具。[天枢接入与实测](docs/tianshu-connect.md)
 
 坐标都是屏幕物理像素，即点击用的坐标。视频、动画背景这类一直在变的区域，服务只需认识一次，之后不再拖慢等待。不用 MCP 时，也可以直接用命令行 `motionspec settle --screen --read-text`、`motionspec screen-text`，或 HTTP 接口 `POST /v1/screen-text`。
 
