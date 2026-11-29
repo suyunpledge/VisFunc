@@ -1,0 +1,1094 @@
+[
+ {
+  "case": "v1",
+  "mode": "before",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 2,
+   "fn": 4,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v1",
+  "mode": "before",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 2,
+   "fn": 4,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v1",
+  "mode": "before",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 2,
+   "fn": 4,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v1",
+  "mode": "after",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 4,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v1",
+  "mode": "after",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 2,
+   "fn": 4,
+   "precision": 0.0,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v1",
+  "mode": "after",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 4,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v2",
+  "mode": "before",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v2",
+  "mode": "before",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v2",
+  "mode": "before",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v2",
+  "mode": "after",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v2",
+  "mode": "after",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v2",
+  "mode": "after",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v3",
+  "mode": "before",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v3",
+  "mode": "before",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v3",
+  "mode": "before",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v3",
+  "mode": "after",
+  "repeat": 0,
+  "status": "format_fail",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v3",
+  "mode": "after",
+  "repeat": 1,
+  "status": "format_fail",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v3",
+  "mode": "after",
+  "repeat": 2,
+  "status": "format_fail",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v4",
+  "mode": "before",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v4",
+  "mode": "before",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 1,
+   "fp": 1,
+   "fn": 4,
+   "precision": 0.5,
+   "recall": 0.2,
+   "matches": [
+    {
+     "expected_index": 1,
+     "prediction_index": 1,
+     "iou": 0.5759902991107516
+    }
+   ]
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v4",
+  "mode": "before",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 1,
+   "fp": 1,
+   "fn": 4,
+   "precision": 0.5,
+   "recall": 0.2,
+   "matches": [
+    {
+     "expected_index": 1,
+     "prediction_index": 1,
+     "iou": 0.5978476217646964
+    }
+   ]
+  },
+  "classes": {
+   "tp": 1,
+   "fn": 0,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v4",
+  "mode": "after",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v4",
+  "mode": "after",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v4",
+  "mode": "after",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v5",
+  "mode": "before",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v5",
+  "mode": "before",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v5",
+  "mode": "before",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v5",
+  "mode": "after",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v5",
+  "mode": "after",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v5",
+  "mode": "after",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 5,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 4,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v6",
+  "mode": "before",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v6",
+  "mode": "before",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v6",
+  "mode": "before",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v6",
+  "mode": "after",
+  "repeat": 0,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v6",
+  "mode": "after",
+  "repeat": 1,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "action_predictions": []
+ },
+ {
+  "case": "v6",
+  "mode": "after",
+  "repeat": 2,
+  "status": "valid",
+  "objects": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "precision": null,
+   "recall": 0.0,
+   "matches": []
+  },
+  "classes": {
+   "tp": 0,
+   "fn": 1,
+   "fp": 0
+  },
+  "grounded": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "semantic": {
+   "tp": 0,
+   "fn": 0,
+   "fp": 0
+  },
+  "action_predictions": []
+ }
+]

@@ -1,0 +1,20 @@
+{
+ "frozen_design_commit": "b150814",
+ "algorithm_commit": "85d9ef9",
+ "plan_sha256": "f447a8afc56b84e7bbfa1006bb208682deb74a74e5196702d095dba37dcc8292",
+ "case_count": 6,
+ "fragment_count_per_packet": 24,
+ "actual_input_tokens_per_response": 5500,
+ "unique_response_ids": 36,
+ "model": "mimo-v2.6-flash",
+ "model_visible_media_parts": 0,
+ "events_with_two_visible_samples_on_both_sides": 8,
+ "plan_git_lf_sha256": "cb5f44d786f34204f14b35969b50a1c37fb00c6397859a6a58cfe4e35cb4bbf5",
+ "frozen_git_manifest_crlf_roundtrip": {
+  "study": "dd1edbeb7fc7f7a9d90948e59a65e3fd1134f2b637c511bd7946093632df8ddd",
+  "sources": "a1d265c68fadd8107e8689883411302c647c9499ed1522afa2f4e4379b93c392"
+ },
+ "regenerated_packet_and_plan_files": 13,
+ "regenerated_rgb_frames": 48,
+ "regenerated_instance_masks": 48
+}
