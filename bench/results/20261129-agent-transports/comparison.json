@@ -1,0 +1,108 @@
+{
+  "scenario": "Registered stdio with image output disabled and a single allowed demo window. Separate default HTTP fixture exposes read-only tools and screenshots. Discovery only.",
+  "baseline_commit": "3c05d72",
+  "baseline": {
+    "version": "previous",
+    "elapsed_ms": [
+      487,
+      383,
+      318
+    ],
+    "transport": "http",
+    "tools": [
+      "wait_for_settle",
+      "find_on_screen",
+      "read_screen_text",
+      "list_ui_elements",
+      "watch_screen_changes",
+      "read_screen_history",
+      "screenshot"
+    ]
+  },
+  "current": {
+    "version": "current",
+    "elapsed_ms": [
+      581,
+      574,
+      687
+    ],
+    "transport": "stdio",
+    "tools": [
+      "wait_for_settle",
+      "find_on_screen",
+      "read_screen_text",
+      "list_ui_elements",
+      "watch_screen_changes",
+      "read_screen_history",
+      "click_text",
+      "click_element",
+      "set_field_text",
+      "click_point"
+    ]
+  },
+  "tianshu_client": [
+    {
+      "session": 1,
+      "transport": "stdio",
+      "tool_names": [
+        "click_element",
+        "click_point",
+        "click_text",
+        "find_on_screen",
+        "list_ui_elements",
+        "read_screen_history",
+        "read_screen_text",
+        "set_field_text",
+        "wait_for_settle",
+        "watch_screen_changes"
+      ],
+      "elapsed_ms": 285,
+      "server": {
+        "name": "visfunc-screen",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "session": 2,
+      "transport": "stdio",
+      "tool_names": [
+        "click_element",
+        "click_point",
+        "click_text",
+        "find_on_screen",
+        "list_ui_elements",
+        "read_screen_history",
+        "read_screen_text",
+        "set_field_text",
+        "wait_for_settle",
+        "watch_screen_changes"
+      ],
+      "elapsed_ms": 294,
+      "server": {
+        "name": "visfunc-screen",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "session": 3,
+      "transport": "stdio",
+      "tool_names": [
+        "click_element",
+        "click_point",
+        "click_text",
+        "find_on_screen",
+        "list_ui_elements",
+        "read_screen_history",
+        "read_screen_text",
+        "set_field_text",
+        "wait_for_settle",
+        "watch_screen_changes"
+      ],
+      "elapsed_ms": 303,
+      "server": {
+        "name": "visfunc-screen",
+        "version": "0.1.0"
+      }
+    }
+  ]
+}

@@ -322,3 +322,41 @@ def test_cli_reuses_stored_token(tmp_path, capsys):
     main(["connect", "tianshu", "--config-path", str(target), "--token-file", str(tmp_path / "tok")])
     entry = tc.load_config(target)["mcp"]["servers"]["visfunc"]
     assert entry["headers"]["Authorization"] == "Bearer first-token"
+
+
+def test_registered_stdio_check_lists_the_actual_child_tools(tmp_path, monkeypatch, capsys):
+    from motionspec.cli import main
+
+    monkeypatch.setenv("VISFUNC_ACTION_DB", str(tmp_path / "receipts.sqlite"))
+    monkeypatch.setattr(tc, "probe", lambda *a, **k: pytest.fail("unexpected HTTP fallback"))
+    config = tmp_path / "config.json"
+    cmd = ["connect", "tianshu", "--config-path", str(config)]
+    assert main([*cmd, "--stdio", "--allow-window", "Demo", "--no-images"]) == 0
+    capsys.readouterr()
+    assert main([*cmd, "--check"]) == 0
+    output = capsys.readouterr().out
+    assert "stdio: OK" in output and "click_element" in output and "screenshot" not in output
+    entry = tc.load_config(config)["mcp"]["servers"]["visfunc"]
+    failed = tc.probe_stdio({**entry, "command": str(tmp_path / "missing-python")})
+    assert not failed["ok"] and failed["error"]
+
+
+def test_connect_reenables_an_unchanged_entry_and_hides_dry_run_token(tmp_path, capsys):
+    from motionspec.cli import main
+
+    config = tmp_path / "config.json"
+    entry = tc.build_entry(token="preview-secret")
+    config.write_text(json.dumps({"mcp": {"enabled": False, "servers": {"visfunc": entry}}}))
+    assert tc.install_entry(config, entry)["changed"]
+    assert tc.load_config(config)["mcp"]["enabled"] is True
+    saved = config.read_bytes()
+    assert main(["connect", "tianshu", "--config-path", str(config), "--dry-run"]) == 0
+    preview = capsys.readouterr().out
+    assert "[redacted]" in preview and "preview-secret" not in preview and config.read_bytes() == saved
+
+
+def test_check_requires_the_screen_endpoint_and_its_tools():
+    with pytest.raises(ValueError, match="visfunc-screen"):
+        tc._check_identity({"id": 1, "result": {"serverInfo": {"name": "another-server"}}})
+    with pytest.raises(ValueError, match="screen tools"):
+        tc._tool_report("stdio", {"name": "visfunc-screen"}, {"id": 2, "result": {"tools": []}})

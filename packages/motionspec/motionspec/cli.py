@@ -349,13 +349,16 @@ def main(argv: list[str] | None = None) -> int:
             except ValueError as exc:
                 cn.exit(2, f"motionspec connect: {exc}\n")
             entry = (config.get("mcp") or {}).get("servers", {}).get(args.server_id) or {}
-            url = args.url or entry.get("url") or tc.DEFAULT_URL
-            token = args.token or tc.existing_token(config, args.server_id)
-            if not token:
-                token_path = Path(args.token_file) if args.token_file else tc.default_token_path()
-                if token_path.exists():
-                    token = tc.read_token_file(token_path)
-            result = tc.probe(url, token)
+            if entry.get("command") and not args.url:
+                result = tc.probe_stdio(entry)
+            else:
+                url = args.url or entry.get("url") or tc.DEFAULT_URL
+                token = args.token or tc.existing_token(config, args.server_id)
+                if not token:
+                    token_path = Path(args.token_file) if args.token_file else tc.default_token_path()
+                    if token_path.exists():
+                        token = tc.read_token_file(token_path)
+                result = tc.probe(url, token)
             if result["ok"]:
                 actions = ("enabled" if result["actions_enabled"] else
                            "disabled (start the server with --allow-window to enable clicks)")
@@ -383,7 +386,8 @@ def main(argv: list[str] | None = None) -> int:
                 entry = tc.build_entry(url=args.url or tc.DEFAULT_URL, token=token)
             if args.dry_run:
                 print(f"would write {config_path} (server id '{args.server_id}'):")
-                print(json.dumps(entry, ensure_ascii=False, indent=2))
+                preview = {**entry, "headers": {"Authorization": "Bearer [redacted]"}} if token else entry
+                print(json.dumps(preview, ensure_ascii=False, indent=2))
                 return 0
             result = tc.install_entry(config_path, entry, server_id=args.server_id)
             if token_path is not None:

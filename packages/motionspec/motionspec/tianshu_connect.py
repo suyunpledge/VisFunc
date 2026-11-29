@@ -16,11 +16,14 @@ platform default (``%LOCALAPPDATA%\\.rivet`` on Windows, ``~/.rivet`` elsewhere)
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import secrets
 import string
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -182,14 +185,22 @@ def existing_token(config: dict, server_id: str = SERVER_ID) -> str | None:
 
 def _backup(path: Path) -> Path:
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    backup = path.with_name(f"{path.name}.bak-visfunc-{stamp}")
-    backup.write_bytes(path.read_bytes())
-    return backup
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f"{path.name}.bak-visfunc-{stamp}-",
+                                     delete=False) as backup:
+        backup.write(path.read_bytes())
+        return Path(backup.name)
 
 
 def _save(path: Path, config: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    handle = tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
+    tmp = Path(handle.name)
+    try:
+        with handle:
+            handle.write(json.dumps(config, ensure_ascii=False, indent=2) + "\n")
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def install_entry(
@@ -207,11 +218,12 @@ def install_entry(
     mcp = config.setdefault("mcp", {})
     if not isinstance(mcp, dict):
         raise ValueError("config.mcp must be an object")
+    was_enabled = mcp.get("enabled") is True
     mcp["enabled"] = True
     servers = mcp.setdefault("servers", {})
     if not isinstance(servers, dict):
         raise ValueError("config.mcp.servers must be an object")
-    changed = servers.get(server_id) != entry
+    changed = not was_enabled or servers.get(server_id) != entry
     backup = None
     if changed and existed:
         backup = _backup(path)
@@ -253,6 +265,89 @@ def server_command(
     return command
 
 
+def _initialize() -> dict:
+    return {
+        "jsonrpc": "2.0", "id": 1, "method": "initialize",
+        "params": {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
+                   "clientInfo": {"name": "visfunc-connect", "version": "0.1.0"}},
+    }
+
+
+def _result(reply, expected_id):
+    if not isinstance(reply, dict) or reply.get("id") != expected_id:
+        raise ValueError("missing or mismatched MCP response")
+    if "error" in reply:
+        raise ValueError(f"MCP error in response {expected_id}")
+    result = reply.get("result")
+    if not isinstance(result, dict):
+        raise ValueError("missing MCP result")
+    return result
+
+
+def _check_identity(reply):
+    init = _result(reply, 1)
+    info = init.get("serverInfo")
+    if not isinstance(info, dict) or info.get("name") != "visfunc-screen":
+        raise ValueError("endpoint did not identify itself as visfunc-screen")
+    if init.get("protocolVersion") != PROTOCOL_VERSION:
+        raise ValueError("unsupported MCP protocol version")
+    return info
+
+
+def _tool_report(label, info, reply):
+    tools = [tool["name"] for tool in _result(reply, 2)["tools"]]
+    if not all(isinstance(name, str) for name in tools):
+        raise ValueError("invalid tool name")
+    if not {"find_on_screen", "list_ui_elements", "wait_for_settle"}.issubset(tools):
+        raise ValueError("endpoint did not advertise the screen tools")
+    return {"ok": True, "url": label, "tools": tools,
+            "actions_enabled": any(name in tools for name in ACTION_POLICY), "server": info}
+
+
+_READY = {"jsonrpc": "2.0", "method": "notifications/initialized"}
+_LIST = {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+
+
+def probe_stdio(entry: dict, *, timeout: float = 10.0) -> dict:
+    """Check the registered local transport by starting its screen server and listing tools."""
+    args = entry.get("args", [])
+    label = "stdio"
+    if (not isinstance(entry.get("command"), str) or not isinstance(args, list)
+            or args[:3] != ["-m", "motionspec", "agent-mcp"] or "--http" in args):
+        return {"ok": False, "url": label, "error": "expected a motionspec agent-mcp stdio entry"}
+
+    async def handshake():
+        proc = await asyncio.create_subprocess_exec(
+            entry["command"], *args, stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+        )
+        try:
+            async def send(message):
+                proc.stdin.write(json.dumps(message).encode() + b"\n")
+                await proc.stdin.drain()
+
+            await send(_initialize())
+            info = _check_identity(json.loads(await proc.stdout.readline()))
+            await send(_READY)
+            await send(_LIST)
+            return _tool_report(label, info, json.loads(await proc.stdout.readline()))
+        finally:
+            proc.stdin.close()
+            try:
+                await asyncio.wait_for(proc.wait(), 1.0)
+            except TimeoutError:
+                proc.kill()
+                await proc.wait()
+
+    try:
+        return asyncio.run(asyncio.wait_for(handshake(), timeout))
+    except TimeoutError:
+        return {"ok": False, "url": label, "error": "stdio handshake timed out"}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {"ok": False, "url": label, "error": str(exc)}
+
+
 def probe(url: str, token: str | None = None, *, timeout: float = 10.0) -> dict:
     """initialize -> notifications/initialized -> tools/list against a running server."""
     url = normalize_url(url)
@@ -274,28 +369,15 @@ def probe(url: str, token: str | None = None, *, timeout: float = 10.0) -> dict:
             return response.headers, (json.loads(body) if body else None)
 
     try:
-        headers, init = post({
-            "jsonrpc": "2.0", "id": 1, "method": "initialize",
-            "params": {
-                "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {},
-                "clientInfo": {"name": "visfunc-connect", "version": "0.1.0"},
-            },
-        })
+        headers, init = post(_initialize())
+        info = _check_identity(init)
         extra = {"MCP-Protocol-Version": PROTOCOL_VERSION}
         session = headers.get("Mcp-Session-Id")
         if session:
             extra["Mcp-Session-Id"] = session
-        post({"jsonrpc": "2.0", "method": "notifications/initialized"}, extra)
-        _, listed = post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, extra)
-        tools = [tool["name"] for tool in listed["result"]["tools"]]
-        return {
-            "ok": True,
-            "url": url,
-            "tools": tools,
-            "actions_enabled": any(name in tools for name in ACTION_POLICY),
-            "server": (init.get("result") or {}).get("serverInfo"),
-        }
+        post(_READY, extra)
+        _, listed = post(_LIST, extra)
+        return _tool_report(url, info, listed)
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:200]
         return {"ok": False, "url": url, "status": exc.code, "error": detail}
