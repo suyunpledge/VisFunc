@@ -1,0 +1,24 @@
+{
+ "baseline_commit": "3c05d72ce49294412b41c0f5d332e57fd337e76c",
+ "baseline_parts_sha256": {
+  "v1": "66d6ead5a79d56bb59ad2b8b3d25bb1f38999f216df806d7c66ad3ddbd571b0c",
+  "v2": "5913aeb43c025839f6afd38573ce3a929cd273612d8d74be8ac6720c4bf67cad",
+  "v3": "723ce7bd6ec12fb9c56161a2bcc8e7717c178d5f6380ddc0441d5669a0dd3ab4",
+  "v4": "8b653b9a23ba0edb490f7b8fbb71d69c07e8b613d76b0cb1416e81043d201e74",
+  "v5": "4edcf60ccd5bcdf30ac3b2bd938b3f9f3daeba2d52e7bbf72014b4ec238a1783",
+  "v6": "cb98d048a6875a1e514583c752c6ec88a1e5fe427426ea334b72ba4ef7eb32ab"
+ },
+ "study_sha256": "680d70f7baae3236c3102caceb61327e3c6cdb75bf93ecdf5d96574f4a6e3942",
+ "sources_sha256": "886f29d11989beb4bb54e692b0549c1aed0b3f82e63b6262021f9314134193c1",
+ "source_archive_sha256": "d3b6c896c786974219f05c0a3970653b8f86de668ea8e7913fa74e7ad16c6b88",
+ "primary_metrics": [
+  "first",
+  "strict",
+  "adjacent_switches_over_adjacent_person_links",
+  "objects_tp_at_iou_0.5",
+  "grounded_fp"
+ ],
+ "repeats_per_clip_per_arm": 3,
+ "token_budget": 5500,
+ "anchor_count": 24
+}
