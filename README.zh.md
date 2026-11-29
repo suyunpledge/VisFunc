@@ -117,6 +117,8 @@ python -m motionspec query slide-functions/functions.json query.json
 
 Windows x64 用户可解压部署包并双击 `Start.cmd`，启动图片 API 和桌面 MCP 服务。[部署说明](deployment/windows/README.zh.md) · [生产加固与实测](docs/agent-production-20261123.md)
 
+成品包从 GitHub Releases 下载：[桌面精简包（含天枢一键接入 Connect-Tianshu.cmd）](https://github.com/suyunpledge/VisFunc/releases/download/v2026.11.29/SVSG-Windows-x64-Desktop.zip) · [完整包（另含本地检测与 Qt/FFmpeg）](https://github.com/suyunpledge/VisFunc/releases/download/v2026.11.29/SVSG-Windows-x64.zip) · [发布页与校验值](https://github.com/suyunpledge/VisFunc/releases/tag/v2026.11.29)。只接天枢（Tianshu Harness）时，解压后双击 `Connect-Tianshu.cmd` 即完成登记、启动与验证。
+
 ### 读取字幕和界面图标
 
 安装本地 OCR 后，可从截图或已导出的源像素帧读取中英字幕和已知图标。视频结果带帧号、时间、像素哈希和源画面坐标。播放器底栏可用 `--player-toolbar` 限定搜索；自定义图标可用 `--icon-dir` 提供按类别命名的 PNG 样本。[评测与用法](docs/subtitle-icon-evaluation-20261122.md)
