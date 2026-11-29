@@ -1,0 +1,237 @@
+{
+ "protocol": "reappearance",
+ "dataset": "ovis",
+ "sample_ms": 200,
+ "source_revision": "131d2a61dfb2130d15a8f766c0b15d5090af5397",
+ "clips": [
+  [
+   "e35a8262",
+   13,
+   [
+    [
+     2003,
+     2002,
+     16,
+     18
+    ]
+   ]
+  ],
+  [
+   "a95f0aea",
+   45,
+   [
+    [
+     2000,
+     2002,
+     47,
+     50
+    ]
+   ]
+  ],
+  [
+   "3a739934",
+   17,
+   [
+    [
+     2000,
+     2001,
+     19,
+     22
+    ]
+   ]
+  ],
+  [
+   "33f9ab47",
+   1,
+   [
+    [
+     2000,
+     2002,
+     4,
+     6
+    ]
+   ]
+  ],
+  [
+   "b604f2dd",
+   105,
+   [
+    [
+     2006,
+     2000,
+     108,
+     110
+    ],
+    [
+     2006,
+     2003,
+     106,
+     108
+    ],
+    [
+     2006,
+     2004,
+     106,
+     109
+    ],
+    [
+     2006,
+     2005,
+     106,
+     108
+    ]
+   ]
+  ],
+  [
+   "6e4ee861",
+   10,
+   []
+  ]
+ ],
+ "source_metadata": [
+  {
+   "seq": "e35a8262",
+   "video_id": 140,
+   "people": [
+    1012,
+    1014,
+    1017,
+    1019,
+    1020
+   ],
+   "names": [
+    "e35a8262/img_0000014.png",
+    "e35a8262/img_0000015.png",
+    "e35a8262/img_0000016.png",
+    "e35a8262/img_0000017.png",
+    "e35a8262/img_0000018.png",
+    "e35a8262/img_0000019.png",
+    "e35a8262/img_0000020.png",
+    "e35a8262/img_0000021.png"
+   ],
+   "return_area_at_320px_long_side": [
+    93.75
+   ]
+  },
+  {
+   "seq": "a95f0aea",
+   "video_id": 63,
+   "people": [
+    418,
+    419,
+    420,
+    424,
+    426
+   ],
+   "names": [
+    "a95f0aea/img_0000046.png",
+    "a95f0aea/img_0000047.png",
+    "a95f0aea/img_0000048.png",
+    "a95f0aea/img_0000049.png",
+    "a95f0aea/img_0000050.png",
+    "a95f0aea/img_0000051.png",
+    "a95f0aea/img_0000052.png",
+    "a95f0aea/img_0000053.png"
+   ],
+   "return_area_at_320px_long_side": [
+    32.65
+   ]
+  },
+  {
+   "seq": "3a739934",
+   "video_id": 509,
+   "people": [
+    3041,
+    3042,
+    3044
+   ],
+   "names": [
+    "3a739934/img_0000018.png",
+    "3a739934/img_0000019.png",
+    "3a739934/img_0000020.png",
+    "3a739934/img_0000021.png",
+    "3a739934/img_0000022.png",
+    "3a739934/img_0000023.png",
+    "3a739934/img_0000024.png",
+    "3a739934/img_0000025.png"
+   ],
+   "return_area_at_320px_long_side": [
+    52.48
+   ]
+  },
+  {
+   "seq": "33f9ab47",
+   "video_id": 389,
+   "people": [
+    2311,
+    2312,
+    2314,
+    2316,
+    2318,
+    2320
+   ],
+   "names": [
+    "33f9ab47/img_0000002.png",
+    "33f9ab47/img_0000003.png",
+    "33f9ab47/img_0000004.png",
+    "33f9ab47/img_0000005.png",
+    "33f9ab47/img_0000006.png",
+    "33f9ab47/img_0000007.png",
+    "33f9ab47/img_0000008.png",
+    "33f9ab47/img_0000009.png"
+   ],
+   "return_area_at_320px_long_side": [
+    189.5
+   ]
+  },
+  {
+   "seq": "b604f2dd",
+   "video_id": 304,
+   "people": [
+    1916,
+    1918,
+    1919,
+    1920,
+    1921,
+    1923,
+    1925
+   ],
+   "names": [
+    "b604f2dd/img_0000106.png",
+    "b604f2dd/img_0000107.png",
+    "b604f2dd/img_0000108.png",
+    "b604f2dd/img_0000109.png",
+    "b604f2dd/img_0000110.png",
+    "b604f2dd/img_0000111.png",
+    "b604f2dd/img_0000112.png",
+    "b604f2dd/img_0000113.png"
+   ],
+   "return_area_at_320px_long_side": [
+    182.19,
+    83.25,
+    77.75,
+    4.94
+   ]
+  },
+  {
+   "seq": "6e4ee861",
+   "video_id": 111,
+   "people": [
+    755,
+    757,
+    758
+   ],
+   "names": [
+    "6e4ee861/img_0000011.png",
+    "6e4ee861/img_0000012.png",
+    "6e4ee861/img_0000013.png",
+    "6e4ee861/img_0000014.png",
+    "6e4ee861/img_0000015.png",
+    "6e4ee861/img_0000016.png",
+    "6e4ee861/img_0000017.png",
+    "6e4ee861/img_0000018.png"
+   ],
+   "return_area_at_320px_long_side": []
+  }
+ ]
+}
