@@ -191,8 +191,16 @@ def main(argv: list[str] | None = None) -> int:
     cn.add_argument("--server-id", default="visfunc", help="server name in Tianshu's config")
     cn.add_argument("--dry-run", action="store_true", help="print the entry without writing")
     cn.add_argument("--check", action="store_true",
-                    help="probe the running server: initialize, list tools, report action availability")
+                    help="audit the stored entry, then probe the running server and list its tools")
     cn.add_argument("--remove", action="store_true", help="remove the server entry from Tianshu's config")
+    cn.add_argument("--start", action="store_true",
+                    help="HTTP mode: also launch the server detached and wait until it answers")
+    cn.add_argument("--stop", action="store_true",
+                    help="stop the server recorded by --start (identity-checked unless --force)")
+    cn.add_argument("--force", action="store_true",
+                    help="with --stop: kill the recorded pid even if it does not confirm as visfunc-screen")
+    cn.add_argument("--pid-file", metavar="PATH",
+                    help="server pid file (default: VisFunc state dir, VISFUNC_MCP_PID_FILE overrides)")
 
     t = sub.add_parser("trace", help="convert a Qt probe trace (motionspec.qt_probe) into a spec")
     t.add_argument("trace")
@@ -335,6 +343,16 @@ def main(argv: list[str] | None = None) -> int:
         from . import tianshu_connect as tc
 
         config_path = Path(args.config_path) if args.config_path else tc.resolve_config_path()
+        if args.stop:
+            result = tc.stop_server(args.pid_file, force=args.force)
+            if result["ok"]:
+                if result.get("stale"):
+                    print(f"stale pid file cleaned (pid {result['pid']} was not running)")
+                else:
+                    print(f"server {result['pid']} stopped")
+                return 0
+            print(f"stop failed: {result['error']}")
+            return 1
         if args.remove:
             try:
                 result = tc.remove_entry(config_path, server_id=args.server_id)
@@ -349,6 +367,11 @@ def main(argv: list[str] | None = None) -> int:
             except ValueError as exc:
                 cn.exit(2, f"motionspec connect: {exc}\n")
             entry = (config.get("mcp") or {}).get("servers", {}).get(args.server_id) or {}
+            problems = tc.audit_entry(entry)
+            if problems:
+                for problem in problems:
+                    print(f"{config_path}: {problem}")
+                return 1
             if entry.get("command") and not args.url:
                 result = tc.probe_stdio(entry)
             else:
@@ -367,8 +390,13 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             status = f"HTTP {result['status']} " if result.get("status") else ""
             print(f"{result['url']}: FAILED - {status}{result.get('error')}")
+            if result.get("hint"):
+                print(result["hint"])
             return 1
 
+        if args.start and args.stdio:
+            cn.exit(2, "motionspec connect: --start applies to HTTP; "
+                       "Tianshu spawns stdio servers itself\n")
         token = None
         token_path = None
         try:
@@ -398,11 +426,29 @@ def main(argv: list[str] | None = None) -> int:
         state = "written" if result["changed"] else "already up to date"
         backup = f" (backup: {result['backup']})" if result["backup"] else ""
         print(f"server '{args.server_id}' {state}{backup}")
+        if args.start:
+            started = tc.start_server(args.url or tc.DEFAULT_URL, token_file=token_path,
+                                      allow_windows=args.allow_window, no_images=args.no_images,
+                                      pid_path=args.pid_file)
+            if not started["ok"]:
+                print(f"server start FAILED: {started.get('error')}")
+                return 1
+            note = " (already running)" if started.get("already_running") else ""
+            actions = "enabled" if started["actions_enabled"] else "disabled"
+            pid_note = f"pid {started['pid']}" if started.get("pid") else "pid not recorded"
+            print(f"server running{note}: {pid_note}, "
+                  f"{len(started['tools'])} tools, actions {actions}")
+            if started.get("log"):
+                print(f"log: {started['log']}")
+            print("In Tianshu run /mcp and approve 'visfunc' on first connect.")
+            print("Verify: motionspec connect tianshu --check   "
+                  "Stop: motionspec connect tianshu --stop")
+            return 0
         if args.stdio:
             print("Restart Tianshu, then run /mcp and approve the server on first connect.")
         else:
             print(f"Token file: {token_path}")
-            print("Start the screen server:")
+            print("Start the screen server (or rerun with --start to launch it here):")
             print("  " + tc.server_command(args.url or tc.DEFAULT_URL, token_file=token_path,
                                           allow_windows=args.allow_window, no_images=args.no_images))
             print("Then in Tianshu run /mcp and approve 'visfunc' on first connect.")

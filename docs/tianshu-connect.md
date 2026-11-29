@@ -1,6 +1,6 @@
 # 一键接入天枢（Tianshu Harness）
 
-`motionspec connect tianshu` 把 VisFunc 屏幕 MCP 服务写进天枢的用户配置，一条命令完成登记、令牌生成和工具审批策略；`--check` 随时对运行中的服务做真实握手验证。天枢侧不需要改任何代码，也不经过 Keystone。
+`motionspec connect tianshu` 把 VisFunc 屏幕 MCP 服务写进天枢的用户配置，一条命令完成登记、令牌生成和工具审批策略；加 `--start` 连服务一起拉起并等到就绪，`--check` 先审计配置再对运行中的服务做真实握手验证，`--stop` 停掉自己拉起的服务。天枢侧不需要改任何代码，也不经过 Keystone。
 
 适用版本：天枢 Harness 3.37.x（内部代号 Rivet，npm 包 `tianshu-harness`）。配置格式依据其 `src/mcp/config.ts` 的 `mcpServerConfigSchema`，路径解析依据其 `src/config/paths.ts`。
 
@@ -12,6 +12,16 @@
 
 ## HTTP 方式（推荐：一个服务供多个 Agent 共用）
 
+一条命令完成登记 + 启动 + 验证：
+
+```powershell
+motionspec connect tianshu --start
+```
+
+它写入配置、生成令牌、后台拉起服务（日志在 VisFunc 状态目录 `mcp-server.log`，pid 记录在 `mcp-server.pid`），并等到 initialize → tools/list 真握手成功才返回。之后在天枢会话里运行 `/mcp`，首次连接时批准 `visfunc`。
+
+也可以分步来：
+
 ```powershell
 # 1) 登记 + 生成令牌（写入天枢 config.json 的 mcp.servers.visfunc）
 motionspec connect tianshu
@@ -19,11 +29,14 @@ motionspec connect tianshu
 # 2) 按上一步打印的命令启动服务（令牌从文件读，不必设环境变量）
 motionspec agent-mcp --http 127.0.0.1:8765 --token-file "$env:LOCALAPPDATA\VisFunc\mcp-token"
 
-# 3) 验证：真实 initialize → tools/list 握手
+# 3) 验证：先审计配置条目，再真实 initialize → tools/list 握手
 motionspec connect tianshu --check
+
+# 停止 --start 拉起的服务（先确认对方确实是 visfunc-screen 才动手）
+motionspec connect tianshu --stop
 ```
 
-然后在天枢会话里运行 `/mcp`，首次连接时批准 `visfunc`（天枢按 command+args 或 URL 指纹持久化审批）。
+`--start` 是幂等的：端口上已有健康服务时直接复用，不会重复绑定（Windows 的 SO_REUSEADDR 允许二次绑定成功，所以启动前先探测）。`--stop` 默认先向记录的 URL 做身份确认，确认不了就拒绝动手并提示 `--force`；pid 已不存在时只清理过期 pid 文件。
 
 要允许点击/填表，启动服务时加 `--allow-window`（connect 也会把它写进打印的启动命令）：
 
@@ -85,8 +98,12 @@ HTTP 条目（`mcp.servers.visfunc`）：
 | `--config-path PATH` | 显式指定天枢 config.json；默认按天枢自己的优先级解析 |
 | `--server-id NAME` | 配置里的服务名，默认 `visfunc` |
 | `--dry-run` | 只打印将写入的条目，不落盘 |
-| `--check` | 对运行中的服务做 initialize → tools/list 真握手，报告工具数与动作开关；失败退出码 1 |
+| `--check` | 先审计存储的条目（残留 `transportHint:'sse'`、command/url 同存等直接判失败并给修复指引），再对运行中的服务做 initialize → tools/list 真握手，报告工具数与动作开关；失败退出码 1 |
 | `--remove` | 从配置移除该条目（带备份） |
+| `--start` | HTTP 模式：登记后后台拉起服务并等到真握手成功；端口已有健康服务时直接复用。与 `--stdio` 互斥 |
+| `--stop` | 停掉 `--start` 记录的服务；先做身份确认，确认不了需 `--force`；pid 已死则清理过期 pid 文件 |
+| `--force` | 配合 `--stop`：跳过身份确认直接终止记录的 pid |
+| `--pid-file PATH` | 服务 pid 文件位置，默认 `%LOCALAPPDATA%\VisFunc\mcp-server.pid`（`VISFUNC_MCP_PID_FILE` 可覆盖） |
 
 配置路径优先级（与天枢 `paths.ts` 一致）：`RIVET_CONFIG_PATH` > `RIVET_HOME` > 桌面端 `launcher.json` 的 `rivetHome`（Windows 在 `%APPDATA%\app.tianshu.desktop\launcher.json`）> 平台默认（Windows `%LOCALAPPDATA%\.rivet\config.json`，其他 `~/.rivet/config.json`）。
 
@@ -96,9 +113,11 @@ HTTP 条目（`mcp.servers.visfunc`）：
 
 | 症状 | 原因与处理 |
 |---|---|
-| `--check` 报 HTTP 405 | 配置里残留 `transportHint: 'sse'`（`add-sse` 写的）。重跑 `connect tianshu` 修复 |
+| `--check` 报 HTTP 405 | 配置里残留 `transportHint: 'sse'`（`add-sse` 写的）。重跑 `connect tianshu` 修复；`--check` 现在会在探测前直接审计出这个问题 |
 | `--check` 报 HTTP 401 | 令牌不一致：服务用的令牌与配置里的不同。用打印的 `--token-file` 命令启动，或 `--token` 显式对齐 |
-| `--check` 连接被拒绝 | 服务没起。按 connect 打印的命令启动 |
+| `--check` 连接被拒绝 | 服务没起。`motionspec connect tianshu --start` 或按打印的命令启动 |
+| `--start` 报 server exited | 端口被占或解释器缺依赖；看打印的日志路径（默认 VisFunc 状态目录 `mcp-server.log`） |
+| `--stop` 报 did not confirm | 记录的 pid 活着但该 URL 不应答 visfunc-screen（可能 pid 被复用）。确认无误后加 `--force` |
 | 只有 7 个工具 | 服务没带 `--allow-window`；点击类工具按设计不注册 |
 | 天枢里看不到工具 | 首次连接需 `/mcp` 批准；改配置后重启天枢或热重载 |
 | `read_screen_text` 读不到文字 | 未安装 OCR（`pip install -e ".[overlays]"`）；UIA 路径仍可用 |
