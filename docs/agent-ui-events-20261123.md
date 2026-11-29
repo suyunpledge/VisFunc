@@ -4,7 +4,7 @@
 
 ## 客户端怎样重试动作
 
-为每次有意点击或输入生成一个 UUID，并在首次发送前和待执行步骤放在一起。重发同一步使用原 UUID，再执行一次相同点击则分配新 UUID。HTTP 客户端可用 `Idempotency-Key` 请求头，HTTP 和 stdio 客户端也可以使用下列 MCP 元数据。模型工具定义无需携带 UUID。
+为每次有意点击或输入生成一个 UUID，在首次发送前将工具名、参数和 UUID 一起记入操作日志。四个动作工具都接受 `operation_id`。HTTP 客户端还可用 `Idempotency-Key` 请求头，HTTP 和 stdio 客户端也可用 MCP 元数据 `params._meta["visfunc/operationId"]`。多个位置同时提供时必须代表同一 UUID。
 
 ```json
 {
@@ -13,13 +13,20 @@
   "method": "tools/call",
   "params": {
     "name": "click_point",
-    "arguments": {"window_title": "My app", "x": 200, "y": 140},
-    "_meta": {"visfunc/operationId": "ff498329-cb77-47df-ab9f-3d4d049de5f3"}
+    "arguments": {
+      "window_title": "My app", "x": 200, "y": 140,
+      "operation_id": "ff498329-cb77-47df-ab9f-3d4d049de5f3",
+      "receipt_only": true
+    }
   }
 }
 ```
 
-已初始化的 HTTP 会话可用同一个 `Mcp-Session-Id` 和 JSON-RPC 请求编号重试。stdio 的请求编号在当前连接中有效。重新建会话或更换请求编号时，要沿用显式操作 UUID。无会话且无 UUID 的 HTTP 写调用会在派发前返回错误。
+上例用于断线后恢复。第一次有意执行时省略 `receipt_only`。若回复丢失，在相同工具与原始参数上加 `receipt_only: true` 查旧结果。即使没有记录，这个模式也不会执行操作。已完成的记录返回 `replayed: true`、`fresh_observation: false`、工具名，以及可以取得时的原窗口句柄 `action_window_id`。缺少可用记录返回 `receipt_state: "unavailable"`、`execution_state: "unknown"`。窗口当前状态需要单独观察。重复执行另一项有意操作应另取 UUID。
+
+已初始化的 HTTP 会话还可用同一个 `Mcp-Session-Id` 和 JSON-RPC 请求编号重发。stdio 的请求编号在当前连接中有效。重新建会话、更换请求编号或使用只查回执模式时，应带显式操作 UUID。无会话且无 UUID 的 HTTP 写调用会在派发前返回错误。
+
+新写入的动作指纹绑定规范化的窗口标题和程序允许规则。保持同一组规则的服务可以在窗口关闭或服务重启后回放。跨规则实例不能取得旧结果，旧格式回执仍可防止重复派发；它需要现场验证窗口授权后才能绑定新规则。批准敏感动作需要通过现场检查，只查回执永远不会将原先被拒绝的点击升级为执行。[真实关窗、服务重启和 Keystone 独立会话验证](../bench/results/20261129-agent-reconnect/report.md)
 
 服务先把操作标识和参数摘要写入 SQLite，再执行动作。已完成的重复请求返回 `replayed=true` 和原执行状态。相同标识配不同参数会报冲突。如果进程在预留操作与写完回执之间退出，重试会返回 `execution_state=unknown`，此时应只读检查窗口。应用本身与 SQLite 分属两个系统，这个区间的实际执行结果可能需要人工确认。
 

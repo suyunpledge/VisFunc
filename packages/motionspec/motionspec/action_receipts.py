@@ -62,12 +62,75 @@ class ActionReceipts:
             self.db = db
         return self.db
 
-    def reserve(self, key, name, args):
-        confirmed = args.get("confirm_destructive") is True
+    def _replay(self, saved, fingerprint, confirmed):
+        if saved[0] != fingerprint:
+            self.counts["conflicts"] += 1
+            raise ValueError("operation ID already used with different arguments or window policy")
+        receipt = (
+            json.loads(saved[1])
+            if saved[1]
+            else {
+                "execution_state": "unknown",
+                "next_step": "Inspect current state. Do not repeat the action.",
+            }
+        )
+        if (
+            confirmed
+            and receipt.get("confirmation_required")
+            and receipt["execution_state"] == "not_started"
+        ):
+            return None
+        self.counts["replays"] += 1
+        return {**receipt, "replayed": True}
+
+    def reserve(self, key, name, args, *, precheck=None, window_policy=None, receipt_only=False):
+        confirmed = not receipt_only and args.get("confirm_destructive") is True
         if name in ("click_element", "click_text", "click_point"):
             args = {k: v for k, v in args.items() if k != "confirm_destructive"}
         canonical = json.dumps([name, args], sort_keys=True, separators=(",", ":"), allow_nan=False)
-        fingerprint = hashlib.sha256(canonical.encode()).hexdigest()
+        legacy_digest = hashlib.sha256(canonical.encode()).hexdigest()
+        fingerprint = legacy_digest
+        if window_policy is not None:
+            if precheck is None:
+                raise ValueError("window-scoped actions require a live authorization check")
+            policy = sorted(set((title, exe or "") for title, exe in window_policy))
+            scoped = json.dumps([legacy_digest, policy], separators=(",", ":"))
+            fingerprint = "v2:" + hashlib.sha256(scoped.encode()).hexdigest()
+        if precheck is not None or receipt_only:
+            # A closed target or locked desktop must not hide a previous dispatch result.
+            def cached():
+                with self.lock:
+                    saved = (
+                        self._connection()
+                        .execute(
+                            "SELECT fingerprint, receipt FROM receipts WHERE key=? AND expires>?",
+                            (key, int(time.time())),
+                        )
+                        .fetchone()
+                    )
+                    if saved and (window_policy is None or saved[0] != legacy_digest):
+                        return self._replay(saved, fingerprint, confirmed)
+                    return None
+
+            replay = cached()
+            if replay is not None:
+                return replay
+            if receipt_only:
+                return {
+                    "execution_state": "unknown",
+                    "receipt_state": "unavailable",
+                    "next_step": "Inspect current state. This lookup dispatched no action.",
+                }
+            # UI Automation can block. Never hold a database or global lock while checking
+            # the live target. Recheck atomically before inserting or promoting below.
+            try:
+                precheck()
+            except Exception:
+                # Another server may have just executed this operation and closed the window.
+                replay = cached()
+                if replay is not None:
+                    return replay
+                raise
         with self.lock:
             db = self._connection()
             with db:
@@ -78,28 +141,17 @@ class ActionReceipts:
                     "SELECT fingerprint, receipt FROM receipts WHERE key=?", (key,)
                 ).fetchone()
                 if saved:
-                    if saved[0] != fingerprint:
-                        self.counts["conflicts"] += 1
-                        raise ValueError("operation ID already used with different arguments")
-                    receipt = (
-                        json.loads(saved[1])
-                        if saved[1]
-                        else {
-                            "execution_state": "unknown",
-                            "next_step": "Inspect current state. Do not repeat the action.",
-                        }
-                    )
-                    if (
-                        confirmed
-                        and receipt.get("confirmation_required")
-                        and receipt["execution_state"] == "not_started"
-                    ):
-                        # Promote only an explicitly refused, identical target. A crash during
-                        # the confirmed attempt must replay as unknown, never dispatch again.
+                    if window_policy is not None and saved[0] == legacy_digest:
+                        # Pre-scope receipts still prevent a second action. Only bind one to
+                        # this policy after the live target has passed the original check.
+                        db.execute(
+                            "UPDATE receipts SET fingerprint=? WHERE key=?", (fingerprint, key)
+                        )
+                        saved = (fingerprint, saved[1])
+                    replay = self._replay(saved, fingerprint, confirmed)
+                    if replay is None:
                         db.execute("UPDATE receipts SET receipt=NULL WHERE key=?", (key,))
-                        return None
-                    self.counts["replays"] += 1
-                    return {**receipt, "replayed": True}
+                    return replay
                 if db.execute("SELECT count(*) FROM receipts").fetchone()[0] >= MAX_RECEIPTS:
                     raise ValueError("action receipt store full; action not dispatched")
                 db.execute(

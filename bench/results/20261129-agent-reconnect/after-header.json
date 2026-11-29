@@ -1,0 +1,176 @@
+[
+  {
+    "mode": "header",
+    "independent_sessions": 5,
+    "database_reopened": true,
+    "read_window_id": 17372176,
+    "app_before_restart": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 17372176
+    },
+    "app_final": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 17372176
+    },
+    "original_state": "completed",
+    "original_observation": "observed",
+    "replay": {
+      "execution_state": "completed",
+      "action_window_id": 17372176,
+      "observation_state": "observed",
+      "post_check": "unknown",
+      "post_check_region_px": [
+        376,
+        400,
+        988,
+        439
+      ],
+      "next_step": "Inspect the current state. Do not repeat this click based on the post-check.",
+      "replayed": true,
+      "tool": "click_element",
+      "fresh_observation": false,
+      "screen_content": {
+        "requested_window": "VisFunc retry 5f2d80b4bfe7",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "changed_argument": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "operation ID already used with different arguments or window policy",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "new_key": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry 5f2d80b4bfe7'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    }
+  },
+  {
+    "mode": "header",
+    "independent_sessions": 5,
+    "database_reopened": true,
+    "read_window_id": 24319368,
+    "app_before_restart": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 24319368
+    },
+    "app_final": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 24319368
+    },
+    "original_state": "completed",
+    "original_observation": "observed",
+    "replay": {
+      "execution_state": "completed",
+      "action_window_id": 24319368,
+      "observation_state": "observed",
+      "post_check": "unknown",
+      "post_check_region_px": [
+        376,
+        400,
+        988,
+        439
+      ],
+      "next_step": "Inspect the current state. Do not repeat this click based on the post-check.",
+      "replayed": true,
+      "tool": "click_element",
+      "fresh_observation": false,
+      "screen_content": {
+        "requested_window": "VisFunc retry a8b2db01db03",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "changed_argument": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "operation ID already used with different arguments or window policy",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "new_key": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry a8b2db01db03'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    }
+  },
+  {
+    "mode": "header",
+    "independent_sessions": 5,
+    "database_reopened": true,
+    "read_window_id": 22681006,
+    "app_before_restart": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 22681006
+    },
+    "app_final": {
+      "clicks": 1,
+      "visible": false,
+      "window_id": 22681006
+    },
+    "original_state": "completed",
+    "original_observation": "observed",
+    "replay": {
+      "execution_state": "completed",
+      "action_window_id": 22681006,
+      "observation_state": "observed",
+      "post_check": "unknown",
+      "post_check_region_px": [
+        376,
+        400,
+        988,
+        439
+      ],
+      "next_step": "Inspect the current state. Do not repeat this click based on the post-check.",
+      "replayed": true,
+      "tool": "click_element",
+      "fresh_observation": false,
+      "screen_content": {
+        "requested_window": "VisFunc retry 9fc48bdb008a",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "changed_argument": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "operation ID already used with different arguments or window policy",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    },
+    "new_key": {
+      "error_type": "ValueError",
+      "screen_content": {
+        "detail": "no visible window title contains 'VisFunc retry 9fc48bdb008a'",
+        "_meta": {
+          "visfunc/untrusted_content": true
+        }
+      }
+    }
+  }
+]

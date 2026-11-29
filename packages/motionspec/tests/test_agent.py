@@ -176,7 +176,9 @@ def test_replayed_visual_refusal_stays_not_started():
     second = rpc(server, "tools/call", params)["result"]
     a, b = [json.loads(r["content"][0]["text"]) for r in (first, second)]
     assert first["isError"] and second["isError"]
-    assert a["execution_state"] == "not_started" and b == {**a, "replayed": True}
+    assert a["execution_state"] == b["execution_state"] == "not_started"
+    assert a["next_step"] == b["next_step"]
+    assert b["replayed"] and b["fresh_observation"] is False
 
 
 @pytest.mark.parametrize(

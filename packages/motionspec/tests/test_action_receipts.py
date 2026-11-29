@@ -51,6 +51,12 @@ def test_replay_after_lost_reply_and_restart(tmp_path):
         "execution_state": "completed",
         "observation_state": "failed",
         "replayed": True,
+        "tool": "click_point",
+        "fresh_observation": False,
+        "screen_content": {
+            "requested_window": "Sample",
+            "_meta": {"visfunc/untrusted_content": True},
+        },
     }
     assert "different arguments" in request(second, {"x": 3}, operation_id=key)
     assert len(calls) == 1
@@ -58,6 +64,172 @@ def test_replay_after_lost_reply_and_restart(tmp_path):
     assert len(calls) == 2
     assert b"private label" not in path.read_bytes() and b"Sample" not in path.read_bytes()
     second.close()
+
+
+def test_tool_argument_replay_after_closed_window_keeps_original_scope(tmp_path):
+    calls = []
+    key = str(uuid4())
+    args = {"window_title": "Sample", "x": 1, "y": 2, "operation_id": key}
+
+    def click(**kw):
+        calls.append(kw)
+        return {"execution_state": "completed", "action_window_id": 301}
+
+    db = tmp_path / "receipts.db"
+    first = server_at(db, click)
+    assert request(first, args)["action_window_id"] == 301
+    first.close()
+    second = server_at(db, click)
+    prechecks = []
+
+    def gone(title):
+        prechecks.append(title)
+        raise ValueError("test window is closed")
+
+    second.agent.precheck_action = gone
+    replay = request(second, args, mid=88, session=None)
+    assert replay["replayed"] and replay["fresh_observation"] is False
+    assert replay["action_window_id"] == 301
+    assert replay["screen_content"]["requested_window"] == "Sample"
+    assert "different arguments" in request(second, {**args, "x": 7})
+    assert "conflicting operation IDs" in request(second, args, operation_id=str(uuid4()))
+    assert "operation_id" not in calls[0]
+    assert not prechecks and len(calls) == 1
+    assert "test window is closed" in request(second, {**args, "operation_id": str(uuid4())})
+    assert prechecks == ["Sample"] and second.receipts.stats()["reserved"] == 0
+    second.close()
+
+
+def test_confirmation_promotion_rechecks_before_changing_refusal(tmp_path):
+    calls = []
+
+    def click(**args):
+        calls.append(args)
+        if not args.get("confirm_destructive"):
+            return {"execution_state": "not_started", "confirmation_required": True}
+        return {"execution_state": "completed"}
+
+    server = server_at(tmp_path / "actions.db", click)
+    args = {"window_title": "Sample", "x": 1, "y": 2, "operation_id": str(uuid4())}
+    assert json.loads(request(server, args))["confirmation_required"]
+    confirmed = {**args, "confirm_destructive": True}
+
+    def gone(_):
+        raise ValueError("gone")
+
+    server.agent.precheck_action = gone
+    assert "gone" in request(server, confirmed)
+    assert json.loads(request(server, args))["confirmation_required"]
+    server.agent.precheck_action = lambda _: None
+    assert request(server, confirmed)["execution_state"] == "completed"
+    assert request(server, confirmed)["replayed"] and len(calls) == 2
+    server.close()
+
+
+def test_shared_database_scopes_replays_to_original_allow_rules(tmp_path):
+    path = tmp_path / "actions.db"
+    key = str(uuid4())
+
+    def click(**args):
+        return {"execution_state": "completed"}
+
+    def server_for(rules):
+        agent = ScreenAgent(allowed_windows=rules)
+        agent.click_point = click
+        agent.precheck_action = lambda _: None
+        return McpServer(agent, receipts=ActionReceipts(path))
+
+    rules = ["Sample | editor.exe", "Area"]
+    first = server_for(rules)
+    assert request(first, operation_id=key)["execution_state"] == "completed"
+    first.close()
+    other = server_for(["Sample | other.exe", "Area"])
+    assert "window policy" in request(other, operation_id=key)
+    assert other.receipts.stats()["reserved"] == 0
+    other.close()
+    same = server_for(["AREA", "sample | EDITOR.EXE"])
+    same.agent.precheck_action = lambda _: pytest.fail("replay should not touch the desktop")
+    assert request(same, operation_id=key)["replayed"]
+    same.close()
+    read_only = server_for([])
+    result = read_only.handle(
+        {
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "click_point",
+                "arguments": {"window_title": "Sample", "operation_id": key, "x": 1, "y": 2},
+            },
+        }
+    )
+    assert result["error"]["code"] == -32602
+    read_only.close()
+
+
+def test_legacy_receipt_requires_live_authorization_once_before_offline_replay(tmp_path):
+    db = tmp_path / "actions.db"
+    key = str(uuid4())
+    args = {"window_title": "Sample", "x": 1, "y": 2}
+    old = ActionReceipts(db)
+    legacy_key = action_receipts.operation_key(None, None, key)
+    old.reserve(legacy_key, "click_point", args)
+    old.finish(legacy_key, {"execution_state": "completed"})
+    old.close()
+
+    upgraded = server_at(db, lambda **kw: pytest.fail("legacy action must not execute again"))
+
+    def unavailable(_):
+        raise ValueError("target unavailable")
+
+    upgraded.agent.precheck_action = unavailable
+    assert "target unavailable" in request(upgraded, args, operation_id=key)
+    upgraded.agent.precheck_action = lambda _: None
+    assert request(upgraded, args, operation_id=key)["replayed"]
+    upgraded.agent.precheck_action = unavailable
+    assert request(upgraded, args, operation_id=key)["replayed"]
+    upgraded.close()
+
+
+def test_window_closes_on_another_worker_during_precheck(tmp_path):
+    path = tmp_path / "actions.db"
+    key = str(uuid4())
+    first = server_at(path, lambda **kw: {"execution_state": "completed"})
+    second = server_at(path, lambda **kw: pytest.fail("duplicate action"))
+
+    def disappears(_):
+        assert request(first, operation_id=key)["execution_state"] == "completed"
+        raise ValueError("target just closed")
+
+    second.agent.precheck_action = disappears
+    result = request(second, operation_id=key)
+    assert result["execution_state"] == "completed" and result["replayed"]
+    assert second.receipts.stats() == {"reserved": 0, "replays": 1, "conflicts": 0}
+    first.close()
+    second.close()
+
+
+def test_receipt_only_can_neither_create_a_reservation_nor_promote_a_confirmation(tmp_path):
+    calls = []
+
+    def refuse(**args):
+        calls.append(args)
+        return {"execution_state": "not_started", "confirmation_required": True}
+
+    server = server_at(tmp_path / "receipts.db", refuse)
+    args = {"window_title": "Sample", "x": 1, "y": 2, "operation_id": str(uuid4())}
+    server.agent.precheck_action = lambda _: pytest.fail("lookup accessed a live window")
+    result = request(server, {**args, "receipt_only": True})
+    assert result["execution_state"] == "unknown" and result["receipt_state"] == "unavailable"
+    assert not calls and server.receipts.stats()["reserved"] == 0
+    assert "UUID" in request(server, {"receipt_only": True})
+    assert "JSON boolean" in request(server, {**args, "receipt_only": "false"})
+    server.agent.precheck_action = lambda _: None
+    assert json.loads(request(server, args))["confirmation_required"]
+    server.agent.precheck_action = lambda _: pytest.fail("receipt promoted a refused click")
+    result = request(server, {**args, "receipt_only": True, "confirm_destructive": True})
+    assert json.loads(result)["confirmation_required"] and json.loads(result)["replayed"]
+    assert len(calls) == 1
+    server.close()
 
 
 def test_session_fallback_and_stateless_actions(tmp_path):
