@@ -11,6 +11,16 @@
 2. 看到 “API ready” 和 “Desktop MCP ready” 后，打开 `http://127.0.0.1:3002/docs` 调用 API。Keystone 等支持 Streamable HTTP 的客户端连接 `http://127.0.0.1:8765/mcp`，令牌栏填 `.env` 里的 `VISFUNC_MCP_TOKEN`。没有这个令牌的程序既不能读屏幕也不能操作。
 3. 默认只能读取桌面。要允许点击或填表，在 `allowed-windows.txt` 每行写一条规则，重启生效。推荐写成 `窗口标题中有区分度的文字 | 程序名.exe`，这样只有该程序的窗口能被操作，其他程序即使改成同样的标题也不行；`| 程序名.exe` 允许该程序的所有窗口；只写标题的旧写法仍然可用，启动时会提醒。保留控制台，按 Ctrl+C 停止两个服务。
 
+## 天枢配置版：双击一键接入
+
+只接天枢（Tianshu Harness）时不需要 Start.cmd：双击包目录里的 **`Connect-Tianshu.cmd`**，它会用随包运行时完成登记 + 启动 + 验证——把屏幕 MCP 服务写进天枢用户配置（`mcp.servers.visfunc`，含逐工具审批策略）、生成令牌、后台拉起服务并等到真实 MCP 握手成功。随后在天枢会话里运行 `/mcp`，首次连接批准 `visfunc` 即可使用屏幕工具。
+
+- 允许点击的窗口同样写在 `allowed-windows.txt`（每行一条，重新运行 Connect-Tianshu 生效）；不写则只有 7 个只读工具，写了才有全部 11 个。
+- 管理命令：`Connect-Tianshu.cmd --check`（审计配置 + 真握手验证）、`--stop`（停止服务）、`--remove`（从天枢配置移除）。
+- 令牌、pid 与回执都在包目录 `data\` 下，服务日志在 `data\mcp-server.log`。
+- **不要与 Start.cmd 同时跑在同一个端口**：两者默认都占用 8765。`--start` 探测到端口上已有令牌不同的服务时会拒绝并提示。
+- 天枢侧无需任何代码改动；不要用天枢的 `tianshu config mcp add-sse` 登记本服务（旧版 SSE 协议不兼容，`--check` 会审计出这种残留并给修复指引）。原理与故障排查见源码仓 `docs/tianshu-connect.md`。
+
 ## 运行条件与行为
 
 - 需要已登录、未锁屏的 Windows 用户会话。作为 Windows 服务（会话 0）启动时，启动器直接拒绝。锁屏或出现 UAC、登录等安全桌面时，读屏和操作工具会报错并说明原因，不会截到黑屏或点到别处；动作在写入回执之前就被拒绝，解锁后可直接重试。

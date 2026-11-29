@@ -467,6 +467,15 @@ def test_start_reports_launch_failure(lifecycle, tmp_path):
     assert not result["ok"] and "cannot launch" in result["error"]
 
 
+def test_start_refuses_port_held_by_another_token(lifecycle, tmp_path, server_factory):
+    url, token_file, pid_path = lifecycle
+    # A foreign server (e.g. started by Start.cmd with its own .env token) holds the port.
+    foreign_url, _ = server_factory(token="someone-elses-token")
+    result = tc.start_server(foreign_url, token_file=token_file, pid_path=pid_path)
+    assert not result["ok"] and "different token" in result["error"]
+    assert not pid_path.exists()
+
+
 def test_start_needs_token_file(lifecycle, tmp_path):
     url, _, pid_path = lifecycle
     result = tc.start_server(url, token_file=tmp_path / "missing", pid_path=pid_path)
