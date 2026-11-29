@@ -108,3 +108,19 @@ def test_tiny_transparent_input_has_no_invented_tracks():
     dot = RasterFunction(1, 1, bytes(4))
     result = compile_parts([(0, 0, dot), (1, 100, dot)], reappearance_motion=True)
     assert result["parts"] == [] and result["bridge_checks"] == []
+
+
+def test_twelve_samples_and_fully_transparent_single_frame():
+    rng = np.random.default_rng(391)
+    for width, height in ((1, 22), (25, 4), (31, 25)):
+        rgba = rng.integers(0, 256, (height, width, 4), np.uint8)
+        rgba[:, :, 3] = 0
+        raster = RasterFunction(width, height, rgba.tobytes())
+        result = compile_parts([(0, 0, raster)], reappearance_motion=True)
+        assert result["parts"] == result["region_rgb"] == result["co_motion"] == []
+    dot = RasterFunction(1, 1, bytes(4))
+    samples = [(i, i * 100, dot) for i in range(13)]
+    result = compile_parts(samples[:12], reappearance_motion=True)
+    assert len(result["samples"]) == 12 and not result["parts"]
+    with pytest.raises(ValueError, match="at most 12"):
+        compile_parts(samples, reappearance_motion=True)

@@ -78,7 +78,18 @@ def prepare(data, out, tokenizer_file, *, detail_study=None):
     tokenizer, overhead = local_budget(tokenizer_file)
     folder = detail_study["dataset"] if detail_study else "kitti"
     sample_ms = detail_study["sample_ms"] if detail_study else 100
+    reappearance = detail_study is not None and detail_study.get("protocol") == "reappearance"
     prompt = DETAIL_PROMPT if detail_study else PROMPT
+    if reappearance:
+        prompt += (
+            " The anchor field is the final sample and may be null. A retained earlier point "
+            "does not imply the object was also seen in the final sample. poly and cell describe "
+            "the last measured point. bridge_checks, when present, lists [part index, last "
+            "pre-gap sample, first post-gap sample, contour distance times 100, texture distance "
+            "times 100, motion error in analysis_size pixels]. Distances can exceed 100. Indices "
+            "start at zero. region_rgb, when present, gives each row's last observed RGB "
+            "hex colour."
+        )
     plan = dict(
         model=base.MODEL,
         prompt=prompt,
@@ -94,7 +105,11 @@ def prepare(data, out, tokenizer_file, *, detail_study=None):
     )
     if detail_study:
         plan.update(
-            dataset=folder, sample_ms=sample_ms, variants=["identity_motion", "detail_motion"]
+            dataset=folder,
+            sample_ms=sample_ms,
+            variants=["detail_motion", "reappearance_motion"]
+            if reappearance
+            else ["identity_motion", "detail_motion"],
         )
     for n, (seq, start, events) in enumerate(detail_study["clips"] if detail_study else CLIPS, 1):
         key = f"v{n}"
@@ -117,12 +132,18 @@ def prepare(data, out, tokenizer_file, *, detail_study=None):
         hashes = {}
         pads = {}
         for mode in ("before", "after"):
-            parts = base.compile_parts(
-                samples,
-                group_motion=True,
-                identity_motion=bool(detail_study) or mode == "after",
-                detail_motion=bool(detail_study) and mode == "after",
-            )
+            if reappearance:
+                flags = (
+                    {"detail_motion": True} if mode == "before" else {"reappearance_motion": True}
+                )
+                parts = base.compile_parts(samples, **flags)
+            else:
+                parts = base.compile_parts(
+                    samples,
+                    group_motion=True,
+                    identity_motion=bool(detail_study) or mode == "after",
+                    detail_motion=bool(detail_study) and mode == "after",
+                )
             packet = dict(kind="sequence", geometry=geom, parts=groups.compact(parts), padding=".")
 
             def count_tokens(measurements):
@@ -270,6 +291,10 @@ def inspect_candidate_pool(data, out):
 
 
 def score(data, out):
+    if "reappearance_motion" in base.read(out / "plan.json").get("variants", ()):
+        from bench.reappearance_eval import score as score_reappearance
+
+        return score_reappearance(data, out)
     base.score(out)
     rows = base.read(out / "scores.json")
     plan = base.read(out / "plan.json")
@@ -371,7 +396,9 @@ if __name__ == "__main__":
             cli.error("score requires --data")
         if args.phase == "inspect-pool":
             plan = base.read(args.out / "plan.json")
-            if "detail_motion" in plan.get("variants", ()):
+            if "reappearance_motion" in plan.get("variants", ()):
+                cli.error("V5 exported-fragment audits are included in score")
+            elif "detail_motion" in plan.get("variants", ()):
                 from bench.detail_anchor_audit import audit
 
                 audit(args.data, plan, args.out / "anchor-audit.json")

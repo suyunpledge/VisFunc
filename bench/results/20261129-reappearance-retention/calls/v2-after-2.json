@@ -1,0 +1,28 @@
+{
+ "case": "v2",
+ "mode": "after",
+ "repeat": 2,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "07191588766ff950bef0fdbac4514f9b970ba95c4c8994142d9665176c9f5df0",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[],\"actions\":[]}",
+ "usage": {
+  "completion_tokens": 8,
+  "prompt_tokens": 5500,
+  "total_tokens": 5508,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 5440
+  }
+ },
+ "seconds": 3.25,
+ "error": null,
+ "response_id": "61e94159-758a-4281-be1e-3821adac785f_2xz6ahg5s3r7gdz7y8_2484578245474927abc9b7fcd747a768",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}
