@@ -16,7 +16,8 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc")
-LAUNCH_FILES = ("Start.cmd", "MotionSpec.cmd", "launch.py", "allowed-windows.txt", "README.zh.md")
+LAUNCH_FILES = ("Start.cmd", "MotionSpec.cmd", "launch.py", "allowed-windows.txt", "README.zh.md",
+                "Connect-Tianshu.cmd", "connect_tianshu.py")
 # What each profile installs. "desktop" is the desktop agent and the image API without the
 # local detectors (torch, ultralytics, ONNX person model), Qt or FFmpeg: about a third the size.
 PROFILES = {

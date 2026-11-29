@@ -510,6 +510,11 @@ def start_server(
     if check["ok"]:
         pid = record["pid"] if record and _pid_alive(record["pid"]) else None
         return {"ok": True, "already_running": True, "pid": pid, **check}
+    if check.get("status") in (401, 403):
+        return {"ok": False, "url": url,
+                "error": "another screen server with a different token already holds this "
+                         "port; stop it first (motionspec connect tianshu --stop) or pass "
+                         "--url with a different port"}
     args = [python or sys.executable, "-m", "motionspec", "agent-mcp",
             "--http", f"{host}:{port}", "--token-file", str(token_file)]
     for window in allow_windows:
