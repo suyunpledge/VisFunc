@@ -336,13 +336,13 @@ def probe_stdio(entry: dict, *, timeout: float = 10.0) -> dict:
             proc.stdin.close()
             try:
                 await asyncio.wait_for(proc.wait(), 1.0)
-            except TimeoutError:
+            except asyncio.TimeoutError:
                 proc.kill()
                 await proc.wait()
 
     try:
         return asyncio.run(asyncio.wait_for(handshake(), timeout))
-    except TimeoutError:
+    except asyncio.TimeoutError:
         return {"ok": False, "url": label, "error": "stdio handshake timed out"}
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return {"ok": False, "url": label, "error": str(exc)}
@@ -350,7 +350,6 @@ def probe_stdio(entry: dict, *, timeout: float = 10.0) -> dict:
 
 def probe(url: str, token: str | None = None, *, timeout: float = 10.0) -> dict:
     """initialize -> notifications/initialized -> tools/list against a running server."""
-    url = normalize_url(url)
     base_headers = {
         "Content-Type": "application/json",
         "Accept": "application/json, text/event-stream",
@@ -369,6 +368,7 @@ def probe(url: str, token: str | None = None, *, timeout: float = 10.0) -> dict:
             return response.headers, (json.loads(body) if body else None)
 
     try:
+        url = normalize_url(url)
         headers, init = post(_initialize())
         info = _check_identity(init)
         extra = {"MCP-Protocol-Version": PROTOCOL_VERSION}

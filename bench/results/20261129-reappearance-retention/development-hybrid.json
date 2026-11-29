@@ -1,0 +1,1631 @@
+{
+  "policy": "18+6 frozen mixed tracks, old development sets only",
+  "sets": {
+    "kitti": {
+      "cases": {
+        "v1": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              5
+            ],
+            [
+              "v5",
+              4
+            ],
+            [
+              "v5",
+              2
+            ],
+            [
+              "v5",
+              1
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 2.047000000005937,
+          "selection_seconds": 0.0,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 1,
+              "bridged": 1,
+              "adjacent_links": 3,
+              "adjacent_switches": 0,
+              "covered": 5,
+              "eligible": 23,
+              "anchor_count": 24,
+              "first_event_indices": [
+                0
+              ],
+              "bridged_event_indices": [
+                0
+              ]
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 1,
+              "adjacent_switches": 0,
+              "covered": 0,
+              "eligible": 23,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 1,
+              "bridged": 1,
+              "adjacent_links": 3,
+              "adjacent_switches": 0,
+              "covered": 5,
+              "eligible": 23,
+              "anchor_count": 24,
+              "first_event_indices": [
+                0
+              ],
+              "bridged_event_indices": [
+                0
+              ]
+            }
+          }
+        },
+        "v2": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              3
+            ],
+            [
+              "v5",
+              6
+            ],
+            [
+              "v5",
+              1
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              4
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 2.3910000000032596,
+          "selection_seconds": 0.0,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 1,
+              "bridged": 0,
+              "adjacent_links": 20,
+              "adjacent_switches": 0,
+              "covered": 10,
+              "eligible": 47,
+              "anchor_count": 24,
+              "first_event_indices": [
+                0
+              ],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 10,
+              "adjacent_switches": 0,
+              "covered": 6,
+              "eligible": 47,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 21,
+              "adjacent_switches": 0,
+              "covered": 8,
+              "eligible": 47,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        },
+        "v3": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              8
+            ],
+            [
+              "v5",
+              9
+            ],
+            [
+              "v5",
+              5
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              2
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 2.5160000000032596,
+          "selection_seconds": 0.014999999999417923,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 6,
+              "adjacent_switches": 0,
+              "covered": 7,
+              "eligible": 54,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 7,
+              "adjacent_switches": 0,
+              "covered": 6,
+              "eligible": 54,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 6,
+              "adjacent_switches": 0,
+              "covered": 7,
+              "eligible": 54,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        },
+        "v4": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              9
+            ],
+            [
+              "v5",
+              1
+            ],
+            [
+              "v5",
+              2
+            ],
+            [
+              "v5",
+              4
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 3.1090000000112923,
+          "selection_seconds": 0.015999999988707714,
+          "results": {
+            "v4": {
+              "events": 2,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 31,
+              "adjacent_switches": 0,
+              "covered": 21,
+              "eligible": 76,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 2,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 25,
+              "adjacent_switches": 0,
+              "covered": 21,
+              "eligible": 76,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 2,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 34,
+              "adjacent_switches": 0,
+              "covered": 15,
+              "eligible": 76,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        },
+        "v5": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              5
+            ],
+            [
+              "v5",
+              6
+            ],
+            [
+              "v5",
+              10
+            ],
+            [
+              "v5",
+              2
+            ],
+            [
+              "v5",
+              13
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 2.7810000000026776,
+          "selection_seconds": 0.0,
+          "results": {
+            "v4": {
+              "events": 2,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 50,
+              "adjacent_switches": 0,
+              "covered": 16,
+              "eligible": 44,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 2,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 18,
+              "adjacent_switches": 0,
+              "covered": 8,
+              "eligible": 44,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 2,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 46,
+              "adjacent_switches": 0,
+              "covered": 16,
+              "eligible": 44,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        },
+        "v6": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              8
+            ],
+            [
+              "v5",
+              5
+            ],
+            [
+              "v5",
+              10
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              1
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 3.2189999999973224,
+          "selection_seconds": 0.0,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 61,
+              "adjacent_switches": 0,
+              "covered": 16,
+              "eligible": 85,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 1,
+              "bridged": 0,
+              "adjacent_links": 16,
+              "adjacent_switches": 0,
+              "covered": 14,
+              "eligible": 85,
+              "anchor_count": 24,
+              "first_event_indices": [
+                0
+              ],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 58,
+              "adjacent_switches": 0,
+              "covered": 16,
+              "eligible": 85,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        }
+      },
+      "totals": {
+        "v4": {
+          "events": 8,
+          "first_covered": 2,
+          "bridged": 1,
+          "adjacent_links": 171,
+          "adjacent_switches": 0,
+          "covered": 75,
+          "eligible": 329,
+          "anchor_count": 144
+        },
+        "v5": {
+          "events": 8,
+          "first_covered": 1,
+          "bridged": 0,
+          "adjacent_links": 77,
+          "adjacent_switches": 0,
+          "covered": 55,
+          "eligible": 329,
+          "anchor_count": 144
+        },
+        "hybrid": {
+          "events": 8,
+          "first_covered": 1,
+          "bridged": 1,
+          "adjacent_links": 168,
+          "adjacent_switches": 0,
+          "covered": 67,
+          "eligible": 329,
+          "anchor_count": 144
+        }
+      }
+    },
+    "ovis": {
+      "cases": {
+        "v1": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              1
+            ],
+            [
+              "v5",
+              7
+            ],
+            [
+              "v5",
+              10
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              3
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 2.827999999994063,
+          "selection_seconds": 0.0,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 37,
+              "adjacent_switches": 1,
+              "covered": 13,
+              "eligible": 23,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 17,
+              "adjacent_switches": 0,
+              "covered": 9,
+              "eligible": 23,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 42,
+              "adjacent_switches": 1,
+              "covered": 14,
+              "eligible": 23,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        },
+        "v2": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              4
+            ],
+            [
+              "v5",
+              5
+            ],
+            [
+              "v5",
+              2
+            ],
+            [
+              "v5",
+              1
+            ],
+            [
+              "v5",
+              7
+            ]
+          ],
+          "v4_seconds": 4.48399999999674,
+          "selection_seconds": 0.01600000000325963,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 8,
+              "adjacent_switches": 0,
+              "covered": 10,
+              "eligible": 55,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 4,
+              "adjacent_switches": 0,
+              "covered": 5,
+              "eligible": 55,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 10,
+              "adjacent_switches": 0,
+              "covered": 13,
+              "eligible": 55,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        },
+        "v3": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              1
+            ],
+            [
+              "v5",
+              4
+            ],
+            [
+              "v5",
+              7
+            ],
+            [
+              "v5",
+              12
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 3.5160000000032596,
+          "selection_seconds": 0.0,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 59,
+              "adjacent_switches": 4,
+              "covered": 29,
+              "eligible": 86,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 1,
+              "bridged": 0,
+              "adjacent_links": 23,
+              "adjacent_switches": 1,
+              "covered": 12,
+              "eligible": 86,
+              "anchor_count": 24,
+              "first_event_indices": [
+                0
+              ],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 58,
+              "adjacent_switches": 4,
+              "covered": 25,
+              "eligible": 86,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        },
+        "v4": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              4
+            ],
+            [
+              "v5",
+              2
+            ],
+            [
+              "v5",
+              10
+            ],
+            [
+              "v5",
+              6
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 2.764999999999418,
+          "selection_seconds": 0.01600000000325963,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 17,
+              "adjacent_switches": 0,
+              "covered": 14,
+              "eligible": 36,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 19,
+              "adjacent_switches": 0,
+              "covered": 12,
+              "eligible": 36,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 17,
+              "adjacent_switches": 0,
+              "covered": 14,
+              "eligible": 36,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        },
+        "v5": {
+          "selected": [
+            [
+              "v4",
+              0
+            ],
+            [
+              "v4",
+              1
+            ],
+            [
+              "v4",
+              2
+            ],
+            [
+              "v4",
+              3
+            ],
+            [
+              "v4",
+              4
+            ],
+            [
+              "v4",
+              5
+            ],
+            [
+              "v4",
+              6
+            ],
+            [
+              "v4",
+              7
+            ],
+            [
+              "v4",
+              8
+            ],
+            [
+              "v4",
+              9
+            ],
+            [
+              "v4",
+              10
+            ],
+            [
+              "v4",
+              11
+            ],
+            [
+              "v4",
+              12
+            ],
+            [
+              "v4",
+              13
+            ],
+            [
+              "v4",
+              14
+            ],
+            [
+              "v4",
+              15
+            ],
+            [
+              "v4",
+              16
+            ],
+            [
+              "v4",
+              17
+            ],
+            [
+              "v5",
+              0
+            ],
+            [
+              "v5",
+              9
+            ],
+            [
+              "v5",
+              2
+            ],
+            [
+              "v5",
+              5
+            ],
+            [
+              "v5",
+              13
+            ],
+            [
+              "v5",
+              14
+            ]
+          ],
+          "v4_seconds": 2.8910000000032596,
+          "selection_seconds": 0.0,
+          "results": {
+            "v4": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 27,
+              "adjacent_switches": 0,
+              "covered": 8,
+              "eligible": 22,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "v5": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 12,
+              "adjacent_switches": 0,
+              "covered": 5,
+              "eligible": 22,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            },
+            "hybrid": {
+              "events": 1,
+              "first_covered": 0,
+              "bridged": 0,
+              "adjacent_links": 27,
+              "adjacent_switches": 0,
+              "covered": 8,
+              "eligible": 22,
+              "anchor_count": 24,
+              "first_event_indices": [],
+              "bridged_event_indices": []
+            }
+          }
+        }
+      },
+      "totals": {
+        "v4": {
+          "events": 5,
+          "first_covered": 0,
+          "bridged": 0,
+          "adjacent_links": 148,
+          "adjacent_switches": 5,
+          "covered": 74,
+          "eligible": 222,
+          "anchor_count": 120
+        },
+        "v5": {
+          "events": 5,
+          "first_covered": 1,
+          "bridged": 0,
+          "adjacent_links": 75,
+          "adjacent_switches": 1,
+          "covered": 43,
+          "eligible": 222,
+          "anchor_count": 120
+        },
+        "hybrid": {
+          "events": 5,
+          "first_covered": 0,
+          "bridged": 0,
+          "adjacent_links": 154,
+          "adjacent_switches": 5,
+          "covered": 74,
+          "eligible": 222,
+          "anchor_count": 120
+        }
+      }
+    }
+  }
+}

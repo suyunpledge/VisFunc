@@ -61,6 +61,8 @@ python -m svsg.image_functions parts video/functions.json parts.json --last-fram
 
 实验选项 `--detail-motion` 在长边最多 640 像素的画面上补测颜色和纹理，导出 `svsg.contour-texture-motion/4`。24 个片段名额中最多预留 8 个给经过复核的跨缺口轨迹。在 5 段新的 OVIS 视频里，前景覆盖从 69/222 增到 74/222 个可见人物帧。两版都接回 0/5 次完全遮挡，纯参数盲测也都没有正确定位末帧人物。[锚点测量、导出排序消融与独立会话结果](../bench/results/20261129-small-reappearance/report.md)
 
+实验选项 `--reappearance-motion` 允许导出在末帧前已经消失的短轨迹，并用缺口两侧多个采样的轮廓、纹理和运动复核身份。在 6 段新 OVIS 视频的 8 次完全遮挡中，V4 和 V5 均保留 1 次重现首帧观测，能持续接回原人到末帧的由 1/8 降至 0/8。模型只读参数时，69 次人物定位机会分别命中 2 次和 0 次。[解读历史轨迹](../docs/video-functions.md) · [配对盲测与原始答卷](../bench/results/20261129-reappearance-retention/report.md)
+
 ## 问答与核对
 
 `/v1/analyze-image` 按以下顺序处理一次提问：
