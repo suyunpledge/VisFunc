@@ -107,3 +107,9 @@ HTTP 条目（`mcp.servers.visfunc`）：
 ## 实测记录（2026-11-29）
 
 用天枢原版 `src/mcp/transport-factory.ts`（与其发布冒烟 `smoke:mcp` 同一条生产路径）+ 官方 MCP SDK 1.32.2 验证：HTTP Streamable 握手 91 ms、stdio 236 ms；`wait_for_settle` 真实截屏、`list_ui_elements` 经 UIA 读到真实窗口控件树；`transportHint:'sse'` 如预期 405；带 `--allow-window` 时 11 工具齐全，对不存在的放行窗口点击在派发前被拒绝、回执库零预留。探针脚本与日志见 `D:\_visfunc-tianshu-probe\`（本机留档）。
+
+### 验证登记的 Agent 实例
+
+同一台机器可以同时运行多个屏幕服务。检查 stdio 配置时，成功输出以 `stdio: OK` 开头，后面列出该子进程实际提供的工具。开启 `--no-images` 的配置应省去 `screenshot`。配置使用 HTTP 时，成功输出显示实际访问的 URL。
+
+用一个支持点击的纯文本 stdio 实例和一个支持截图的只读 HTTP 实例做了三次对照。旧命令三次都误查 HTTP，返回 7 个工具。新版三次都检查了配置中的 stdio，返回 10 个工具。本机天枢的连接模块在三个独立连接中也发现了相同的 10 个工具。此项验证只进行了握手与工具发现。[逐次记录](../bench/results/20261129-agent-transports/comparison.json)
