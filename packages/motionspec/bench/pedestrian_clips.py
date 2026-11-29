@@ -53,6 +53,10 @@ def download(url, path):
 def geometry(clip, last_frame):
     spec = analyze(clip, sheets=False, max_dim=480)
     evidence = describe_raster(RasterFunction.from_image(last_frame))
+    return geometry_summary(evidence, spec["segments"])
+
+
+def geometry_summary(evidence, segments):
     image = function_context(evidence)
     grid = image.get("quantized") or image
     regions = [
@@ -68,7 +72,7 @@ def geometry(clip, last_frame):
         "color_regions_in_grid_coordinates": regions,
         "motion_segments_in_source_pixels": [
             {k: s[k] for k in ("region", "t_start_ms", "t_end_ms", "kind", "confidence")}
-            for s in spec["segments"]
+            for s in segments
         ],
         "meaning": (
             "Color regions and motion segments are geometric measurements without object labels."

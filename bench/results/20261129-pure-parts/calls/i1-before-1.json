@@ -1,0 +1,28 @@
+{
+ "case": "i1",
+ "mode": "before",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "568579f8b4003a0c22c41d00c06b9b3de0582ee0e6e6ce324b9b127e5f4f5160",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[40,160,200,427]},{\"label\":\"dog\",\"box\":[280,210,400,340]}],\"actions\":[{\"subject\":0,\"verb\":\"control_ball\",\"target\":1}]}",
+ "usage": {
+  "completion_tokens": 65,
+  "prompt_tokens": 3010,
+  "total_tokens": 3075,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 2944
+  }
+ },
+ "seconds": 5.245,
+ "error": null,
+ "response_id": "a566f07e-7a70-494a-9559-87e5bb7582df_2y346cg5ruxgv8a2o0_0f99638876de4f6bbced27547cdb712d",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

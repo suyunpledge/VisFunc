@@ -1,0 +1,186 @@
+{
+ "kind": "sequence",
+ "geometry": {
+  "frame_size_px": [
+   854,
+   480
+  ],
+  "last_frame_color_grid_size": [
+   160,
+   90
+  ],
+  "color_regions_in_grid_coordinates": [
+   {
+    "box": [
+     0,
+     0,
+     19,
+     48
+    ],
+    "area_px": 760,
+    "rgba": "#873208FF",
+    "shape": "connected_region",
+    "centroid_x": 9.292105263157895,
+    "centroid_y": 22.051315789473684
+   },
+   {
+    "box": [
+     22,
+     5,
+     50,
+     36
+    ],
+    "area_px": 633,
+    "rgba": "#221F24FF",
+    "shape": "connected_region",
+    "centroid_x": 35.70537124802528,
+    "centroid_y": 21.35466034755134
+   },
+   {
+    "box": [
+     85,
+     48,
+     160,
+     63
+    ],
+    "area_px": 349,
+    "rgba": "#DAD1A5FF",
+    "shape": "connected_region",
+    "centroid_x": 128.18194842406876,
+    "centroid_y": 56.69484240687679
+   },
+   {
+    "box": [
+     57,
+     69,
+     122,
+     90
+    ],
+    "area_px": 327,
+    "rgba": "#A4956CFF",
+    "shape": "connected_region",
+    "centroid_x": 94.4908256880734,
+    "centroid_y": 84.07798165137615
+   },
+   {
+    "box": [
+     127,
+     67,
+     160,
+     86
+    ],
+    "area_px": 231,
+    "rgba": "#656155FF",
+    "shape": "connected_region",
+    "centroid_x": 142.66883116883116,
+    "centroid_y": 74.38744588744589
+   },
+   {
+    "box": [
+     0,
+     66,
+     55,
+     80
+    ],
+    "area_px": 208,
+    "rgba": "#DAD1A5FF",
+    "shape": "connected_region",
+    "centroid_x": 24.884615384615383,
+    "centroid_y": 72.79807692307692
+   },
+   {
+    "box": [
+     0,
+     44,
+     18,
+     62
+    ],
+    "area_px": 201,
+    "rgba": "#873208FF",
+    "shape": "connected_region",
+    "centroid_x": 8.037313432835822,
+    "centroid_y": 54.2363184079602
+   },
+   {
+    "box": [
+     12,
+     36,
+     38,
+     63
+    ],
+    "area_px": 150,
+    "rgba": "#3C3027FF",
+    "shape": "connected_region",
+    "centroid_x": 22.3,
+    "centroid_y": 50.3
+   },
+   {
+    "box": [
+     20,
+     66,
+     58,
+     79
+    ],
+    "area_px": 149,
+    "rgba": "#ABAA7FFF",
+    "shape": "connected_region",
+    "centroid_x": 43.466442953020135,
+    "centroid_y": 73.1241610738255
+   },
+   {
+    "box": [
+     49,
+     0,
+     63,
+     30
+    ],
+    "area_px": 139,
+    "rgba": "#3C3027FF",
+    "shape": "connected_region",
+    "centroid_x": 56.70863309352518,
+    "centroid_y": 11.31294964028777
+   },
+   {
+    "box": [
+     26,
+     77,
+     62,
+     90
+    ],
+    "area_px": 139,
+    "rgba": "#857D61FF",
+    "shape": "connected_region",
+    "centroid_x": 44.71582733812949,
+    "centroid_y": 83.48561151079137
+   },
+   {
+    "box": [
+     134,
+     60,
+     160,
+     71
+    ],
+    "area_px": 104,
+    "rgba": "#515A4BFF",
+    "shape": "connected_region",
+    "centroid_x": 147.97115384615384,
+    "centroid_y": 65.25
+   }
+  ],
+  "motion_segments_in_source_pixels": [
+   {
+    "region": [
+     0,
+     0,
+     854,
+     480
+    ],
+    "t_start_ms": 0.0,
+    "t_end_ms": 840.0,
+    "kind": "nonrigid",
+    "confidence": "low"
+   }
+  ],
+  "meaning": "Color regions and motion segments are geometric measurements without object labels."
+ }
+}

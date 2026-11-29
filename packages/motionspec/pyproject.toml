@@ -25,6 +25,9 @@ motionspec = "motionspec.cli:main"
 [tool.setuptools.packages.find]
 include = ["motionspec*"]
 
+[tool.setuptools.package-data]
+motionspec = ["native/CMakeLists.txt", "native/changed_mask.cpp"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

@@ -113,6 +113,8 @@ python -m motionspec query slide-functions/functions.json query.json
 
 ## 桌面与图像工具
 
+动效扫描器和屏幕稳定检测可共用 C++ 颜色变化掩码。原生库加载失败时，两条路径自动回退。[构建与启用](packages/motionspec/README.zh.md#可选-c-颜色掩码) · [60 fps 正式路径实测](bench/results/20261128-native-color-mask/report.md)
+
 Windows x64 用户可解压部署包并双击 `Start.cmd`，启动图片 API 和桌面 MCP 服务。[部署说明](deployment/windows/README.zh.md) · [生产加固与实测](docs/agent-production-20261123.md)
 
 ### 读取字幕和界面图标

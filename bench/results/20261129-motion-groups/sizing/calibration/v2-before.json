@@ -1,0 +1,17 @@
+[
+ {
+  "response_id": "d1d97ea5-f230-4bc3-b30f-14ba8d2a78f3_2y37zzg5rwpvk8od1c_aafc15701aea4d45a80073e04bc1e6c0",
+  "ok": true,
+  "status": 200,
+  "usage": {
+   "completion_tokens": 1,
+   "prompt_tokens": 5781,
+   "total_tokens": 5782,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "prompt_tokens_details": null
+  },
+  "error": null
+ }
+]

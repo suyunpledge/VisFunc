@@ -42,6 +42,25 @@ VisFunc-Image 把一张图片编译成一组可以计算的参数：每个像素
 
 图像查询只有两种：`pixel_rgba`（一个像素的颜色）和 `mean_rgba`（一个矩形的平均颜色）。都在本地求值，不执行任何代码字符串。
 
+## 轮廓、纹理和运动的纯参数导出
+
+安装 `pip install -e ".[parts]"` 后可以从照片或已导出的带像素证据的视频函数包测量局部特征。
+
+```sh
+python -m svsg.image_functions parts photo.jpg parts.json
+python -m svsg.image_functions parts video/functions.json parts.json --last-frames 8
+```
+
+`svsg.contour-texture-motion/1` 用末帧作参考。每段轮廓有一条折线、一个锚点和一个纹理格编号。格内记录颜色、亮度离散程度、边缘密度和四个方向的梯度占比。对视频，`earlier_xy` 按时间顺序保存同一锚点在早期保留帧的观测坐标，缺失值写作 `null`。横纵坐标分别以画面宽高归一到 0–1000。最多取 12 个保留帧、24 段轮廓；`common_step_xy` 是参考点的整体位移中位数，可能包含前景运动。
+
+这些测量可以复算。首次无检测器盲测中，MiMo Flash 的类别误报有所下降，定位正确的实例和绑定到正确实例的动作仍为零。[真实素材、请求与逐项评分](../bench/results/20261129-pure-parts/report.md)
+
+对视频函数包加上 `--group-motion` 可导出 `svsg.contour-texture-motion/2`。它使用相同的 24 段轮廓上限，优先保留相对画面整体位移持续移动的局部轮廓。`co_motion` 的每一组都是 `parts` 中从 0 开始的索引，组内任意两段都需要有至少两个共同观测到的运动区间。局部运动一致只能支持“这些部位可能同属一个物体”。跨过一至两个缺失观测时，会联合检查纹理是否唯一、反向匹配是否返回原处，以及邻近点是否保持相对位置；通过时保留空隙两侧的坐标，空隙内部仍为 `null`。[等 token 预算遮挡实测](../bench/results/20261129-motion-groups/report.md)
+
+视频函数包支持实验选项 `--identity-motion`。它先补偿相机平移、转动和缩放，再用色彩连通区域的外观做双向匹配。跨越缺失观测需要邻近区域提供支持，或在第三帧再次找到同一显著色彩区域。输出沿用 `svsg.contour-texture-motion/3`，附加的 `island_parts` 保存色彩区域锚点在 `parts` 中的索引，`common_step_xy` 取估计的画面中心位移。每份输出最多 24 个锚点。旧街景开发样本接回 1/2 次，新 KITTI-MOTS 留出集接回 0/8 次，前景覆盖也下降。该选项用于研究比较。[等长输入与逐事件复测](../bench/results/20261129-identity-occlusion/report.md)
+
+实验选项 `--detail-motion` 在长边最多 640 像素的画面上补测颜色和纹理，导出 `svsg.contour-texture-motion/4`。24 个片段名额中最多预留 8 个给经过复核的跨缺口轨迹。在 5 段新的 OVIS 视频里，前景覆盖从 69/222 增到 74/222 个可见人物帧。两版都接回 0/5 次完全遮挡，纯参数盲测也都没有正确定位末帧人物。[锚点测量、导出排序消融与独立会话结果](../bench/results/20261129-small-reappearance/report.md)
+
 ## 问答与核对
 
 `/v1/analyze-image` 按以下顺序处理一次提问：

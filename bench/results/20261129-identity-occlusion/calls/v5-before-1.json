@@ -1,0 +1,28 @@
+{
+ "case": "v5",
+ "mode": "before",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "0e7465c86c6eb37bc29ad64eba2a9dadab8fcebca3428ee9333eec54ff0f82cf",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[100,250,200,500]},{\"label\":\"person\",\"box\":[350,250,500,500]},{\"label\":\"person\",\"box\":[450,250,550,500]},{\"label\":\"person\",\"box\":[300,700,400,950]},{\"label\":\"person\",\"box\":[450,400,550,600]},{\"label\":\"person\",\"box\":[300,850,400,1000]},{\"label\":\"person\",\"box\":[350,500,450,700]},{\"label\":\"person\",\"box\":[400,450,500,700]},{\"label\":\"person\",\"box\":[350,300,450,450]},{\"label\":\"person\",\"box\":[400,300,500,450]},{\"label\":\"person\",\"box\":[450,300,550,450]},{\"label\":\"person\",\"box\":[400,300,500,450]},{\"label\":\"person\",\"box\":[100,400,250,600]},{\"label\":\"person\",\"box\":[300,650,400,800]},{\"label\":\"person\",\"box\":[700,300,850,400]},{\"label\":\"person\",\"box\":[200,250,300,350]},{\"label\":\"person\",\"box\":[200,380,300,500]},{\"label\":\"person\",\"box\":[100,0,250,150]},{\"label\":\"person\",\"box\":[100,50,250,150]},{\"label\":\"person\",\"box\":[250,0,350,200]},{\"label\":\"person\",\"box\":[100,50,250,150]},{\"label\":\"person\",\"box\":[250,50,350,150]},{\"label\":\"person\",\"box\":[100,50,150,150]},{\"label\":\"person\",\"box\":[100,100,200,200]}],\"actions\":[]}",
+ "usage": {
+  "completion_tokens": 552,
+  "prompt_tokens": 5500,
+  "total_tokens": 6052,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 5440
+  }
+ },
+ "seconds": 12.381,
+ "error": null,
+ "response_id": "6b409c1f-256c-48e3-9895-c636e0a73b3a_2y1h1yg5rzhv14ui9s_416c74e457794f7780f0faf649dfa1ed",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

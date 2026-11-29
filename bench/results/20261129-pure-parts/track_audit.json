@@ -1,0 +1,63 @@
+{
+ "v1": {
+  "fragments": 24,
+  "final_foreground": 3,
+  "full_foreground_trails": 0,
+  "same_id_every_sample": 0,
+  "mask_sha256": [
+   "d850edabaad81cca1054bdd6f7da336e5c8e290b1af94c5f09095796aa231bf8",
+   "827a404395d385430e5919579e585990d00f80549a257bf37a6122c058169d6e",
+   "c769cb5c6b3b6025d75d020951284fa2979cc7f47b0e961e29dbbcdd7311db30",
+   "029042c36de360a0a5f8b0a75e76d52fde99361b3609378df918fe2fbb103f5e",
+   "df0529b6a7bc2ef64b892f2ac74f11a46469cebef26771dd01739d2ed6dab044",
+   "ad38d75e48bd9d2864285c6db3d7e67c751200da71b3ff0a528cee45e7c2afd1",
+   "79ac60f7128018de6e3f2d772b3456a8db17e75b820d343160c7311e846ec619",
+   "95711bdc3133104c656c5721cbf87d73258482ea2424e57b47180679bf9d06b6"
+  ]
+ },
+ "v2": {
+  "fragments": 24,
+  "final_foreground": 4,
+  "full_foreground_trails": 0,
+  "same_id_every_sample": 0,
+  "mask_sha256": [
+   "8c9d99e57798f268ba76b7e9ee33600ff6c4d91e7bf4d50f3585cb63f423a9cf",
+   "8b320783bdbcc7858b8da76c7bf4a1605228247e736b7d96d58f27d248387d0c",
+   "ff539c66a545be8ce11b1147d334704d9e44a89cc2c56792e165e32fad0b2cba",
+   "92921f2b9dfbdfadfcaaecce0e5552807ba8428f391eb2e6b6420dc0c34e89c3",
+   "98eb12e81048e1bccc2f1435219d7ff12af8a2be7b6c52582a2c22d36391f781",
+   "398838133938cf6939215143fd22bd8ef79d6755c3063e7f58bd67a072b9d497",
+   "ca085fd3539dbc51d1c67b4111cdd166bc41feeffd42170a99b9bcca5ee93ce1"
+  ]
+ },
+ "v3": {
+  "fragments": 24,
+  "final_foreground": 4,
+  "full_foreground_trails": 0,
+  "same_id_every_sample": 0,
+  "mask_sha256": [
+   "d09e01d9cceeec644e94eece61b38fa0b7a9ac3e65ce324d8a9310978110d405",
+   "96272c999d0f33e5c4831fcdb6716e5425985838598074333116f3f30e73a723",
+   "e8431977363de73b2897790a93f055153f0ff87708d395f12c8ccbc46a544de4",
+   "43dcd203fc7c0ec81cb90aecc7d8f202718653fd8d2522a5a73c244921d03e75",
+   "1cbc993ae2451c6a82c2e5638df2d1c0bbeee622fce9668b0106443c8d42feb6",
+   "fd3618989be35b107d3a4187ff5c6f57aa4f5bedf4775b92bc600509def9d8aa"
+  ]
+ },
+ "v4": {
+  "fragments": 24,
+  "final_foreground": 19,
+  "full_foreground_trails": 1,
+  "same_id_every_sample": 1,
+  "mask_sha256": [
+   "a9705f771ba2997d520f81111700ef1be21e7a1c9d8877d48d59adddf4053c50",
+   "ca65bfb751a5fbbc5d16aba46c8b7e8a547051587d60e72f4f904728fd7836b5",
+   "4564d356839a9c795914f345c72e1e7b8806910aacc97e9b09463dc7df85c718",
+   "e3d2d5edd4363d8ec33f58c6939f3ad19e19372b69c2ca85b5808c9e5c03450a",
+   "aacaf440513268dc9908284209efc89604a18172ae270ffe515d0a22c532a93e",
+   "20157abde880e3c976cd6d48a73c2ca84adabb3cdf18926b3ae3ff5c2552fc35",
+   "3d1abe5f5ba84eedd6088a331d8be123e0e5fbc5a2cc91d333dacceb418345f7",
+   "9046852eb3d5e3287112516f1b6b95eadc7c4983383ad4ec59bbaca7a4cb1ad2"
+  ]
+ }
+}

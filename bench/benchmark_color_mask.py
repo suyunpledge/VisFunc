@@ -4,19 +4,22 @@ import argparse
 import ctypes
 import hashlib
 import json
+import os
 import platform
 from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
 import cv2
 import numpy as np
 from compare_reference_copy import scan_outputs
-from motionspec import segment, settle
+from motionspec import color_mask, segment, settle
+from motionspec.color_mask import numpy_mask
 from motionspec.frames import FrameSource
 from profile_screen_frames import paced, probe, quantiles, replay
 
-ORIGINAL = segment.changed_mask
+ORIGINAL = numpy_mask
 
 
 def opencv_mask(a, b, threshold):
@@ -79,6 +82,20 @@ def native_mask(library):
 def using(mask):
     with patch.object(segment, "changed_mask", mask), patch.object(settle, "changed_mask", mask):
         yield
+
+
+@contextmanager
+def installed_backend(name):
+    # Leave the real public paths untouched during timing. Configuration is read once per process.
+    env = {"MOTIONSPEC_MASK_LIBRARY": "off"} if name == "numpy" else {}
+    with patch.dict(os.environ, env):
+        color_mask._kernel.cache_clear()
+        try:
+            if color_mask.backend_name() != name:
+                raise RuntimeError(f"requested {name} backend, got {color_mask.backend_name()}")
+            yield
+        finally:
+            color_mask._kernel.cache_clear()
 
 
 def edge_checks(methods):
@@ -158,7 +175,7 @@ def elapsed_summary(runs, pts):
     )
 
 
-def compare_clip(path, methods, args):
+def compare_clip(path, variants, args):
     start, end = args.start_ms, args.end_ms
     pts = probe(path, end / 1000)
     ids = [i for i, t in enumerate(pts) if start - 1e-7 <= t <= end + 1e-7]
@@ -189,28 +206,39 @@ def compare_clip(path, methods, args):
     for route in ("scan", "settle"):
         rows = {}
         expected = None
-        for name, method in methods.items():
-            verification = verify_route(path, start, end, route, method, args.max_dim)
+        for name, activate in variants.items():
+            with activate():
+                verification = verify_route(
+                    path, start, end, route, segment.changed_mask, args.max_dim
+                )
             expected = expected or verification
             assert verification == expected, (name, route, verification, expected)
             rows[name] = dict(verification=verification, runs=[], paced=[])
-        names = list(methods)
+        names = list(variants)
         for r in range(args.repeats):
             # Rotate which variant gets the first position each round.
             order = names[r % len(names) :] + names[: r % len(names)]
             for name in order:
-                with using(methods[name]):
+                with variants[name]():
                     run = replay(path, end, route, False, start_ms=start, max_dim=args.max_dim)
                 assert [x["frame"] for x in run] == ids
                 err = max(abs(a["pts_ms"] - b) for a, b in zip(run, selected, strict=True))
                 assert err < 0.01, "OpenCV and FFprobe timestamps differ"
                 rows[name]["runs"].append(run)
                 rows[name]["max_pts_error_ms"] = err
-        for name, method in methods.items():
+        for name, activate in variants.items():
             row = rows[name]
             row.update(elapsed_summary(row.pop("runs"), selected))
-            with using(method):
-                details = replay(path, end, route, True, start_ms=start, max_dim=args.max_dim)[1:]
+            with activate():
+                details = replay(
+                    path,
+                    end,
+                    route,
+                    True,
+                    start_ms=start,
+                    max_dim=args.max_dim,
+                    breakdown=args.installed,
+                )[1:]
             stages = sorted({k for x in details for k in x["stages_ms"]})
             row["stage_mean_ms"] = {
                 k: float(np.mean([x["stages_ms"].get(k, 0) for x in details])) for k in stages
@@ -218,8 +246,15 @@ def compare_clip(path, methods, args):
         for r in range(args.paced_runs):
             order = names[r % len(names) :] + names[: r % len(names)]
             for name in order:
-                with using(methods[name]):
-                    live = paced(path, end, route, start_ms=start, max_dim=args.max_dim)
+                with variants[name]():
+                    live = paced(
+                        path,
+                        end,
+                        route,
+                        start_ms=start,
+                        max_dim=args.max_dim,
+                        consumer_timing=args.installed,
+                    )
                     assert live["offered"] == len(ids)
                     rows[name]["paced"].append(live)
         result["routes"][route] = rows
@@ -238,7 +273,9 @@ def compare_clip(path, methods, args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("recordings", type=Path, nargs="+")
-    p.add_argument("--library", type=Path, required=True)
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--library", type=Path, help="original experiment DLL")
+    mode.add_argument("--installed", action="store_true", help="test production dispatch on/off")
     p.add_argument("--max-dim", type=int, default=960)
     p.add_argument("--start-ms", type=float, default=1000)
     p.add_argument("--end-ms", type=float, default=7000)
@@ -248,9 +285,16 @@ def main():
     a = p.parse_args()
     if not 0 <= a.start_ms < a.end_ms or a.repeats < 1 or a.paced_runs < 1 or a.max_dim < 16:
         p.error("require 0 <= start < end, positive repeat counts and --max-dim >= 16")
-    methods = {"current": ORIGINAL, "opencv": opencv_mask, "cpp": native_mask(a.library)}
-    checks = edge_checks(methods)
+    if a.installed:
+        variants = {name: partial(installed_backend, name) for name in ("numpy", "cpp")}
+    else:
+        methods = {"current": ORIGINAL, "opencv": opencv_mask, "cpp": native_mask(a.library)}
+        variants = {name: partial(using, method) for name, method in methods.items()}
+    for activate in variants.values():
+        with activate():
+            checks = edge_checks({"selected": segment.changed_mask})
     report = dict(
+        installed_backends=a.installed,
         python=platform.python_version(),
         opencv=cv2.__version__,
         numpy=np.__version__,
@@ -265,7 +309,7 @@ def main():
     )
     a.out.parent.mkdir(parents=True, exist_ok=True)
     for path in a.recordings:
-        report["recordings"].append(compare_clip(path, methods, a))
+        report["recordings"].append(compare_clip(path, variants, a))
         a.out.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
 
 

@@ -48,6 +48,25 @@ The whole description uses the format `svsg.functions/1`.
 There are two image queries: `pixel_rgba` (the colour of one pixel) and `mean_rgba` (the mean colour of a rectangle).
 Both are evaluated locally; no code strings are executed.
 
+## Contour, texture and motion parameters
+
+Install `pip install -e ".[parts]"` to measure a photo or a video function bundle with exported pixel evidence.
+
+```sh
+python -m svsg.image_functions parts photo.jpg parts.json
+python -m svsg.image_functions parts video/functions.json parts.json --last-frames 8
+```
+
+`svsg.contour-texture-motion/1` links each final-frame contour polyline to an anchor and a texture cell. Cells record colour, luma variation, edge density and a four-bin gradient histogram. For video, `earlier_xy` lists observations of the anchor in chronological order, with `null` for missing observations. Coordinates are normalized independently to 0–1000 on each axis. The compiler accepts up to 12 evidence frames and records up to 24 fragments. The median reference-point displacement in `common_step_xy` can include foreground motion.
+
+In the initial detector-free blind test, MiMo Flash made fewer class-presence false positives. Both versions scored zero correctly localized objects and zero actions grounded to the correct instances. [Samples, requests and scores](../bench/results/20261129-pure-parts/report.md)
+
+Add `--group-motion` when compiling a video bundle to emit `svsg.contour-texture-motion/2`. It prioritizes local contours moving relative to the common frame translation within the same 24-fragment limit. Each `co_motion` group lists zero-based indices into `parts`. Every pair must have compatible local motion on at least two shared intervals. Groups are hypotheses about object parts. Reconnecting across one or two missing observations requires a distinctive patch, a reverse match and nearby supporting motion. Missing samples remain `null` even when the endpoints reconnect. [Equal-token occlusion trial](../bench/results/20261129-motion-groups/report.md)
+
+The experimental `--identity-motion` option compensates for camera translation, rotation and scale, then matches the appearance of connected colour regions in both directions. Bridging missing observations requires a spatial witness or a distinctive colour region independently matched in a third frame. The `svsg.contour-texture-motion/3` packet adds `island_parts`, the indices of region anchors, and reports camera displacement at the frame centre in `common_step_xy`. The 24-anchor limit still applies. The experimental mode recovered one of two disappearances on a development street scene, zero of eight on new KITTI-MOTS recordings, and reduced held-out foreground coverage. [Equal-token occlusion evaluation](../bench/results/20261129-identity-occlusion/report.md)
+
+The experimental `--detail-motion` option adds fine-scale colour and texture measurements at up to 640 pixels on the long side. It exports up to 24 fragments as `svsg.contour-texture-motion/4` and reserves up to eight slots for checked tracks across missing samples. On five previously unused OVIS clips, foreground coverage went from 69/222 to 74/222 person-frames. Both versions reconnected 0/5 fully occluded people and produced zero correct last-frame person boxes in the parameter-only trial. [Measurements, ranking ablation and independent trials](../bench/results/20261129-small-reappearance/report.md)
+
 ## Question answering and claim checking
 
 `/v1/analyze-image` handles a question in this order:

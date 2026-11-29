@@ -1,0 +1,148 @@
+{
+ "v1": {
+  "before": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 5,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 155
+  },
+  "after": {
+   "events": 1,
+   "bridged": 1,
+   "endpoint_bridges": 1,
+   "adjacent_person_links": 4,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [
+    0
+   ],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 1,
+   "pool_size": 331
+  }
+ },
+ "v2": {
+  "before": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 55,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 147
+  },
+  "after": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 37,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 325
+  }
+ },
+ "v3": {
+  "before": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 5,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 132
+  },
+  "after": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 5,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 291
+  }
+ },
+ "v4": {
+  "before": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 30,
+   "adjacent_switches": 1,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 154
+  },
+  "after": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 28,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 337
+  }
+ },
+ "v5": {
+  "before": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 16,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 138
+  },
+  "after": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 13,
+   "adjacent_switches": 1,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 319
+  }
+ },
+ "v6": {
+  "before": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 24,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 163
+  },
+  "after": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 76,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "pool_size": 361
+  }
+ }
+}

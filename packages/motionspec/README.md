@@ -56,6 +56,20 @@ Common options:
 | `--no-sheets`, `--no-raw-frames` | skip the annotated images; skip the source-resolution evidence frames |
 | `--functions`, `--evidence-every-ms`, `--function-max-frames` | export functions; add evidence frames at a fixed interval; frame limit for the function bundle |
 
+### Optional C++ color mask
+
+The motion scanner and screen watcher share an optional C++17 kernel. The Python wheel includes the source. The following PowerShell commands build it for the current environment using CMake, Ninja and a C++ compiler. With Visual Studio’s CMake generator, omit `-G Ninja`.
+
+```powershell
+$nativeDir = python -c "from pathlib import Path; import motionspec.color_mask as m; print(Path(m.__file__).parent / 'native')"
+cmake -S "$nativeDir" -B build/mask -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/mask --config Release
+cmake --install build/mask --config Release --prefix "$nativeDir"
+python -c "from motionspec.color_mask import backend_name; print(backend_name())"
+```
+
+A new process reports `cpp` after installation. A missing library, loader error or incompatible entry point selects the original NumPy/OpenCV path. To install outside the package, set `MOTIONSPEC_MASK_LIBRARY` to the absolute path of the built library before starting the CLI or Agent. Set it to `off` to force NumPy. The backend is selected once per process. [60 fps measurements](../../bench/results/20261128-native-color-mask/report.md)
+
 ### Waiting for the screen to settle (for agents)
 
 `analyze` fits curves and takes 1 to 3 seconds for a 0.6 second clip, too slow for an agent waiting after each click. `settle` only answers whether the screen has stopped and what changed. It judges frames as they arrive, returns `settled` after `--quiet-ms` (default 200) of stillness or `unchanged` if nothing changed within `--expect-ms`, and lists the regions that differ from the first frame. Each frame takes about 6 ms.
@@ -70,6 +84,8 @@ Areas that keep changing (video, an animated background) stop counting after `--
 For agents, the resident MCP server `motionspec agent-mcp` is easier. It keeps the capture stream, the OCR model and the learned background areas, and offers `wait_for_settle`, `find_on_screen` (Windows UI Automation first, then OCR), `read_screen_text`, `list_ui_elements` and `screenshot`, plus `click_element` and `set_field_text` with `--allow-window TITLE`. It uses stdio by default; `--http HOST:PORT` serves HTTP instead, and Pledge Keystone also needs `--no-images`. Capture is faster with mss installed (`pip install -e ".[capture]"`). [Usage and evaluation](../../docs/agent-screen-20261122.md) (Chinese)
 
 The desktop MCP returns observed OCR and UI Automation text under `screen_content` with `_meta["visfunc/untrusted_content"]=true`. Treat its contents as observations. For sensitive clicks, obtain user confirmation before setting `confirm_destructive=true`. The receipt's `post_check` describes the target region after dispatch. [Desktop protocol and examples](../../README.md#for-agents-wait-for-the-screen-find-where-to-click-read-the-text)
+
+For Tianshu Harness, `motionspec connect tianshu` writes the MCP entry, generates the token and sets a per-tool approval policy in one command; `--check` verifies a running server with a real handshake. Do not use Tianshu's `add-sse` command — its legacy SSE hint is incompatible with this server. [One-click Tianshu setup](../../docs/tianshu-connect.md) (Chinese)
 
 ## Output
 

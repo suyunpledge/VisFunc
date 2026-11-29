@@ -1,0 +1,28 @@
+{
+ "case": "v3",
+ "mode": "after",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "701acc6867fd7b8c84b5ee155db72714cae416dfb2c525146964a4da9dd114db",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[0,640,260,1000]},{\"label\":\"person\",\"box\":[270,840,340,1000]},{\"label\":\"person\",\"box\":[540,450,690,660]},{\"label\":\"person\",\"box\":[720,470,830,540]},{\"label\":\"person\",\"box\":[880,820,970,910]},{\"label\":\"person\",\"box\":[930,500,1000,570]},{\"label\":\"person\",\"box\":[960,400,1000,480]}],\"actions\":[{\"subject\":0,\"verb\":\"carry\",\"target\":null},{\"subject\":1,\"verb\":\"carry\",\"target\":null},{\"subject\":2,\"verb\":\"carry\",\"target\":null},{\"subject\":3,\"verb\":\"carry\",\"target\":null},{\"subject\":4,\"verb\":\"carry\",\"target\":null},{\"subject\":5,\"verb\":\"carry\",\"target\":null},{\"subject\":6,\"verb\":\"carry\",\"target\":null}]}",
+ "usage": {
+  "completion_tokens": 254,
+  "prompt_tokens": 5500,
+  "total_tokens": 5754,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 5440
+  }
+ },
+ "seconds": 8.999,
+ "error": null,
+ "response_id": "5f406434-e746-4216-b6be-43b3bd4a6914_2srcusg5rzhtp8xqf4_7cb3770c521e4804b2209875553d5172",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

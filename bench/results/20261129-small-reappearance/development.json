@@ -1,0 +1,394 @@
+{
+ "v1": {
+  "legacy_pool": {
+   "events": 1,
+   "bridged": 1,
+   "endpoint_bridges": 1,
+   "adjacent_person_links": 4,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [
+    0
+   ],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 1,
+   "anchors": 331,
+   "at_first_reappearance": [
+    0
+   ]
+  },
+  "detail_pool": {
+   "events": 1,
+   "bridged": 1,
+   "endpoint_bridges": 1,
+   "adjacent_person_links": 14,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [
+    0
+   ],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 1,
+   "anchors": 1819,
+   "at_first_reappearance": [
+    0
+   ]
+  },
+  "legacy_export": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 1,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": [
+    0
+   ]
+  },
+  "detail_old_rank": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 0,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_export": {
+   "events": 1,
+   "bridged": 1,
+   "endpoint_bridges": 1,
+   "adjacent_person_links": 3,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [
+    0
+   ],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 1,
+   "anchors": 24,
+   "at_first_reappearance": [
+    0
+   ]
+  }
+ },
+ "v2": {
+  "legacy_pool": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 37,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 325,
+   "at_first_reappearance": []
+  },
+  "detail_pool": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 330,
+   "adjacent_switches": 1,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 1802,
+   "at_first_reappearance": [
+    0
+   ]
+  },
+  "legacy_export": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 4,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_old_rank": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 6,
+   "adjacent_switches": 1,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": [
+    0
+   ]
+  },
+  "detail_export": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 20,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": [
+    0
+   ]
+  }
+ },
+ "v3": {
+  "legacy_pool": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 5,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 291,
+   "at_first_reappearance": []
+  },
+  "detail_pool": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 34,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 1862,
+   "at_first_reappearance": []
+  },
+  "legacy_export": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 0,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_old_rank": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 0,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_export": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 6,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  }
+ },
+ "v4": {
+  "legacy_pool": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 28,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 337,
+   "at_first_reappearance": []
+  },
+  "detail_pool": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 204,
+   "adjacent_switches": 3,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 1903,
+   "at_first_reappearance": []
+  },
+  "legacy_export": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 1,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_old_rank": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 4,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_export": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 31,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  }
+ },
+ "v5": {
+  "legacy_pool": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 13,
+   "adjacent_switches": 1,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 319,
+   "at_first_reappearance": []
+  },
+  "detail_pool": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 118,
+   "adjacent_switches": 1,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 1939,
+   "at_first_reappearance": []
+  },
+  "legacy_export": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 3,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_old_rank": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 33,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_export": {
+   "events": 2,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 50,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  }
+ },
+ "v6": {
+  "legacy_pool": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 76,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 361,
+   "at_first_reappearance": []
+  },
+  "detail_pool": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 327,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 1,
+   "events_with_same_anchor_before": 0,
+   "anchors": 1960,
+   "at_first_reappearance": []
+  },
+  "legacy_export": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 19,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_old_rank": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 21,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  },
+  "detail_export": {
+   "events": 1,
+   "bridged": 0,
+   "endpoint_bridges": 0,
+   "adjacent_person_links": 61,
+   "adjacent_switches": 0,
+   "recovered_event_indices": [],
+   "events_with_final_anchor": 0,
+   "events_with_same_anchor_before": 0,
+   "anchors": 24,
+   "at_first_reappearance": []
+  }
+ }
+}

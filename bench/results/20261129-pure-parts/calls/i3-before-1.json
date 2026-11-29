@@ -1,0 +1,28 @@
+{
+ "case": "i3",
+ "mode": "before",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "c2e9230aad68498a8d98e339edc90f655c28245824ab314c14cc0f8f1a83de0b",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[100,100,400,900]}],\"actions\":[]}",
+ "usage": {
+  "completion_tokens": 30,
+  "prompt_tokens": 2796,
+  "total_tokens": 2826,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 2752
+  }
+ },
+ "seconds": 3.373,
+ "error": null,
+ "response_id": "29679d65-ca7a-48f8-b306-a8ee9f6add74_2y14qjg5ruujqebqbk_7efbd7f4517f4da3a7f3e11cfb421ac6",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}

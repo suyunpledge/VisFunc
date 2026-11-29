@@ -1,0 +1,32 @@
+[
+ {
+  "response_id": "5bd4ae38-bde0-4e66-9ca0-74500fdfc281_2y3tljg5rx8j26xzi8_18e0b98f6baf4e37907a2100d5b9314d",
+  "ok": true,
+  "status": 200,
+  "usage": {
+   "completion_tokens": 1,
+   "prompt_tokens": 4787,
+   "total_tokens": 4788,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "prompt_tokens_details": null
+  },
+  "error": null
+ },
+ {
+  "response_id": "7a6030b9-0872-4185-97d3-8f6eddfcdf61_2t4xolg5rx8u1cscu8_a58399feeebb4a328ae96340f62733c8",
+  "ok": true,
+  "status": 200,
+  "usage": {
+   "completion_tokens": 1,
+   "prompt_tokens": 5500,
+   "total_tokens": 5501,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "prompt_tokens_details": null
+  },
+  "error": null
+ }
+]

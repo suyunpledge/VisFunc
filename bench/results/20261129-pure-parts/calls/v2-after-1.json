@@ -1,0 +1,28 @@
+{
+ "case": "v2",
+ "mode": "after",
+ "repeat": 1,
+ "model": "mimo-v2.6-flash",
+ "request_sha256": "bea96695151ff8e570ddf53992553c8f775667876fca5a0bcb1cba3a219c8235",
+ "media_parts": 0,
+ "message_count": 1,
+ "ok": true,
+ "status": 200,
+ "text": "{\"objects\":[{\"label\":\"person\",\"box\":[250,150,550,999]},{\"label\":\"horse\",\"box\":[550,300,999,999]}],\"actions\":[{\"subject\":0,\"verb\":\"ride\",\"target\":1}]}",
+ "usage": {
+  "completion_tokens": 65,
+  "prompt_tokens": 5732,
+  "total_tokens": 5797,
+  "completion_tokens_details": {
+   "reasoning_tokens": 0
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 5696
+  }
+ },
+ "seconds": 6.533,
+ "error": null,
+ "response_id": "d93f716b-8130-4c6f-96b0-4ec3002e518f_2srl9qg5ruvk6deghs_55a9a57da0c0411ab35ccac66e254010",
+ "served_model": "mimo-v2.6-flash",
+ "finish_reason": "stop"
+}
