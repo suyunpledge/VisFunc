@@ -119,6 +119,8 @@ The motion scanner and screen watcher can use a shared C++ color mask. Both fall
 
 On Windows x64, extract the portable bundle and double-click `Start.cmd` to start the image API and desktop MCP server. [Deployment guide (中文)](deployment/windows/README.zh.md) · [Production hardening (中文)](docs/agent-production-20261123.md)
 
+Prebuilt bundles are on GitHub Releases: [desktop bundle (with the Tianshu one-click connector)](https://github.com/suyunpledge/VisFunc/releases/download/v2026.11.29/SVSG-Windows-x64-Desktop.zip) · [full bundle (adds local detectors, Qt and FFmpeg)](https://github.com/suyunpledge/VisFunc/releases/download/v2026.11.29/SVSG-Windows-x64.zip) · [release page and checksums](https://github.com/suyunpledge/VisFunc/releases/tag/v2026.11.29). For Tianshu Harness only, extract and double-click `Connect-Tianshu.cmd` to register, start and verify the screen MCP server in one step.
+
 ### Read subtitles and UI icons
 
 Install local OCR to read Chinese and English captions and locate icons in screenshots or exported video frames. Results include source-pixel boxes and frame provenance. A verified word gap in a caption or code is recorded in `spacing_review`. Automatic subtitle search keeps likely titles in `detached_text_candidates`. For video manifests it can also resolve a fluctuating title box using nearby frames, with the supporting indices in `temporal_review`. A requested `--frame` receives the same review as that frame in the full sequence.
