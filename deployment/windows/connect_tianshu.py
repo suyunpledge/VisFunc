@@ -20,6 +20,9 @@ def main() -> int:
     os.environ.setdefault("VISFUNC_ACTION_DB", str(data / "action-receipts.sqlite3"))
     os.environ.setdefault("VISFUNC_MCP_TOKEN_FILE", str(data / "mcp-token"))
     os.environ.setdefault("VISFUNC_MCP_PID_FILE", str(data / "mcp-server.pid"))
+    # The embeddable runtime's python312._pth does not add the script directory to
+    # sys.path, so sibling modules like launch.py must be made importable explicitly.
+    sys.path.insert(0, str(ROOT))
     from launch import allow_rules
 
     from motionspec.cli import main as motionspec_main
