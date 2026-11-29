@@ -42,3 +42,24 @@ def test_allow_rules_skip_comments_and_note_title_only_entries(tmp_path, capsys)
     assert launch.allow_rules(rules) == ["Sync settings | sync.exe", "Plain title"]
     out = capsys.readouterr().out
     assert "Plain title" in out and "Sync settings" not in out
+
+
+def test_connect_tianshu_runs_without_the_script_dir_on_sys_path(tmp_path):
+    """The embeddable runtime's python312._pth omits the script directory; -I reproduces that."""
+    import os
+    import subprocess
+    import sys
+
+    script = Path(__file__).resolve().parents[1] / "deployment" / "windows" / "connect_tianshu.py"
+    config = tmp_path / "tianshu-config.json"
+    env = {**os.environ,
+           "VISFUNC_MCP_TOKEN_FILE": str(tmp_path / "tok"),
+           "VISFUNC_MCP_PID_FILE": str(tmp_path / "pid"),
+           "VISFUNC_ACTION_DB": str(tmp_path / "receipts.sqlite3")}
+    result = subprocess.run(
+        [sys.executable, "-I", str(script), "--dry-run", "--config-path", str(config)],
+        capture_output=True, text=True, env=env, timeout=120, cwd=tmp_path,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "visfunc" in result.stdout
+    assert not config.exists()
