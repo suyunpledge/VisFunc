@@ -212,6 +212,26 @@ Python 的 `export_motion_spec(..., max_total_pixels=...)` 可显式调整总像
 逐帧编译只保留前后两帧的原始像素；函数摘要有缓存，相同像素避免重复扫描。
 导出先写临时目录，完成校验后发布内容寻址文件，最后替换函数清单。
 
+## 读取短暂重现的轮廓
+
+安装 `.[parts]` 后，可从已有视频证据包导出实验性的 `svsg.contour-texture-motion/5`。取样索引和毫秒时间保存在 `samples`，一次导出最多 24 个局部片段。
+
+```sh
+python -m svsg.image_functions parts video/functions.json parts.json --reappearance-motion --last-frames 8
+```
+
+每个片段的 `earlier_xy` 与 `anchor` 拼起来就是完整的观测序列。坐标按画面宽高分别缩放到 0–1000。`null` 表示该采样点未观测到片段。当末项为空时，片段仍可为先前采样提供证据。`poly`、`cell` 和 `region_rgb` 中对应的颜色属于最后一次实际观测。`co_motion` 只列出在末帧仍可观测并通过共同运动复核的片段组。下面从原始导出格式取出该次观测的源帧号、时间和归一化坐标。
+
+```python
+for part in packet["parts"]:
+    trajectory = [*part["earlier_xy"], part["anchor"]]
+    last = max(i for i, xy in enumerate(trajectory) if xy is not None)
+    source_frame, timestamp_ms = packet["samples"][last]
+    xy = trajectory[last]
+```
+
+`bridge_checks` 的每行记录片段索引、缺口前后两个采样序号、轮廓距离、纹理距离和运动误差。采样序号从 0 起，在 `samples` 中查源帧号。前两项距离是加权距离乘以 100，可能超过 100。运动误差以 `analysis_size` 坐标系的像素计。通过复核表示局部测量相容；确认人物身份需要另有证据。Agent 若要作用于当前桌面，应重新定位当前窗口上的控件。过去某帧的归一化位置只用于回看那一帧。
+
 ## 接入现有识别流程
 
 ```python

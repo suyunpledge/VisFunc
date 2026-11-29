@@ -114,8 +114,10 @@ def compile_parts(
     group_motion: bool = False,
     identity_motion: bool = False,
     detail_motion: bool = False,
+    reappearance_motion: bool = False,
 ) -> dict:
     """Consume ordered (source index, timestamp in ms, decoded raster) without semantic inputs."""
+    detail_motion = detail_motion or reappearance_motion
     identity_motion = identity_motion or detail_motion
     group_motion = group_motion or identity_motion
     times: list[list[int | float]] = []
@@ -160,7 +162,14 @@ def compile_parts(
         from .motion_groups import measure_groups
 
         args = (colors, grays, [t for _, t in times], edges, nx, ny, MAX_PARTS)
-        if identity_motion:
+        if reappearance_motion:
+            from .reappearance import reappearance_groups
+
+            curves, path, shifts, groups, checks, region_rgb = reappearance_groups(
+                colors, grays, fine, [t for _, t in times], nx, ny, MAX_PARTS
+            )
+            islands = list(range(len(curves)))
+        elif identity_motion:
             from .identity_motion import identity_groups
 
             curves, path, shifts, groups, islands = identity_groups(*args, fine=fine or None)
@@ -168,11 +177,12 @@ def compile_parts(
             curves, path, shifts, groups = measure_groups(*args)
         if detail_motion:
             fh, fw = fine[-1].shape[:2]
-            ratio = np.array([fw / w, fh / h])
-            # Pixel centres in the two resampled rasters need the half-pixel offset.
-            curves = [(t, n, (poly + 0.5) * ratio - 0.5, p) for t, n, poly, p in curves]
-            path = (path + 0.5) * ratio - 0.5
-            shifts = shifts * ratio
+            if not reappearance_motion:
+                ratio = np.array([fw / w, fh / h])
+                # Pixel centres in the two resampled rasters need the half-pixel offset.
+                curves = [(t, n, (poly + 0.5) * ratio - 0.5, p) for t, n, poly, p in curves]
+                path = (path + 0.5) * ratio - 0.5
+                shifts = shifts * ratio
             h, w = fh, fw
             scale = np.array([1000 / w, 1000 / h])
         common = [
@@ -213,13 +223,16 @@ def compile_parts(
             )
         )
     return dict(
-        version="svsg.contour-texture-motion/4"
+        version="svsg.contour-texture-motion/5"
+        if reappearance_motion
+        else "svsg.contour-texture-motion/4"
         if detail_motion
         else "svsg.contour-texture-motion/3"
         if identity_motion
         else "svsg.contour-texture-motion/2"
         if group_motion
         else "svsg.contour-texture-motion/1",
+        **({"bridge_checks": checks, "region_rgb": region_rgb} if reappearance_motion else {}),
         **({"co_motion": groups} if group_motion else {}),
         **({"island_parts": islands} if identity_motion else {}),
         source_size=size,

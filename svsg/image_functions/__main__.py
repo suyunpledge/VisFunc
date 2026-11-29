@@ -32,9 +32,14 @@ def main() -> None:
         action="store_true",
         help="parts: also track fine-scale motion and reserve space for verified gap tracks",
     )
+    parser.add_argument(
+        "--reappearance-motion",
+        action="store_true",
+        help="parts: retain early returns and cross-check tracklets on both sides of a gap",
+    )
     args = parser.parse_args()
     if (
-        args.group_motion or args.identity_motion or args.detail_motion
+        args.group_motion or args.identity_motion or args.detail_motion or args.reappearance_motion
     ) and args.operation != "parts":
         parser.error("motion options require the parts operation")
     try:
@@ -60,6 +65,7 @@ def main() -> None:
                     group_motion=args.group_motion,
                     identity_motion=args.identity_motion,
                     detail_motion=args.detail_motion,
+                    reappearance_motion=args.reappearance_motion,
                 )
             else:
                 data = compile_parts(
@@ -67,6 +73,7 @@ def main() -> None:
                     group_motion=args.group_motion,
                     identity_motion=args.identity_motion,
                     detail_motion=args.detail_motion,
+                    reappearance_motion=args.reappearance_motion,
                 )
             args.output.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
         elif args.operation == "encode":
