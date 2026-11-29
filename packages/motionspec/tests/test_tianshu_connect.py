@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import threading
 
@@ -156,6 +157,16 @@ def test_install_refuses_invalid_json(tmp_path):
     with pytest.raises(ValueError):
         tc.install_entry(target, tc.build_entry(url=tc.DEFAULT_URL, token="abc"))
     assert target.read_text(encoding="utf-8") == "{broken"
+
+
+def test_install_tolerates_and_strips_a_bom(tmp_path):
+    target = tmp_path / "config.json"
+    target.write_bytes(b"\xef\xbb\xbf" + json.dumps({"providers": {}}).encode("utf-8"))
+    assert tc.load_config(target) == {"providers": {}}
+    tc.install_entry(target, tc.build_entry(url=tc.DEFAULT_URL, token="abc"))
+    raw = target.read_bytes()
+    assert not raw.startswith(b"\xef\xbb\xbf")
+    assert json.loads(raw.decode("utf-8"))["providers"] == {}
 
 
 def test_remove_entry(tmp_path):
@@ -360,3 +371,148 @@ def test_check_requires_the_screen_endpoint_and_its_tools():
         tc._check_identity({"id": 1, "result": {"serverInfo": {"name": "another-server"}}})
     with pytest.raises(ValueError, match="screen tools"):
         tc._tool_report("stdio", {"name": "visfunc-screen"}, {"id": 2, "result": {"tools": []}})
+
+
+# --- entry audit --------------------------------------------------------------------------
+
+
+def test_audit_flags_legacy_sse_hint():
+    problems = tc.audit_entry({"url": tc.DEFAULT_URL, "transportHint": "sse"})
+    assert problems and "transportHint" in problems[0]
+
+
+def test_audit_accepts_clean_entries():
+    assert tc.audit_entry(tc.build_entry(url=tc.DEFAULT_URL, token="x")) == []
+    assert tc.audit_entry({"url": tc.DEFAULT_URL, "transportHint": "streamableHttp"}) == []
+    assert tc.audit_entry({}) == []
+
+
+def test_audit_flags_schema_violations():
+    assert tc.audit_entry({"command": "py", "url": tc.DEFAULT_URL})
+    assert tc.audit_entry({"policy": {}})
+
+
+def test_cli_check_rejects_poisoned_entry_before_probing(tmp_path, capsys, monkeypatch):
+    from motionspec.cli import main
+
+    monkeypatch.setattr(tc, "probe", lambda *a, **k: pytest.fail("must not probe a poisoned entry"))
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"mcp": {"enabled": True, "servers": {"visfunc": {
+        "url": tc.DEFAULT_URL, "headers": {"Authorization": "Bearer x"},
+        "transportHint": "sse"}}}}), encoding="utf-8")
+    assert main(["connect", "tianshu", "--config-path", str(config), "--check"]) == 1
+    assert "transportHint" in capsys.readouterr().out
+
+
+# --- server lifecycle ---------------------------------------------------------------------
+
+
+def _free_port():
+    import socket
+
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+@pytest.fixture
+def lifecycle(tmp_path, monkeypatch):
+    monkeypatch.setenv("VISFUNC_ACTION_DB", str(tmp_path / "receipts.sqlite3"))
+    monkeypatch.setenv("VISFUNC_MCP_PID_FILE", str(tmp_path / "server.pid"))
+    token_file = tmp_path / "mcp-token"
+    tc.write_token_file(token_file, tc.make_token())
+    url = f"http://127.0.0.1:{_free_port()}/mcp"
+    pid_path = tmp_path / "server.pid"
+    yield url, token_file, pid_path
+    record = tc.read_pid_file(pid_path)
+    if record and tc._pid_alive(record["pid"]):
+        tc._terminate(record["pid"])
+
+
+def test_start_stop_lifecycle(lifecycle):
+    url, token_file, pid_path = lifecycle
+    started = tc.start_server(url, token_file=token_file, pid_path=pid_path)
+    assert started["ok"], started
+    assert started["pid"] and tc._pid_alive(started["pid"])
+    assert set(started["tools"]) == set(tc.READ_TOOLS)
+    assert tc.probe(url, tc.read_token_file(token_file))["ok"]
+    stopped = tc.stop_server(pid_path)
+    assert stopped["ok"] and not stopped.get("stale")
+    assert not tc._pid_alive(started["pid"])
+    assert not pid_path.exists()
+
+
+def test_start_is_idempotent(lifecycle):
+    url, token_file, pid_path = lifecycle
+    first = tc.start_server(url, token_file=token_file, pid_path=pid_path)
+    assert first["ok"]
+    second = tc.start_server(url, token_file=token_file, pid_path=pid_path)
+    assert second["ok"] and second.get("already_running") and second["pid"] == first["pid"]
+    assert tc.stop_server(pid_path)["ok"]
+
+
+def test_start_detects_a_server_already_on_the_port(lifecycle, tmp_path):
+    url, token_file, pid_path = lifecycle
+    assert tc.start_server(url, token_file=token_file, pid_path=pid_path)["ok"]
+    # Windows SO_REUSEADDR would let a second bind succeed; start_server must reuse instead.
+    again = tc.start_server(url, token_file=token_file, pid_path=tmp_path / "other.pid")
+    assert again["ok"] and again.get("already_running")
+    assert tc.stop_server(pid_path)["ok"]
+
+
+def test_start_reports_launch_failure(lifecycle, tmp_path):
+    url, token_file, pid_path = lifecycle
+    result = tc.start_server(url, token_file=token_file, pid_path=pid_path,
+                             python=str(tmp_path / "missing-python.exe"))
+    assert not result["ok"] and "cannot launch" in result["error"]
+
+
+def test_start_needs_token_file(lifecycle, tmp_path):
+    url, _, pid_path = lifecycle
+    result = tc.start_server(url, token_file=tmp_path / "missing", pid_path=pid_path)
+    assert not result["ok"] and "token file missing" in result["error"]
+
+
+def test_stop_without_pid_file(tmp_path):
+    result = tc.stop_server(tmp_path / "none.pid")
+    assert not result["ok"]
+
+
+def test_stop_cleans_stale_pid_file(tmp_path):
+    pid_path = tmp_path / "stale.pid"
+    pid_path.write_text(json.dumps({"pid": 999999999, "url": tc.DEFAULT_URL}), encoding="utf-8")
+    result = tc.stop_server(pid_path)
+    assert result["ok"] and result["stale"] and not pid_path.exists()
+
+
+def test_stop_refuses_unconfirmed_live_pid(tmp_path):
+    pid_path = tmp_path / "other.pid"
+    pid_path.write_text(json.dumps({"pid": os.getpid(), "url": "http://127.0.0.1:1/mcp"}),
+                        encoding="utf-8")
+    result = tc.stop_server(pid_path)
+    assert not result["ok"] and "--force" in result["error"]
+    assert pid_path.exists()
+
+
+def test_cli_start_check_stop(lifecycle, capsys):
+    from motionspec.cli import main
+
+    url, token_file, pid_path = lifecycle
+    config = pid_path.with_name("config.json")
+    code = main(["connect", "tianshu", "--config-path", str(config), "--url", url,
+                 "--token-file", str(token_file), "--pid-file", str(pid_path), "--start"])
+    assert code == 0
+    assert "server running" in capsys.readouterr().out
+    assert main(["connect", "tianshu", "--config-path", str(config), "--check"]) == 0
+    capsys.readouterr()
+    assert main(["connect", "tianshu", "--pid-file", str(pid_path), "--stop"]) == 0
+    assert not pid_path.exists()
+
+
+def test_cli_start_rejects_stdio(tmp_path):
+    from motionspec.cli import main
+
+    with pytest.raises(SystemExit) as exc:
+        main(["connect", "tianshu", "--config-path", str(tmp_path / "c.json"),
+              "--stdio", "--start"])
+    assert exc.value.code == 2
