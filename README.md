@@ -82,6 +82,8 @@ Give the model the clip (or timestamped frames) and the contents of `summary.md`
 
 On **56 synthetic clips from seven previously untested motion families**, the analyzer frozen for the V2 evaluation scored **60.8%** (95% scene-bootstrap interval **51.3–69.8%**). All scored fields and the segment count were correct on **17/56** clips. It missed 25 of 88 reference segments and produced one extra. Simultaneously expanding panels scored 95.8%, while staggered rotations scored 2.9%. The archive, design truth and scoring rules were frozen before analysis. A separate eight-clip spring-zoom series repeats a mechanism already present in the project. [Per-family scores, intervals and replay](bench/results/20261127-novel-families/report.md)
 
+The current analyzer also tracks oriented bounding boxes (OBBs) for separate, fully visible rectangular surfaces, measuring rotation, centre movement and scale independently. In a paired replay of the **eight known V2 staggered-rotation clips**, this raised the scene score from **2.9% to 97.1%**: all **24/24** reference segments were detected, and **7/8** clips had every scored field and count correct. The other 48 non-rotation scenes produced identical evaluation results. One rotation clip still has easing and timing errors. This corpus was consulted during development, so this is a regression result, not a new independent holdout. Use `--no-oriented-boxes` to disable the new path. [Rotation replay, limitations and reproduction](bench/results/20261130-rotation-review/report.md)
+
 On the original analyzer-only holdout, mean scene scores were **69.8% on 30 Qt scenes** and **72.2% on 12 Chrome recordings**. All scored fields and the animation count were correct in 13/30 and 6/12 scenes. These scores compare the analyzer directly with the recorded ground truth. [Analyzer evaluation](docs/analyzer-evaluation-20261127.md)
 
 The default analyzer tracks the four visible edges of a resizing panel and the motion of a displaced neighbour separately. On a fresh holdout from the same families, this raised the scene score from 70.6% to 91.1% on Qt and from 70.8% to 100% on Chrome. All 16 reflow scenes passed. Use `--no-layout-edges` to turn off four-edge tracking. Across 141 frozen clips, 48 scene scores improved and 93 stayed level. That revision reported one extra segment on an early Chrome paint and left some Qt fade endpoints unmeasured. [Default-tracker replay](bench/results/20261127-default-edges/report.md)
@@ -206,7 +208,7 @@ On COCO8 (8 images, 30 objects), multi-view review reduced false positives from 
 - 3D and game footage only gets summary statistics, with no usable motion curves.
 - Overlapping elements can still merge into one segment. Four-edge tracking works best when panel boundaries remain visible.
 - Colour transitions in compressed video are smeared by H.264 chroma subsampling.
-- Objects are not tracked across frames. A segment ID refers to a change, not to an object.
+- Tracking is local to a change window. Segment IDs do not establish persistent object identity across separate events.
 - Object recognition does not guarantee that every object is found.
 
 ## Install and test

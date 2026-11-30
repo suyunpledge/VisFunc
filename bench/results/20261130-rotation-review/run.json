@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-30",
+  "evaluation": "Known-corpus regression; the frozen V2 corpus was consulted during development, not a new independent holdout.",
+  "baseline_commit": "105002aa7e53a7da6a8ca63347817e25e9d255bc",
+  "after_code_commit": "ad9c7df42a6d04e5b8123f7fd7cf91d68a255f4f",
+  "protocol": "novel-v2/1",
+  "archive_sha256": "bdacaaab18925fce1f312b79504536a8b063f39c53183f1304a3798b08aa3c32",
+  "manifest_sha256": "70b1722f3c1e9aeaec80cb29608193437edae06e30a929fda1222475be18732e",
+  "runtime": {
+    "python": "3.12.14",
+    "opencv": "5.1.0",
+    "numpy": "2.3.5",
+    "platform": "Linux",
+    "opencv_threads": 1,
+    "opencv_rng_seed": 61127
+  },
+  "after_source_sha256": {
+    "packages/motionspec/motionspec/oriented.py": "d0bc679c0570830bcf8c46f343b2192c27328deeb426d3545a3f2fd9739c1ed4",
+    "packages/motionspec/motionspec/analyze.py": "53424897a1f6e1771e5c5d71fa1fe8d39fc37753ff8c975f2ff5959f11fb000b",
+    "packages/motionspec/motionspec/cli.py": "b289e6475322e22c5bd5a7fc6504f7987e3a63e2f24b5b18af69c4bcc142f0d5",
+    "packages/motionspec/tests/test_oriented_motion.py": "b6df93c7348143ed585d6ddcb5c0916202e2bb96566321726cd3362729d38fc6",
+    "bench/novel_eval.py": "19bbd71d2d0126c972bb465d1d8f8b658c48d1169bb68903f1e1d03690242533",
+    "bench/analyzer_eval.py": "00d04fa00609da3a965446b9c0bf5ee00365aa28dee8906cb351e2ef7330e026"
+  },
+  "results_sha256": {
+    "before.json": "da9c4c94560ba8691d6f6dcca384abe07afde688a3feff96e7be415d7e299484",
+    "after.json": "782084cc99f2115340fac0968baad901a3b1d34bf1c7fe37c9e32f222c22350a"
+  },
+  "non_rotation_scenes_identical": 48,
+  "historical_reports_modified": false,
+  "tests": {
+    "collected": 746,
+    "passed": 736,
+    "skipped": 5,
+    "deselected": 5,
+    "warnings": 2,
+    "seconds": 133.59,
+    "new_rotation_tests": 17,
+    "baseline_failures_deselected": [
+      "tests/test_deployment_launch.py::test_connect_tianshu_runs_without_the_script_dir_on_sys_path",
+      "packages/motionspec/tests/test_tianshu_connect.py::test_start_stop_lifecycle",
+      "packages/motionspec/tests/test_tianshu_connect.py::test_start_is_idempotent",
+      "packages/motionspec/tests/test_tianshu_connect.py::test_start_detects_a_server_already_on_the_port",
+      "packages/motionspec/tests/test_tianshu_connect.py::test_cli_start_check_stop"
+    ]
+  }
+}
