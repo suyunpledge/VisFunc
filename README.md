@@ -2,7 +2,25 @@
 
 English · [中文](README.zh.md)
 
-**Give a multimodal model the UI recording and its measurement summary.** VisFunc measures changes in source pixels, separates visible motion from estimated design timing, and writes the evidence to `summary.md`. A model can use the recording to identify the control and the summary to quantify what it did.
+**VisFunc turns images and UI recordings into measurable, queryable visual evidence for AI.** Its two modules share one repository: [`motionspec`](packages/motionspec/README.md) measures motion, timing and UI changes in recordings; [`svsg`](svsg/README.md) provides still-image recognition, spatial relations and evidence-backed queries.
+
+<!-- quickstart-demo:start -->
+### In three seconds: recording → evidence → measurements
+
+Give the model the recording and `summary.md`: identify the control from the pixels, then quantify its motion from the measurements.
+
+<table>
+<tr><th>Input: a card sliding right</th><th>Output: detected region + measured summary</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/quickstart/slide.gif" width="400" alt="Quick Start recording: the Quick setup card slides right"></td>
+<td width="50%" valign="top"><img src="docs/assets/quickstart/overview.png" width="400" alt="Analyzer evidence image: s1 marks the region containing the card movement"><br><code>s1 · transform · high</code><br><code>tracked anchor moves (+299.4, +0) px</code><br><code>Visible: 167-517 (350 ms)</code><br><code>Estimated design: out-cubic, 167-567 (400 ms)</code></td>
+</tr>
+</table>
+
+[Full summary](docs/assets/quickstart/summary.md) · [Trajectory and curve evidence](docs/assets/quickstart/s1.png) · [Source MP4](docs/assets/quickstart/slide.mp4) · [Rebuild this demo](docs/assets/quickstart/README.md)
+
+The GIF adds opening and closing pauses for viewing. Measurements use the original 60 fps video and distinguish visible change from the curve-fitted design estimate.
+<!-- quickstart-demo:end -->
 
 ### M1 holdout results
 
