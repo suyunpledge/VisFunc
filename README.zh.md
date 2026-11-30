@@ -2,7 +2,25 @@
 
 [English](README.md) · 中文
 
-**把界面录屏和测量摘要一起交给多模态模型。** VisFunc 在本地测出元素移动了多少像素、变化持续多久、尺寸和透明度如何改变，并在 `summary.md` 中区分可见变化时间和估计设计时序。模型可以对着画面辨认控件，用摘要里的数值回答它是怎么动的。
+**VisFunc 把图片和界面录屏转为 AI 可以测量、查询的视觉证据。** 仓库包含两个模块：[`motionspec`](packages/motionspec/README.zh.md) 测量录屏中的位移、时序与界面变化；[`svsg`](svsg/README.zh.md) 负责静态图片识别、空间关系与基于证据的查询。
+
+<!-- quickstart-demo:start -->
+### 3 秒看懂：录屏 → 证据 → 测量
+
+把录屏和 `summary.md` 一起交给模型：从画面辨认控件，用测量值解释它怎么动。
+
+<table>
+<tr><th>输入：卡片右移的录屏</th><th>输出：检测区域 + 测量摘要</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/quickstart/slide.gif" width="400" alt="快速上手示例：Quick setup 卡片向右滑动"></td>
+<td width="50%" valign="top"><img src="docs/assets/quickstart/overview.png" width="400" alt="分析器输出的证据图，s1 框标出卡片移动区域"><br><code>s1 · transform · high</code><br><code>tracked anchor moves (+299.4, +0) px</code><br><code>可见变化: 167-517 (350 ms)</code><br><code>估计设计时序: out-cubic, 167-567 (400 ms)</code></td>
+</tr>
+</table>
+
+[完整摘要](docs/assets/quickstart/summary.md) · [轨迹与拟合证据图](docs/assets/quickstart/s1.png) · [原始 MP4](docs/assets/quickstart/slide.mp4) · [重新生成](docs/assets/quickstart/README.md)
+
+GIF 增加了首尾停顿以便观察；摘要测量的是原始 60 fps 视频，区分可见变化与曲线拟合的估计设计时序。
+<!-- quickstart-demo:end -->
 
 ### M1 留出集实测
 

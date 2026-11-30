@@ -32,8 +32,6 @@ traces.jsonl
 _test_*.jpg
 _test_*.png
 
-# 归档目录默认整体忽略，例外规则见文件末尾
-
-# 归档例外
-!archive/
-!archive/**
+# Historical backups are retained in Git history, not the working tree.
+/archive/pre-git-backups/
+/README*.bak.md
