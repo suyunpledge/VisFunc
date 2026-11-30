@@ -17,6 +17,7 @@ from . import annotate
 from .element_evidence import measure_fade_endpoints, measure_independent_surfaces
 from .frames import FrameSource, InvalidTimestamps, write_image
 from .motion import analyze_window
+from .oriented import measure_oriented_surfaces
 from .reflow import measure_reflow
 from .segment import LAG, Scan, scan
 from .spec import SCHEMA, summarize, validate
@@ -134,6 +135,7 @@ def _analyze_windows(
     stage: Path | None,
     sheets: bool,
     element_evidence: bool = True,
+    oriented_boxes: bool = True,
 ) -> list[tuple[_Window, dict, Path | None]]:
     done = []
     inv = 1.0 / frames.info.scale
@@ -151,8 +153,10 @@ def _analyze_windows(
                     continue
                 times = scanned.times[w.start : w.end + 1]
                 results = None
-                if w.context:
-                    focus = (w.roi[0] - x1, w.roi[1] - y1, w.roi[2] - x1, w.roi[3] - y1)
+                focus = (w.roi[0] - x1, w.roi[1] - y1, w.roi[2] - x1, w.roi[3] - y1)
+                if oriented_boxes and not w.truncated and _ambient_share(scanned, w.roi) < 0.5:
+                    results = measure_oriented_surfaces(w.crops, times, (x1, y1), inv, focus, threshold)
+                if w.context and results is None:
                     results = measure_reflow(w.crops, times, (x1, y1), inv, focus, threshold)
                     if results is None:
                         a, b, c, d = focus
@@ -261,6 +265,7 @@ def analyze(
     evidence_every_ms: float | None = None,
     layout_edges: bool = True,
     element_evidence: bool = True,
+    oriented_boxes: bool = True,
     mark_uncertain: bool = False,
 ) -> dict:
     """Analyse a selected range. Export full-size evidence frames when an output is given."""
@@ -324,7 +329,8 @@ def analyze(
     )
     with stage_context as directory:
         stage = Path(directory) if directory is not None else None
-        done = _analyze_windows(frames, scanned, batches, threshold, stage, sheets, element_evidence)
+        done = _analyze_windows(frames, scanned, batches, threshold, stage, sheets,
+                                element_evidence, oriented_boxes)
         segments = []
         frame_roles = {0: {"range-start"}, count - 1: {"range-end"}}
         if evidence_every_ms is not None:

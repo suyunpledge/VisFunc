@@ -49,6 +49,7 @@ Common options:
 | `--fps` | required for a directory of images; files are sorted naturally, `1.png`, `2.png`, `10.png` |
 | `--max-dim` | longest side used for analysis, default 960 |
 | `--no-layout-edges` | Disable the default four-edge tracker to replay the older algorithm. The tracker measures panel dimensions and displaced neighbours in source pixels. |
+| `--no-oriented-boxes` | Disable independent oriented-box rotation measurements. Python: `analyze(..., oriented_boxes=False)`. |
 | `--mark-uncertain` | Hide unsupported estimates in the summary and explain the missing evidence. Off by default. [Development comparison](../../bench/results/20261127-uncertainty/report.md) |
 | `--min-area`, `--max-segments` | ignore smaller changes; keep at most this many segments |
 | `--ambient-ms` | how long a region must keep changing to count as ambient, default 3000; 0 turns it off |
@@ -121,6 +122,8 @@ The second pass explains each window, trying the paths below in order. The `mode
 
 | Path | `model` | When it applies | How |
 |---|---|---|---|
+| Oriented box | `oriented-box` | fully visible rectangular surfaces rotate independently on a stable, plain background | fit a minimum-area rotated rectangle to each surface, follow its centre and oriented sides, unwrap its angle and fit each channel separately |
+| Four-edge layout | `layout-edges` | resizing panels and displaced neighbours have visible fill boundaries | track the four screen-axis edges; preserve independent size and translation channels |
 | Backdrop split | none (two segments) | the whole window dims or changes colour along one curve while an element moves on top (a modal) | report the overlay as a `fade`, remove its change from every pixel, then measure the element on top |
 | Solid box | `solid-box` | a block of colour that changes size along one axis: progress bars, tab indicators | find that colour's bounding box in each frame; `size` gives width and height from and to, `anchor` the edge it grows from, and `translate` is added when both edges move |
 | Layer | `layer` | enter or exit: an element moves or scales while fading | use the end frame without the element as background and solve each frame as "background + opacity × transformed element", giving movement, scale, opacity and sub-pixel size |
@@ -130,6 +133,21 @@ The second pass explains each window, trying the paths below in order. The `mode
 
 Elements that were already present and merely moved do not go through the layer path, including plain cards with little texture,
 because those can also be fitted numerically as a fade-in.
+
+The oriented-box path separates staggered rotating surfaces before a global feature fit can merge them. It reports
+`rotate`, and adds independent `translate` or uniform `scale` channels when those changes exceed contour noise.
+Pure rotation does not create a size channel merely because its screen-axis bounding box gets wider.
+`samples.rot_deg` is a continuous relative angle; positive angles turn clockwise in screen coordinates.
+`width` and `height` are the oriented **long and short sides**. The exported `transform_reference` records
+`size_axes: "oriented_long_short"`, `rotation_reference: "relative_long_axis"` and `rotation_symmetry_deg: 180`.
+The segment's `region` remains a screen-axis evidence crop.
+
+This path accepts complete tracks of 7–180 frames and falls back when surfaces touch the crop boundary, merge,
+change colour substantially, fail the rectangular corner/area checks or have ambiguous associations.
+Near-squares (long/short ratio below 1.15) use the existing feature path because their long axis is ambiguous.
+Angles are unwrapped with 180-degree symmetry, assuming less than 90 degrees between decoded frames;
+observed steps greater than 30 degrees are rejected. Perspective, shear, occlusion and arbitrary non-rectangular
+objects remain outside this path. Use `--no-oriented-boxes` for a paired replay with the previous measurement paths.
 
 The layer path has a problem that optical flow does not: at the end where opacity is 0, the element's position cannot be seen.
 Fields on the channel say how that end was filled in:
@@ -212,6 +230,7 @@ Sampled functions exported by each path:
 
 | Path | `x`, `y` | `width`, `height` | `opacity` | `*.progress` |
 |---|---|---|---|---|
+| Oriented box | yes (box centre) | yes (oriented long/short sides) | no | yes, plus `rot_deg` and `scale` samples |
 | Tracking | yes (feature anchor) | no | no | yes |
 | Layer | yes (element centre) | yes (sub-pixel; omitted when the box touches the analysis window's edge) | yes | yes |
 | Multi-body | yes (point-group centre) | no | no | yes |
@@ -356,7 +375,7 @@ is an experiment on pedestrian detection in MOT17 street videos and is still in 
   When they move in different directions the multi-body path handles translation only; frames where an element is fully
   covered are interpolated, so its duration and curve are unreliable. Two animations at the same place less than about 8 frames
   apart are merged.
-- A resizing panel and its displaced neighbour can merge into a single segment. The optional `--layout-edges` tracker separates them when their four edges can be followed. [Paired reflow evaluation](../../bench/results/20261127-layout-edges/report.md)
+- A resizing panel and its displaced neighbour can merge when their boundaries are hidden. The default `--layout-edges` tracker separates them when their four edges can be followed. [Paired reflow evaluation](../../bench/results/20261127-layout-edges/report.md)
 - The layer path solves translation and uniform scale only, not rotation; the element must be completely absent at one end;
   it is only tried on windows of at most 3 seconds and 180 frames.
 - Animation drawn over a continuously changing area (a translucent panel over an animated background) cannot be separated and
