@@ -20,6 +20,25 @@ def best(channel):
     return channel["easing"]["named"][0]
 
 
+@pytest.mark.parametrize("tiny_fragments", [False, True], ids=["plain-fade", "isolated-specks"])
+def test_rejected_windows_skip_colour_projection(monkeypatch, tiny_fragments):
+    from motionspec import layer
+
+    def unexpected_projection(*args):
+        pytest.fail("projected frames before ruling out an unfit layer")
+
+    monkeypatch.setattr(layer, "_principal", unexpected_projection)
+    final = np.zeros((96, 128, 3), np.uint8)
+    if tiny_fragments:
+        final[5::12, 5::12] = 160
+        # Moving specks defeat the plain fade fit, but each region is below 30 pixels.
+        frames = [np.roll(final, dx, axis=1) for dx in (8, 6, 4, 2, 0)]
+    else:
+        final[10:35, 20:60] = 160
+        frames = [final // 4 * i for i in range(5)]
+    assert layer.fit_layers(frames, threshold=12) is None
+
+
 def test_enter_recovers_full_distance_although_the_start_is_invisible():
     frames, truth = enter()
     seg = only(analyze(frames, fps=60))

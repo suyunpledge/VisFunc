@@ -15,7 +15,9 @@ a_k 是透明度，变换_k 是平移加等比缩放。对每一帧求出让这�
 
 from __future__ import annotations
 
+import heapq
 import math
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -176,14 +178,16 @@ def _fit_element(el: _Element, frames: list[np.ndarray], order: list[int]) -> No
             continue
         tried += 1
 
-        def corr(p, window=window, norm=norm, wx0=wx0, wy0=wy0, ww=ww, wh=wh):
-            m = _warp_matrix(el.center, el.origin, (p[0], p[1]), p[2], (wx0, wy0))
+        # The two search passes revisit transforms. Scores are local to this element and frame.
+        @lru_cache(maxsize=128)
+        def corr(dx, dy, scale, window=window, norm=norm, wx0=wx0, wy0=wy0, ww=ww, wh=wh):
+            m = _warp_matrix(el.center, el.origin, (dx, dy), scale, (wx0, wy0))
             warped = cv2.warpAffine(el.scalar, m, (ww, wh), flags=cv2.INTER_LINEAR)
             denom = math.sqrt(float((warped**2).sum()) * norm)
             return float((warped * window).sum()) / denom if denom > 0 else 0.0
 
         best_p = [coarse[0], coarse[1], prev_scale]
-        best = corr(best_p)
+        best = corr(*best_p)
 
         def descend(best_p, best, axes):
             steps = [0.5, 0.5, 0.01]
@@ -195,7 +199,7 @@ def _fit_element(el: _Element, frames: list[np.ndarray], order: list[int]) -> No
                         trial[i] += sign * steps[i]
                         if not 0.3 <= trial[2] <= 3.0:
                             continue
-                        value = corr(trial)
+                        value = corr(*trial)
                         if value > best + 2e-5:
                             best_p, best, improved = trial, value, True
                             break
@@ -205,7 +209,7 @@ def _fit_element(el: _Element, frames: list[np.ndarray], order: list[int]) -> No
 
         # 先只搜位移；缩放差一点就能明显更贴合时才把缩放也放进来（大多数进入/退出不缩放）
         best_p, best = descend(best_p, best, (0, 1))
-        if prev_scale != 1.0 or max(corr([best_p[0], best_p[1], best_p[2] + d]) for d in (0.01, -0.01)) > best + 2e-5:
+        if prev_scale != 1.0 or max(corr(best_p[0], best_p[1], best_p[2] + d) for d in (0.01, -0.01)) > best + 2e-5:
             best_p, best = descend(best_p, best, (0, 1, 2))
         if best < MIN_CORR:
             continue
@@ -285,12 +289,7 @@ def _fit_direction(first: np.ndarray, last: np.ndarray, crops: list[np.ndarray],
     support = np.abs(diff).max(axis=2) > threshold
     if int(support.sum()) < 30:
         return None
-    direction = _principal(diff, support)
-    scalar = diff @ direction
     frames_color = [c - back for c in crops]
-    frames = [f @ direction for f in frames_color]
-    size = (diff.shape[1], diff.shape[0])
-    order = list(range(n - 1, -1, -1)) if enter else list(range(n))
     # 不考虑运动的基准：每帧只是 E − B 的整体缩放（纯淡入淡出）
     energy = float((diff**2).sum())
     plain = np.zeros(n)
@@ -301,17 +300,27 @@ def _fit_direction(first: np.ndarray, last: np.ndarray, crops: list[np.ndarray],
     if float(np.sort(plain)[-3:].mean()) < 0.06:
         return None
 
-    grown = cv2.dilate(support.astype(np.uint8), np.ones((7, 7), np.uint8))
+    binary = support.astype(np.uint8)
+    grown = cv2.dilate(binary, np.ones((7, 7), np.uint8))
     count, labels = cv2.connectedComponents(grown, connectivity=8)
-    parts = []
-    for label in range(1, count):
-        mask = (labels == label) & cv2.dilate(support.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
-        if int((mask & support).sum()) >= 30:
-            parts.append(mask)
-    if not parts:
+    # The 5x5 dilation contains every support pixel, so count them by label once.
+    support_counts = np.bincount(labels[support], minlength=count)
+    candidates = np.flatnonzero(support_counts[1:] >= 30) + 1
+    if not candidates.size:
         return None
-    parts.sort(key=lambda m: float((scalar[m] ** 2).sum()), reverse=True)
-    elements = [_Element(mask, scalar, diff, n) for mask in parts[:MAX_ELEMENTS]]
+    direction = _principal(diff, support)
+    scalar = diff @ direction
+    expanded = cv2.dilate(binary, np.ones((5, 5), np.uint8)).astype(bool)
+    # Equal-energy masks retain label order; only keep the strongest masks in memory.
+    parts = heapq.nlargest(
+        MAX_ELEMENTS,
+        ((labels == label) & expanded for label in candidates),
+        key=lambda mask: float((scalar[mask] ** 2).sum()),
+    )
+    elements = [_Element(mask, scalar, diff, n) for mask in parts]
+    frames = [f @ direction for f in frames_color]
+    size = (diff.shape[1], diff.shape[0])
+    order = list(range(n - 1, -1, -1)) if enter else list(range(n))
     for el in elements:
         _fit_element(el, frames, order)
     elements = [el for el in elements if el.valid.sum() >= 3]
@@ -328,7 +337,7 @@ def _fit_direction(first: np.ndarray, last: np.ndarray, crops: list[np.ndarray],
     if any(_preexists(el, grays[0], grays[1], support) for el in elements) or _displaced(elements, grays[0], grays[1], support):
         return None
 
-    def merge(elements):
+    def merge(elements, residual):
         """运动一致的并成一个元素（没有底板的多行文字会被连通域拆散）。"""
         merged = True
         while merged and len(elements) > 1:
@@ -339,14 +348,14 @@ def _fit_direction(first: np.ndarray, last: np.ndarray, crops: list[np.ndarray],
                         union = _Element(elements[i].mask | elements[j].mask, scalar, diff, n)
                         _fit_element(union, frames, order)
                         elements = [e for t, e in enumerate(elements) if t not in (i, j)] + [union]
-                        _solve_alpha(elements, frames_color, size)
+                        residual = _solve_alpha(elements, frames_color, size)
                         merged = True
                         break
                 if merged:
                     break
-        return elements
+        return elements, residual
 
-    elements = merge(elements)
+    elements, residual = merge(elements, first_res)
     # 多个元素时再做一轮：减掉其他元素的重建之后重新定位，消除相互干扰
     if len(elements) > 1:
         for el in elements:
@@ -356,10 +365,9 @@ def _fit_direction(first: np.ndarray, last: np.ndarray, crops: list[np.ndarray],
                 for k in range(n)
             ]
             _fit_element(el, cleaned, order)
-        _solve_alpha(elements, frames_color, size)
+        residual = _solve_alpha(elements, frames_color, size)
         # 重新定位后，原先在元素很淡时跟丢的外框可能已经测到了位移，再并一次
-        elements = merge(elements)
-    residual = _solve_alpha(elements, frames_color, size)
+        elements, residual = merge(elements, residual)
     elements = [el for el in elements if el.valid.sum() >= 3]
     if not elements:
         return None
