@@ -20,6 +20,20 @@ def best(channel):
     return channel["easing"]["named"][0]
 
 
+def test_zero_window_matches_padded_crop_at_and_beyond_frame_edges():
+    from motionspec.layer import _zero_window
+
+    # Match the scalar tracker's strided inputs as well as windows wholly in the border.
+    frame = np.arange(240, dtype=np.float32).reshape(12, 20)[::2, ::2]
+    pad = 20
+    padded = np.pad(frame, pad)
+    for x0 in (-12, -3, 0, 4, 8, 12):
+        for y0 in (-8, -2, 0, 2, 5, 8):
+            x1, y1 = x0 + 6, y0 + 4
+            expected = padded[pad + y0 : pad + y1, pad + x0 : pad + x1]
+            np.testing.assert_array_equal(_zero_window(frame, x0, y0, x1, y1), expected)
+
+
 @pytest.mark.parametrize("tiny_fragments", [False, True], ids=["plain-fade", "isolated-specks"])
 def test_rejected_windows_skip_colour_projection(monkeypatch, tiny_fragments):
     from motionspec import layer

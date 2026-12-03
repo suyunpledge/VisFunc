@@ -14,6 +14,14 @@ import numpy as np
 
 def numpy_mask(prev: np.ndarray, cur: np.ndarray, threshold: int) -> np.ndarray:
     delta = cv2.absdiff(prev, cur)
+    if (
+        delta.ndim == 3 and delta.shape[2] in (3, 4) and delta.dtype == np.uint8
+        and isinstance(threshold, (int, np.integer)) and 0 <= threshold <= 255
+    ):
+        t = int(threshold)
+        unchanged = cv2.inRange(delta, (0, 0, 0, 0), (t, t, t, 255))
+        # inRange tests all BGR channels inclusively. Ignore alpha; return writable 0/1.
+        return np.equal(unchanged, 0, out=unchanged)
     if delta.ndim == 3:
         delta = np.maximum(np.maximum(delta[:, :, 0], delta[:, :, 1]), delta[:, :, 2])
     return (delta > threshold).astype(np.uint8)

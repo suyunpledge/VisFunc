@@ -60,3 +60,23 @@ def test_opt_out_preserves_original_analyzer():
     old = analyze(panel_frames(), fps=60, layout_edges=False)
     assert all(s.get("model") != "layout-edges" for s in old["segments"])
     assert len(old["segments"]) == 1
+
+
+@pytest.mark.parametrize(
+    ("band", "expected"), [((65, 120), ("medium", "low")), ((0, 49), ("low", "medium"))]
+)
+def test_split_layout_elements_get_their_own_recent_ambient_warning(band, expected):
+    layout = panel_frames()
+    frames = []
+    for i in range(81):
+        frame = layout[0].copy()
+        if i % 2:
+            frame[band[0]:band[1], 30:151] = 220
+        frames.append(frame)
+    spec = analyze(frames + [layout[0]] * 19 + layout, fps=60, ambient_ms=1000)
+    assert validate(spec) == []
+    panel, following = spec["segments"]
+    assert (panel["dominant"], following["dominant"]) == ("size", "translate")
+    assert (panel["confidence"], following["confidence"]) == expected
+    for segment in (panel, following):
+        assert any("contaminated" in n for n in segment["notes"]) == (segment["confidence"] == "low")

@@ -19,6 +19,7 @@ States:
 "Quiet" means no frame differs from its predecessor or from the frame ``quiet_ms`` earlier, so the
 slow tail of an ease-out keeps the wait going even when each step is below the threshold.
 ``last_change_ms`` is the last frame that broke that, so it can trail the true end by a few frames.
+``quiet_for_ms`` counts observed time. Change timestamps and elapsed time follow the source clock.
 
 Regions that keep changing for ``ambient_ms`` (video, an animated backdrop, a blinking caret) stop
 counting as change and are reported separately. A loading spinner is indistinguishable from such a
@@ -132,6 +133,8 @@ class SettleWatcher:
         """
         if not math.isfinite(t_ms):
             raise ValueError("timestamps must be finite")
+        if self.frames and t_ms <= self.t:
+            raise ValueError("timestamps must increase")
         small = self._prepare(frame)
         self._latest = frame
         if self.frames == 0:
@@ -142,15 +145,14 @@ class SettleWatcher:
             self.run_start = np.full(shape, np.nan)
             self.last_active = np.full(shape, -np.inf)
             self.ambient_seen = np.zeros(shape, bool)
-            self.first_change = self.last_change = self.last_step = None
+            self.first_change = self.last_change = None
+            self.last_change_clock = self.last_step_clock = None
             self.clock = self.clock0 = 0.0
             self.step = 1000.0 / 30
             self.history = deque([(0.0, small)])
             self.frames = 1
             self.arm_offset = 0
             return self._decide()
-        if t_ms <= self.t:
-            raise ValueError("timestamps must increase")
         # Waiting windows and restless-area runs advance by observed time only: while the caller
         # is busy acting and pushes no frames, runs neither end nor grow and no wait expires.
         # A change made during such a gap still shows as the difference across it.
@@ -194,20 +196,21 @@ class SettleWatcher:
         self.last_frame = frame
         stepped = (active & ~ambient).any()
         if stepped:
-            self.last_step = self.t
+            self.last_step_clock = self.clock
         # Drift right after a step only echoes that step; it matters once steps have stopped.
         drifted = (drifting & ~ambient).any() and (
-            self.last_step is None or self.t - self.last_step >= self.quiet_ms
+            self.last_step_clock is None or self.clock - self.last_step_clock >= self.quiet_ms
         )
         if stepped or drifted:
             if self.first_change is None:
                 self.first_change = self.t
             self.last_change = self.t
+            self.last_change_clock = self.clock
         return self._decide()
 
     def _decide(self) -> bool:
         elapsed = self.clock - self.clock0
-        if self.last_change is not None and self.t - self.last_change >= self.quiet_ms:
+        if self.last_change_clock is not None and self.clock - self.last_change_clock >= self.quiet_ms:
             self._state = "settled"
         elif self.last_change is None and elapsed >= self.expect_change_ms:
             self._state = "unchanged"
@@ -236,8 +239,8 @@ class SettleWatcher:
     def rearm(self) -> None:
         """Wait for the next action from the latest frame, keeping what was learned.
 
-        Restless areas found so far stay ambient, so a playing video is learned once per session
-        instead of delaying every step by ``ambient_ms``. Call it just before acting.
+        Ongoing restless areas stay ambient. A region that has already gone quiet can provide
+        evidence for the next action. Call this just before acting.
         """
         if self.frames == 0:
             return
@@ -246,7 +249,12 @@ class SettleWatcher:
         self.clock0 = self.clock
         self.baseline = self.prev
         self.last_frame = self._latest
-        self.first_change = self.last_change = self.last_step = None
+        self.first_change = self.last_change = None
+        self.last_change_clock = self.last_step_clock = None
+        self.history.clear()
+        self.history.append((self.clock, self.baseline))
+        # Only ongoing restless runs should mask net changes in the next action.
+        self.ambient_seen &= (self.clock - self.run_start >= self.ambient_ms)
         self.arm_offset = self.frames - 1
 
     @property
@@ -291,8 +299,8 @@ class SettleWatcher:
             "first_change_ms": rel(self.first_change),
             "last_change_ms": rel(self.last_change),
             "quiet_for_ms": None
-            if self.last_change is None
-            else round(self.t - self.last_change, 3),
+            if self.last_change_clock is None
+            else round(self.clock - self.last_change_clock, 3),
             "settings": {
                 "quiet_ms": self.quiet_ms,
                 "expect_change_ms": self.expect_change_ms,

@@ -4,7 +4,6 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
-from tempfile import TemporaryFile
 from types import SimpleNamespace
 
 import numpy as np
@@ -240,29 +239,36 @@ def test_quota_failure_is_not_retried(monkeypatch):
 
 
 def test_completed_candidates_stay_bounded_without_losing_late_clean_motion():
-    with TemporaryFile(mode="w+b") as store:
-        groups = _Components((100, 100), (10, 10), 0, 1, store)
-        for i in range(20_000):
-            groups.active[i] = Candidate(i, i + 1, (0, 0, 10, 10), 1000, 10)
-            groups._finish(i)
-            assert len(groups.best) <= 1
-        groups.active[20_000] = Candidate(20_000, 20_001, (90, 90, 100, 100), 1, 1)
-        ambient = np.zeros((10, 10), dtype=bool)
-        ambient[0, 0] = True
-        kept, dropped = groups.finish(ambient)
-        assert len(kept) == 1 and kept[0].first == 20_000
-        assert dropped == 20_000
+    groups = _Components((100, 100), (10, 10), 0, 1)
+    for i in range(20_000):
+        groups.active[i] = Candidate(i, i + 1, (0, 0, 10, 10), 1000, 10, ambient_mass=900)
+        groups._finish(i)
+        assert len(groups.best) <= 1
+    groups.active[20_000] = Candidate(20_000, 20_001, (90, 90, 100, 100), 1, 1)
+    kept, dropped = groups.finish()
+    assert len(kept) == 1 and kept[0].first == 20_000
+    assert dropped == 20_000
 
 
-def test_candidate_disk_budget_is_explicit(monkeypatch):
+def test_candidate_footprint_budget_is_explicit(monkeypatch):
     import motionspec.segment as module
 
     monkeypatch.setattr(module, "MAX_CANDIDATE_BYTES", 0)
-    with TemporaryFile(mode="w+b") as store:
-        groups = _Components((100, 100), (10, 10), 0, 1, store)
-        groups.active[0] = Candidate(0, 1, (0, 0, 10, 10), 1, 1)
-        with pytest.raises(ValueError, match="budget"):
-            groups._finish(0)
+    groups = _Components((100, 100), (10, 10), 0, 1)
+    grid = np.ones((10, 10), dtype=np.float32)
+    with pytest.raises(ValueError, match="budget"):
+        groups.add(0, grid, recent_ambient=grid.astype(bool))
+
+
+def test_zero_segment_limit_counts_candidates_without_storing_footprints(monkeypatch):
+    import motionspec.segment as module
+
+    monkeypatch.setattr(module, "MAX_CANDIDATE_BYTES", 0)
+    groups = _Components((100, 100), (10, 10), 0, 0)
+    grid = np.ones((10, 10), np.float32)
+    groups.add(0, grid, recent_ambient=grid.astype(bool))
+    assert groups.finish() == ([], 1)
+    assert groups.footprint_bytes == 0
 
 
 def test_report_total_is_item_weighted_and_unknown_cost_stays_unknown():

@@ -63,6 +63,43 @@ def test_transient_change_leaves_no_net_region():
     assert result["changed_regions"] == []
 
 
+def test_capture_gap_does_not_count_as_a_quiet_window():
+    dark = np.zeros((48, 80, 3), np.uint8)
+    watcher = SettleWatcher(quiet_ms=120)
+    for t, frame in [(0, dark), (20, 255 - dark), (40, dark), (2040, dark)]:
+        assert not watcher.push(frame, t)
+    assert watcher.result()["quiet_for_ms"] == 20
+    for t in (2060, 2080, 2100, 2120):
+        assert not watcher.push(dark, t)
+    assert watcher.push(dark, 2140)
+    result = watcher.result()
+    assert result["state"] == "settled" and result["quiet_for_ms"] == 120
+    assert result["elapsed_ms"] == 2140 and result["last_change_ms"] == 40
+
+
+def test_rearmed_watcher_measures_drift_from_new_baseline():
+    dark = np.zeros((48, 80, 3), np.uint8)
+    light = 255 - dark
+    watcher = SettleWatcher(quiet_ms=120, expect_change_ms=100)
+    watcher.push(dark, 0)
+    watcher.push(light, 20)
+    watcher.rearm()
+    for t in range(40, 121, 20):
+        watcher.push(light, t)
+    assert watcher.state == "unchanged"
+    assert watcher.result()["first_change_ms"] is None
+
+
+def test_rearm_uses_last_accepted_frame_after_invalid_timestamp():
+    dark = np.zeros((48, 80, 3), np.uint8)
+    watcher = SettleWatcher()
+    watcher.push(dark, 0)
+    with pytest.raises(ValueError, match="increase"):
+        watcher.push(255 - dark, 0)
+    watcher.rearm()
+    assert np.array_equal(watcher.last_frame, dark)
+
+
 def noise(frame, i):
     rng = np.random.default_rng(i)
     frame[100:160, 1600:1700] = rng.integers(0, 255, (60, 100, 3), dtype=np.uint8)
@@ -185,6 +222,25 @@ def test_slow_ease_out_tail_is_not_mistaken_for_stillness():
     assert result["state"] == "settled"
     assert result["first_change_ms"] is not None
     assert int(cv2.absdiff(last, frames[-1][1]).max()) <= 6  # within half a threshold of the end
+
+
+def test_new_action_can_use_a_formerly_restless_region():
+    dark = np.zeros((96, 160, 3), np.uint8)
+    light = dark.copy()
+    light[24:64, 40:88] = 255
+    watcher = SettleWatcher(quiet_ms=120, expect_change_ms=250, ambient_ms=200)
+    for i in range(80):
+        watcher.push(light if i < 30 and i % 2 else dark, i * 20)
+    assert watcher.result()["ambient_regions"]
+    watcher.rearm()
+    for i in range(80, 100):
+        if watcher.push(light, i * 20):
+            break
+    result = watcher.result()
+    assert result["state"] == "settled" and not result["ambient_regions"]
+    (region,) = result["changed_regions"]
+    left, top, right, bottom = region["bbox_px"]
+    assert left <= 40 < 88 <= right and top <= 24 < 64 <= bottom
 
 
 def test_capture_backend_and_region_are_validated():

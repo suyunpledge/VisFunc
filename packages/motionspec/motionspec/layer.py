@@ -122,6 +122,24 @@ def _extent(template: np.ndarray) -> tuple[float, float]:
     return right - left, bottom - top
 
 
+def _zero_window(frame: np.ndarray, x0: int, y0: int, x1: int, y1: int) -> np.ndarray:
+    """Read a rectangle in frame coordinates, treating pixels outside the frame as zero."""
+    h, w = frame.shape
+    if 0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h:
+        return frame[y0:y1, x0:x1]
+    result = np.zeros((y1 - y0, x1 - x0), dtype=frame.dtype)
+    left, top, right, bottom = max(0, x0), max(0, y0), min(w, x1), min(h, y1)
+    if left < right and top < bottom:
+        result[top - y0 : bottom - y0, left - x0 : right - x0] = frame[top:bottom, left:right]
+    return result
+
+
+@lru_cache(maxsize=SEARCH)
+def _distance_penalty(radius: int) -> np.ndarray:
+    dy, dx = np.ogrid[-radius : radius + 1, -radius : radius + 1]
+    return 0.05 * (np.hypot(dx, dy) / radius).astype(np.float32)
+
+
 def _fit_element(el: _Element, frames: list[np.ndarray], order: list[int]) -> None:
     """沿 order（从元素完整的一端走向元素消失的一端）逐帧求平移和缩放。"""
     x0, y0, x1, y1 = el.box
@@ -144,35 +162,36 @@ def _fit_element(el: _Element, frames: list[np.ndarray], order: list[int]) -> No
             last_k = k
             continue
         last_k = k
-        padded = cv2.copyMakeBorder(frames[k], pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
+        frame = frames[k]
+        h, w = frame.shape
         # 粗定位：在上一帧位置附近做归一化互相关。搜索半径跟着上一步的速度走，
         # 否则列表里外观相同的相邻项会被当成"这个元素跳过去了"
         radius = int(min(SEARCH, max(24.0, 2.5 * last_step + 8.0)))
-        ax, ay = x0 + pad + int(round(prev[0])), y0 + pad + int(round(prev[1]))
-        rx0, ry0 = max(0, ax - radius), max(0, ay - radius)
-        rx1, ry1 = min(padded.shape[1], ax + tw + radius), min(padded.shape[0], ay + th + radius)
+        ax, ay = x0 + int(round(prev[0])), y0 + int(round(prev[1]))
+        rx0, ry0 = max(-pad, ax - radius), max(-pad, ay - radius)
+        rx1, ry1 = min(w + pad, ax + tw + radius), min(h + pad, ay + th + radius)
         if rx1 - rx0 < tw or ry1 - ry0 < th:
             continue
-        region = padded[ry0:ry1, rx0:rx1]
+        region = _zero_window(frame, rx0, ry0, rx1, ry1)
         if float((region**2).sum()) < (MIN_ALPHA**2) * el.energy:
             continue
         score = cv2.matchTemplate(region, el.scalar, cv2.TM_CCORR_NORMED)
         score = np.nan_to_num(score, nan=0.0, posinf=0.0, neginf=0.0)
-        gy, gx = np.mgrid[0 : score.shape[0], 0 : score.shape[1]]
-        away = np.hypot(gx - (ax - rx0), gy - (ay - ry0)) / radius
-        _, _, _, where = cv2.minMaxLoc(score - 0.05 * away.astype(np.float32))  # 同样贴合时取离上一帧近的
+        px, py = rx0 - ax + radius, ry0 - ay + radius
+        penalty = _distance_penalty(radius)[py : py + score.shape[0], px : px + score.shape[1]]
+        _, _, _, where = cv2.minMaxLoc(score - penalty)  # 同样贴合时取离上一帧近的
         peak = float(score[where[1], where[0]])
         if peak < MIN_CORR * 0.6:
             continue
-        coarse = np.array([rx0 + where[0] - x0 - pad, ry0 + where[1] - y0 - pad], dtype=float)
+        coarse = np.array([rx0 + where[0] - x0, ry0 + where[1] - y0], dtype=float)
 
         # 细化：在 (dx, dy, 缩放) 上做坐标下降，直接最大化归一化相关
         wx0 = int(math.floor(x0 + coarse[0] - margin))
         wy0 = int(math.floor(y0 + coarse[1] - margin))
         ww, wh = tw + 2 * margin, th + 2 * margin
-        window = padded[wy0 + pad : wy0 + pad + wh, wx0 + pad : wx0 + pad + ww]
-        if window.shape != (wh, ww):
+        if wx0 < -pad or wy0 < -pad or wx0 + ww > w + pad or wy0 + wh > h + pad:
             continue
+        window = _zero_window(frame, wx0, wy0, wx0 + ww, wy0 + wh)
         norm = float((window**2).sum())
         if norm < (MIN_ALPHA**2) * el.energy:
             continue

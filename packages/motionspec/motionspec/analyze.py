@@ -19,7 +19,7 @@ from .frames import FrameSource, InvalidTimestamps, write_image
 from .motion import analyze_window
 from .oriented import measure_oriented_surfaces
 from .reflow import measure_reflow
-from .segment import LAG, Scan, scan
+from .segment import LAG, CellFootprint, Scan, scan
 from .spec import SCHEMA, summarize, validate
 from .timing import with_timing
 
@@ -36,6 +36,8 @@ class _Window:
     truncated: bool
     crops: list[np.ndarray] = field(default_factory=list)
     context: tuple[int, int, int, int] | None = None
+    ambient_share: float = 0.0
+    recent_cells: CellFootprint | None = None
 
 
 def _plan_windows(
@@ -70,6 +72,8 @@ def _plan_windows(
             end,
             (end - start + 1) * stride,
             start > desired_start or end < desired_end,
+            ambient_share=cand.ambient_mass / cand.mass if cand.mass else 0.0,
+            recent_cells=cand.recent_cells,
         )
         if layout_edges and not window.truncated and 5 <= end - start + 1 <= 180:
             # Changed pixels often cover only the moving edge of a panel. Include
@@ -93,21 +97,6 @@ def _plan_windows(
         else:
             batches.append([window])
     return batches
-
-
-def _ambient_share(scanned: Scan, roi: tuple[int, int, int, int]) -> float:
-    """Fraction of a region's grid cells that belong to a continuously changing area."""
-    cells = scanned.ambient_cells
-    if cells is None:
-        return 0.0
-    gh, gw = cells.shape
-    w, h = scanned.size
-    x1, y1, x2, y2 = roi
-    part = cells[
-        y1 * gh // h : max(y1 * gh // h + 1, (y2 * gh + h - 1) // h),
-        x1 * gw // w : max(x1 * gw // w + 1, (x2 * gw + w - 1) // w),
-    ]
-    return float(part.mean()) if part.size else 0.0
 
 
 def _decode_frames(frames: FrameSource, scanned: Scan, stop: int, needed):
@@ -154,7 +143,7 @@ def _analyze_windows(
                 times = scanned.times[w.start : w.end + 1]
                 results = None
                 focus = (w.roi[0] - x1, w.roi[1] - y1, w.roi[2] - x1, w.roi[3] - y1)
-                if oriented_boxes and not w.truncated and _ambient_share(scanned, w.roi) < 0.5:
+                if oriented_boxes and not w.truncated and w.ambient_share < 0.5:
                     results = measure_oriented_surfaces(w.crops, times, (x1, y1), inv, focus, threshold)
                 if w.context and results is None:
                     results = measure_reflow(w.crops, times, (x1, y1), inv, focus, threshold)
@@ -169,23 +158,26 @@ def _analyze_windows(
                         origin=(x1, y1),
                         inv_scale=inv,
                         threshold=threshold,
-                        allow_layer=not w.truncated and _ambient_share(scanned, w.roi) < 0.5,
+                        allow_layer=not w.truncated and w.ambient_share < 0.5,
                     )
                     if (element_evidence and not w.truncated and len(results) == 1
                             and results[0]["kind"] == "fade" and "_roi" not in results[0]):
                         measure_fade_endpoints(results[0], w.crops, threshold)
                     elif (element_evidence and not w.truncated and len(results) == 1
                           and results[0]["kind"] in ("transform", "nonrigid")
-                          and _ambient_share(scanned, w.roi) < 0.5):
+                          and w.ambient_share < 0.5):
                         tracks = measure_independent_surfaces(w.crops, times, (x1, y1), inv, threshold)
                         if tracks:
                             results = tracks
                 for result in results:
                     # A window can hold several elements; each keeps only the area it sweeps.
-                    sx1, sy1, sx2, sy2 = result.pop("_roi", (0, 0, x2 - x1, y2 - y1))
+                    element_roi = result.pop("_roi", None)
+                    sx1, sy1, sx2, sy2 = element_roi or (0, 0, x2 - x1, y2 - y1)
                     part = replace(
                         w, roi=(x1 + sx1, y1 + sy1, x1 + sx2, y1 + sy2), crops=[]
                     )
+                    if element_roi is not None and w.recent_cells is not None:
+                        part.ambient_share = w.recent_cells.share(part.roi, scanned.size, scanned.ambient_cells.shape)
                     sheet_path = None
                     if stage is not None and sheets:
                         view = result["_view"]
@@ -371,10 +363,10 @@ def analyze(
                 "keyframes": keys,
                 "truncated": w.truncated,
             }
-            share = _ambient_share(scanned, w.roi)
+            share = w.ambient_share
             if share >= 0.5 and (seg["confidence"] != "high" or seg["kind"] == "instant"):
                 seg["notes"].append(
-                    f"{share:.0%} of this region keeps changing on its own; the measurement is contaminated"
+                    f"Recent ambient activity overlaps the measured region ({share:.0%}); the measurement is contaminated"
                 )
                 seg["confidence"] = "low"
             if w.truncated:

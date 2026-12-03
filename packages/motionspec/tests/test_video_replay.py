@@ -37,3 +37,30 @@ def test_bad_clock_outside_requested_pixels_is_still_rejected(monkeypatch):
     monkeypatch.setattr(source, "_raw", lambda: iter([(0, 0, None), (1, 0, None)]))
     with pytest.raises(InvalidTimestamps, match="source frame 1"):
         list(source.selected_samples(lambda i: False))
+
+
+def test_directory_replay_decodes_only_requested_pixels_in_range(tmp_path, monkeypatch):
+    from motionspec import frames
+
+    for i in range(13):
+        frames.write_image(tmp_path / f"{i}.png", np.full((16, 32, 3), i, np.uint8))
+    source = FrameSource(tmp_path, fps=25, start_ms=159, end_ms=444)
+    original = frames.read_image
+    decoded = []
+
+    def record(path):
+        decoded.append(int(path.stem))
+        return original(path)
+
+    monkeypatch.setattr(frames, "read_image", record)
+    sparse = list(source.selected_samples({5, 10}.__contains__))
+    assert decoded == [5, 10]
+    assert [(i, t) for i, t, _ in sparse] == [(i, i * 40) for i in range(4, 12)]
+    for i, _, frame in sparse:
+        if i in decoded:
+            assert np.all(frame == i)
+        else:
+            assert frame is None
+    decoded.clear()
+    assert len(list(source.selected_raw())) == 8
+    assert decoded == list(range(4, 12))

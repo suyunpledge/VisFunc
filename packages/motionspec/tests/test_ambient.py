@@ -99,6 +99,40 @@ def test_contaminated_ambient_bursts_do_not_evict_clean_motion():
     assert seg["channels"]["translate"]["delta"][0] == pytest.approx(100, abs=3)
 
 
+@pytest.mark.parametrize("runs", [[(12, 55)], [(175, 216)], [(12, 55), (175, 216)]])
+def test_clean_instant_at_same_position_is_retained_outside_ambient_runs(runs):
+    frames = []
+    for i in range(240):
+        frame = np.full((96, 160, 3), 32, np.uint8)
+        if any(start <= i < end for start, end in runs):
+            frame[8:88, 8:88] = 220 if i % 2 else 32
+        if 110 <= i < 127:
+            frame[19:77, 19:77] = 180
+        if 135 <= i < 152:
+            frame[40:62, 120:142] = 180  # Smaller clean candidate competes for the only slot.
+        frames.append(frame)
+    spec = analyze(frames, fps=20, ambient_ms=1000, max_segments=1, sheets=False)
+    assert spec["ambient"] and validate(spec) == []
+    segment, = spec["segments"]
+    assert segment["frames"] == [109, 110]
+    assert (segment["kind"], segment["confidence"]) == ("instant", "high")
+
+
+def test_short_flash_after_recent_ambient_run_still_has_contamination_warning():
+    frames = []
+    for i in range(85):
+        frame = np.full((96, 160, 3), 32, np.uint8)
+        if 5 <= i < 45:
+            frame[8:88, 8:88] = 220 if i % 2 else 32
+        if 56 <= i < 74:
+            frame[19:77, 19:77] = 180
+        frames.append(frame)
+    spec = analyze(frames, fps=20, ambient_ms=1000, sheets=False)
+    flash = next(s for s in spec["segments"] if s["frames"] == [55, 56])
+    assert flash["confidence"] == "low"
+    assert any("contaminated" in note for note in flash["notes"])
+
+
 def test_reference_update_preserves_moving_pixels_and_copies_settled_pixels(monkeypatch):
     from motionspec import segment
     from motionspec.frames import FrameSource

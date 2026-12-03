@@ -1,0 +1,288 @@
+{
+  "baseline_commit": "40923a000eb8cc07be01eb7bf7de3fcf7c9e721d",
+  "changed_analyzer_python_sha256_lf": {
+    "analyze.py": {
+      "before": "53424897a1f6e1771e5c5d71fa1fe8d39fc37753ff8c975f2ff5959f11fb000b",
+      "after": "7789545468b4838e35488eadd6dfbbcefb0742d5f9a85c147901484af431681d"
+    },
+    "color_mask.py": {
+      "before": "62a57c7b2cd63bb29b050acc0310b49fa5ec8f94b6fbc9635dd30934f5ee77e3",
+      "after": "9e5341ce21cdf88502014f4eae944c878b9068b1e1080fbbf87bc014abb368d9"
+    },
+    "frames.py": {
+      "before": "b9a57310b2aeadb717b98b8636568ce750221a2eefb0c8be98254a01ec90dd9f",
+      "after": "60abe034c8d6a166ce85b6c8bf4574c87d6b5b7d00fcac6bfaaf9bedf9785443"
+    },
+    "layer.py": {
+      "before": "4d0f0fa660bd913065c96983412f84d42b5ac33e6f263f627197db5439e48c08",
+      "after": "0a5c93525b6ceaa1af9875696328a8e70ef3735cd1c48078e6a54ea95cb6d159"
+    },
+    "segment.py": {
+      "before": "349597e21fe4e17915361426e837a79a4d635084ba776ee36c6f9613c4aa7b15",
+      "after": "5c4eb35566c513d4211117b9aac0eefaf8b6268fc2cee83ee634ab883b1e9873"
+    },
+    "settle.py": {
+      "before": "1deebbe673000f26adb79111489d8b5dac39cd43d8cfb7832a9e0babb0fff215",
+      "after": "0448ce9ba3c90b6c22d30f8589d7bec1458f892596b412ef3a1e2e4bb8bec400"
+    }
+  },
+  "runtime": {
+    "python": "3.12.10",
+    "opencv": "5.0.0",
+    "numpy": "2.5.3",
+    "os": "Windows",
+    "cv_threads": 1,
+    "rng_seed": 20261203,
+    "MOTIONSPEC_MASK_LIBRARY": "off",
+    "local_native_dll_sha256": {
+      "before": "ee2eb7c08d33b8360b737b7bae669b8a8c743906ffcd6010f595a7c88510b690",
+      "after": "ee2eb7c08d33b8360b737b7bae669b8a8c743906ffcd6010f595a7c88510b690"
+    }
+  },
+  "entrypoint": "motionspec.analyze(path, start_ms=start_ms, end_ms=end_ms, sheets=False); all remaining options at their defaults",
+  "timing": "Wall-clock seconds from entering analyze until the spec is returned, including decoding. Two independent Python processes per arm, case order desktop/docs/review in each process. Summary formatting, hashing and writing output are outside the timer. Both analyzer snapshots and all input ranges were frozen prior to the four forced-fallback runs. Identical lightweight call counters on both arms record the mask implementation actually invoked on each clip. The sample does not have hand-labelled event truth.",
+  "arm_order": [
+    "before",
+    "after",
+    "after",
+    "before"
+  ],
+  "cases": {
+    "desktop": {
+      "source": {
+        "filename": "录屏-20261107-203048.mp4",
+        "sha256": "a676eb343bd8efe44e6beff94f70d7a7654c6ebddf76f99b50f15da58ee6e80c",
+        "start_ms": 13600,
+        "end_ms": 20800
+      },
+      "arms": {
+        "before": {
+          "process_cpu_s": [
+            30.1406,
+            28.4844
+          ],
+          "available_mask_backend": "numpy",
+          "mask_backend_calls_per_trial": {
+            "cpp": 0,
+            "numpy": 470
+          },
+          "spec_sha256_filename_only": "b70d1a30fa74a5d1d7c4cc787d769fb57ffa1b403ea4174bbc2fca05e1d4894d",
+          "summary_sha256_utf8_lf": "b4272d314f0fd9ced110b3adca58c04964536ba02f0b304885108f379ab87408",
+          "frames": 161,
+          "segments": 6,
+          "ambient_regions": 8,
+          "dropped_candidates": 21,
+          "truncated_segments": 1,
+          "elapsed_s": [
+            14.5392,
+            13.0684
+          ],
+          "median_s": 13.8038
+        },
+        "after": {
+          "process_cpu_s": [
+            30.4844,
+            30.8906
+          ],
+          "available_mask_backend": "numpy",
+          "mask_backend_calls_per_trial": {
+            "cpp": 0,
+            "numpy": 470
+          },
+          "spec_sha256_filename_only": "b70d1a30fa74a5d1d7c4cc787d769fb57ffa1b403ea4174bbc2fca05e1d4894d",
+          "summary_sha256_utf8_lf": "b4272d314f0fd9ced110b3adca58c04964536ba02f0b304885108f379ab87408",
+          "frames": 161,
+          "segments": 6,
+          "ambient_regions": 8,
+          "dropped_candidates": 21,
+          "truncated_segments": 1,
+          "elapsed_s": [
+            15.3381,
+            15.352
+          ],
+          "median_s": 15.345
+        }
+      },
+      "full_spec_sha_matches": true,
+      "summary_matches": true,
+      "differences": {
+        "changed_leaves": 0,
+        "first_paths": []
+      }
+    },
+    "docs": {
+      "source": {
+        "filename": "docs.webm",
+        "sha256": "be604829487621bc48fc769f6f83dc9a8a08bc079528c605967f5159cbbe65bc",
+        "start_ms": 0,
+        "end_ms": 6400
+      },
+      "arms": {
+        "before": {
+          "process_cpu_s": [
+            5.7031,
+            5.2969
+          ],
+          "available_mask_backend": "numpy",
+          "mask_backend_calls_per_trial": {
+            "cpp": 0,
+            "numpy": 1109
+          },
+          "spec_sha256_filename_only": "86c6529e4d1cc7b507fef139e3f9e770ffe0a509288c725a9c91a56e27b37be5",
+          "summary_sha256_utf8_lf": "acb5f7f93376bd7303d602e6212fb38aec4023140919b1cc03ffb3c37fd69291",
+          "frames": 374,
+          "segments": 1,
+          "ambient_regions": 1,
+          "dropped_candidates": 6,
+          "truncated_segments": 0,
+          "elapsed_s": [
+            4.4711,
+            4.5328
+          ],
+          "median_s": 4.502
+        },
+        "after": {
+          "process_cpu_s": [
+            6.5938,
+            6.375
+          ],
+          "available_mask_backend": "numpy",
+          "mask_backend_calls_per_trial": {
+            "cpp": 0,
+            "numpy": 1109
+          },
+          "spec_sha256_filename_only": "86c6529e4d1cc7b507fef139e3f9e770ffe0a509288c725a9c91a56e27b37be5",
+          "summary_sha256_utf8_lf": "acb5f7f93376bd7303d602e6212fb38aec4023140919b1cc03ffb3c37fd69291",
+          "frames": 374,
+          "segments": 1,
+          "ambient_regions": 1,
+          "dropped_candidates": 6,
+          "truncated_segments": 0,
+          "elapsed_s": [
+            5.3004,
+            4.9272
+          ],
+          "median_s": 5.1138
+        }
+      },
+      "full_spec_sha_matches": true,
+      "summary_matches": true,
+      "differences": {
+        "changed_leaves": 0,
+        "first_paths": []
+      }
+    },
+    "review": {
+      "source": {
+        "filename": "review.webm",
+        "sha256": "0a84044b1f9595906d6e0851710a8790fd84c03710281cd41d431d5a051cf56c",
+        "start_ms": 0,
+        "end_ms": 6400
+      },
+      "arms": {
+        "before": {
+          "process_cpu_s": [
+            14.4844,
+            13.7188
+          ],
+          "available_mask_backend": "numpy",
+          "mask_backend_calls_per_trial": {
+            "cpp": 0,
+            "numpy": 1127
+          },
+          "spec_sha256_filename_only": "e64e2851d041c529939170466a70aafab962ad0f7a4d01049ee1bb2db59c7621",
+          "summary_sha256_utf8_lf": "eaef4e7cc64d94b27aec5640ec10ebb6bdda22c117d24196d1439734584e8400",
+          "frames": 380,
+          "segments": 2,
+          "ambient_regions": 1,
+          "dropped_candidates": 0,
+          "truncated_segments": 0,
+          "elapsed_s": [
+            10.2757,
+            9.6045
+          ],
+          "median_s": 9.9401
+        },
+        "after": {
+          "process_cpu_s": [
+            14.0,
+            13.5469
+          ],
+          "available_mask_backend": "numpy",
+          "mask_backend_calls_per_trial": {
+            "cpp": 0,
+            "numpy": 1127
+          },
+          "spec_sha256_filename_only": "fdc70e46b813db27f60087a43e37e6423b44bc16af5ae445ed9730f08532860f",
+          "summary_sha256_utf8_lf": "b666e24ff9376623c78462b80be08a5fb66d361a438643cee14442bdc5c3f294",
+          "frames": 380,
+          "segments": 2,
+          "ambient_regions": 1,
+          "dropped_candidates": 0,
+          "truncated_segments": 0,
+          "elapsed_s": [
+            10.6957,
+            10.0785
+          ],
+          "median_s": 10.3871
+        }
+      },
+      "full_spec_sha_matches": false,
+      "summary_matches": false,
+      "differences": {
+        "changed_leaves": 2,
+        "first_paths": [
+          ".segments[0].notes[2]",
+          ".segments[1].notes[2]"
+        ]
+      }
+    }
+  },
+  "total_elapsed_s_per_run": {
+    "before": [
+      29.286,
+      27.2057
+    ],
+    "after": [
+      31.3342,
+      30.3577
+    ]
+  },
+  "total_median_s": {
+    "before": 28.24585,
+    "after": 30.845950000000002
+  },
+  "total_median_wall_time_change_pct": 9.21,
+  "cross_backend_verification": {
+    "desktop": {
+      "before": {
+        "spec_sha256_filename_only": true,
+        "summary_sha256_utf8_lf": true
+      },
+      "after": {
+        "spec_sha256_filename_only": true,
+        "summary_sha256_utf8_lf": true
+      }
+    },
+    "docs": {
+      "before": {
+        "spec_sha256_filename_only": true,
+        "summary_sha256_utf8_lf": true
+      },
+      "after": {
+        "spec_sha256_filename_only": true,
+        "summary_sha256_utf8_lf": true
+      }
+    },
+    "review": {
+      "before": {
+        "spec_sha256_filename_only": true,
+        "summary_sha256_utf8_lf": true
+      },
+      "after": {
+        "spec_sha256_filename_only": true,
+        "summary_sha256_utf8_lf": true
+      }
+    }
+  }
+}

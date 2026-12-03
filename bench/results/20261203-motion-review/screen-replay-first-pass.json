@@ -1,0 +1,198 @@
+{
+  "baseline_commit": "40923a000eb8cc07be01eb7bf7de3fcf7c9e721d",
+  "changed_analyzer_python_sha256_lf": {
+    "analyze.py": {
+      "before": "53424897a1f6e1771e5c5d71fa1fe8d39fc37753ff8c975f2ff5959f11fb000b",
+      "after": "9f71a840cc7225f46d13f2074fc69b2192abaf5f9bb1831bbfd73546ea2deac6"
+    },
+    "frames.py": {
+      "before": "b9a57310b2aeadb717b98b8636568ce750221a2eefb0c8be98254a01ec90dd9f",
+      "after": "60abe034c8d6a166ce85b6c8bf4574c87d6b5b7d00fcac6bfaaf9bedf9785443"
+    },
+    "layer.py": {
+      "before": "4d0f0fa660bd913065c96983412f84d42b5ac33e6f263f627197db5439e48c08",
+      "after": "0a5c93525b6ceaa1af9875696328a8e70ef3735cd1c48078e6a54ea95cb6d159"
+    },
+    "segment.py": {
+      "before": "349597e21fe4e17915361426e837a79a4d635084ba776ee36c6f9613c4aa7b15",
+      "after": "2065413b1760280e1a0cbc25ed052b7f01160e754365c9dae0166946320a4881"
+    },
+    "settle.py": {
+      "before": "1deebbe673000f26adb79111489d8b5dac39cd43d8cfb7832a9e0babb0fff215",
+      "after": "b15bbf98fa5835dccb31f275924025734c6a5d61c6dbd6e63ec4ae5b5f468a72"
+    }
+  },
+  "runtime": {
+    "python": "3.12.10",
+    "opencv": "5.0.0",
+    "numpy": "2.5.3",
+    "os": "Windows",
+    "cv_threads": 1,
+    "rng_seed": 20261203
+  },
+  "entrypoint": "motionspec.analyze(path, start_ms=start_ms, end_ms=end_ms, sheets=False); all remaining options at their defaults",
+  "timing": "Wall-clock seconds from entering analyze until the spec is returned, including decoding. Three independent Python processes per arm, case order desktop/docs/review in each process. Summary formatting, hashing and writing output are outside the timer. First baseline run was made before implementation. The sample does not have hand-labelled event truth.",
+  "arm_order": [
+    "before",
+    "after",
+    "before",
+    "after",
+    "after",
+    "before"
+  ],
+  "cases": {
+    "desktop": {
+      "source": {
+        "filename": "录屏-20261107-203048.mp4",
+        "sha256": "a676eb343bd8efe44e6beff94f70d7a7654c6ebddf76f99b50f15da58ee6e80c",
+        "start_ms": 13600,
+        "end_ms": 20800
+      },
+      "arms": {
+        "before": {
+          "spec_sha256_filename_only": "b70d1a30fa74a5d1d7c4cc787d769fb57ffa1b403ea4174bbc2fca05e1d4894d",
+          "summary_sha256_utf8_lf": "b4272d314f0fd9ced110b3adca58c04964536ba02f0b304885108f379ab87408",
+          "frames": 161,
+          "segments": 6,
+          "ambient_regions": 8,
+          "dropped_candidates": 21,
+          "truncated_segments": 1,
+          "elapsed_s": [
+            12.8065,
+            13.2271,
+            13.5882
+          ],
+          "median_s": 13.2271
+        },
+        "after": {
+          "spec_sha256_filename_only": "b70d1a30fa74a5d1d7c4cc787d769fb57ffa1b403ea4174bbc2fca05e1d4894d",
+          "summary_sha256_utf8_lf": "b4272d314f0fd9ced110b3adca58c04964536ba02f0b304885108f379ab87408",
+          "frames": 161,
+          "segments": 6,
+          "ambient_regions": 8,
+          "dropped_candidates": 21,
+          "truncated_segments": 1,
+          "elapsed_s": [
+            14.928,
+            13.9907,
+            13.1341
+          ],
+          "median_s": 13.9907
+        }
+      },
+      "full_spec_sha_matches": true,
+      "summary_matches": true,
+      "differences": {
+        "changed_leaves": 0,
+        "first_paths": []
+      }
+    },
+    "docs": {
+      "source": {
+        "filename": "docs.webm",
+        "sha256": "be604829487621bc48fc769f6f83dc9a8a08bc079528c605967f5159cbbe65bc",
+        "start_ms": 0,
+        "end_ms": 6400
+      },
+      "arms": {
+        "before": {
+          "spec_sha256_filename_only": "86c6529e4d1cc7b507fef139e3f9e770ffe0a509288c725a9c91a56e27b37be5",
+          "summary_sha256_utf8_lf": "acb5f7f93376bd7303d602e6212fb38aec4023140919b1cc03ffb3c37fd69291",
+          "frames": 374,
+          "segments": 1,
+          "ambient_regions": 1,
+          "dropped_candidates": 6,
+          "truncated_segments": 0,
+          "elapsed_s": [
+            3.3909,
+            3.7366,
+            3.4026
+          ],
+          "median_s": 3.4026
+        },
+        "after": {
+          "spec_sha256_filename_only": "86c6529e4d1cc7b507fef139e3f9e770ffe0a509288c725a9c91a56e27b37be5",
+          "summary_sha256_utf8_lf": "acb5f7f93376bd7303d602e6212fb38aec4023140919b1cc03ffb3c37fd69291",
+          "frames": 374,
+          "segments": 1,
+          "ambient_regions": 1,
+          "dropped_candidates": 6,
+          "truncated_segments": 0,
+          "elapsed_s": [
+            3.7239,
+            4.0422,
+            3.7974
+          ],
+          "median_s": 3.7974
+        }
+      },
+      "full_spec_sha_matches": true,
+      "summary_matches": true,
+      "differences": {
+        "changed_leaves": 0,
+        "first_paths": []
+      }
+    },
+    "review": {
+      "source": {
+        "filename": "review.webm",
+        "sha256": "0a84044b1f9595906d6e0851710a8790fd84c03710281cd41d431d5a051cf56c",
+        "start_ms": 0,
+        "end_ms": 6400
+      },
+      "arms": {
+        "before": {
+          "spec_sha256_filename_only": "e64e2851d041c529939170466a70aafab962ad0f7a4d01049ee1bb2db59c7621",
+          "summary_sha256_utf8_lf": "eaef4e7cc64d94b27aec5640ec10ebb6bdda22c117d24196d1439734584e8400",
+          "frames": 380,
+          "segments": 2,
+          "ambient_regions": 1,
+          "dropped_candidates": 0,
+          "truncated_segments": 0,
+          "elapsed_s": [
+            8.0248,
+            8.9572,
+            8.4184
+          ],
+          "median_s": 8.4184
+        },
+        "after": {
+          "spec_sha256_filename_only": "f98fb105f049e368e348b3c96d06f8798d85bdf96942b9b2ea44184fac1c1f9e",
+          "summary_sha256_utf8_lf": "f5117a8e7c33163d3476a29ad9dc03065707c2c77076be24c5217b6b7df5098a",
+          "frames": 380,
+          "segments": 2,
+          "ambient_regions": 1,
+          "dropped_candidates": 0,
+          "truncated_segments": 0,
+          "elapsed_s": [
+            8.8316,
+            9.0388,
+            9.1829
+          ],
+          "median_s": 9.0388
+        }
+      },
+      "full_spec_sha_matches": false,
+      "summary_matches": false,
+      "differences": {
+        "changed_leaves": 2,
+        "first_paths": [
+          ".segments[0].notes[2]",
+          ".segments[1].notes[2]"
+        ]
+      }
+    }
+  },
+  "total_elapsed_s_per_run": {
+    "before": [
+      24.2222,
+      25.9209,
+      25.4092
+    ],
+    "after": [
+      27.4835,
+      27.0717,
+      26.1144
+    ]
+  }
+}

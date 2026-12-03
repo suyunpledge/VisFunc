@@ -1,0 +1,23 @@
+{
+  "material": "录屏-20261107-203048.mp4",
+  "png_inputs": 150,
+  "png_width": 640,
+  "range_ms": [
+    2400,
+    4200
+  ],
+  "input_fps": 30,
+  "analysed_frames": 55,
+  "segments": 1,
+  "evidence_frames": 8,
+  "read_image_calls": [
+    383,
+    119
+  ],
+  "seconds_median": [
+    3.2250602500062087,
+    2.5580113499963772
+  ],
+  "order": "alternating, one warmup and four measured runs per variant",
+  "same_spec_and_evidence": true
+}

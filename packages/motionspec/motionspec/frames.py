@@ -149,11 +149,9 @@ class FrameSource:
             for i, frame in enumerate(self._frames):
                 yield i, i * step, frame
         elif self._images is not None:
-            for i, path in enumerate(self._images):
-                frame = read_image(path)
-                if frame is None:
-                    raise ValueError(f"cannot read {path}")
-                yield i, i * step, frame
+            # The directory index already gives us timestamps. Decode after range selection.
+            for i in range(len(self._images)):
+                yield i, i * step, None
         else:
             yield from self._video_frames()
 
@@ -216,6 +214,11 @@ class FrameSource:
                 continue
             if self.end_ms is not None and t > self.end_ms:
                 break
+            if self._images is not None and (needed is None or needed(i)):
+                path = self._images[i]
+                frame = read_image(path)
+                if frame is None:
+                    raise ValueError(f"cannot read {path}")
             if frame is not None:
                 frame = self._bgr(frame)
                 if frame.shape[:2] != (self.info.height, self.info.width):

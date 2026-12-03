@@ -1,0 +1,60 @@
+{
+  "relative_to": "timed candidate in primary native replay",
+  "changed_analyzer_python_sha256_lf": {
+    "segment.py": {
+      "timed_candidate_sha256_lf": "5c4eb35566c513d4211117b9aac0eefaf8b6268fc2cee83ee634ab883b1e9873",
+      "final_sha256_lf": "538861ac3c41a609568852649c279e8df93c87fbac60bb135b2f7ddff682e238"
+    }
+  },
+  "entrypoint": "motionspec.analyze(path, start_ms=start_ms, end_ms=end_ms, sheets=False); all remaining options at their defaults",
+  "cases": {
+    "desktop": {
+      "source": {
+        "filename": "录屏-20261107-203048.mp4",
+        "sha256": "a676eb343bd8efe44e6beff94f70d7a7654c6ebddf76f99b50f15da58ee6e80c",
+        "start_ms": 13600,
+        "end_ms": 20800
+      },
+      "frames": 161,
+      "segments": 6,
+      "mask_backend_calls": {
+        "cpp": 470,
+        "numpy": 0
+      },
+      "full_spec_bytes_equal": true,
+      "full_summary_bytes_equal": true
+    },
+    "docs": {
+      "source": {
+        "filename": "docs.webm",
+        "sha256": "be604829487621bc48fc769f6f83dc9a8a08bc079528c605967f5159cbbe65bc",
+        "start_ms": 0,
+        "end_ms": 6400
+      },
+      "frames": 374,
+      "segments": 1,
+      "mask_backend_calls": {
+        "cpp": 1109,
+        "numpy": 0
+      },
+      "full_spec_bytes_equal": true,
+      "full_summary_bytes_equal": true
+    },
+    "review": {
+      "source": {
+        "filename": "review.webm",
+        "sha256": "0a84044b1f9595906d6e0851710a8790fd84c03710281cd41d431d5a051cf56c",
+        "start_ms": 0,
+        "end_ms": 6400
+      },
+      "frames": 380,
+      "segments": 2,
+      "mask_backend_calls": {
+        "cpp": 1127,
+        "numpy": 0
+      },
+      "full_spec_bytes_equal": true,
+      "full_summary_bytes_equal": true
+    }
+  }
+}

@@ -5,10 +5,7 @@ from __future__ import annotations
 import heapq
 from array import array
 from collections import deque
-from contextlib import nullcontext
 from dataclasses import dataclass, field
-from struct import Struct
-from tempfile import TemporaryFile
 
 import cv2
 import numpy as np
@@ -20,8 +17,51 @@ LAG = 6
 QUIET = 4
 GAP = 3
 ACTIVE = 0.02  # A grid cell counts as changed above this fraction of changed pixels.
-_CANDIDATE_RECORD = Struct("<7q2d")
 MAX_CANDIDATE_BYTES = 64 * 1024 * 1024
+
+
+@dataclass(frozen=True)
+class CellFootprint:
+    """One bit per scan cell, starting at the first occupied byte in the grid."""
+    offset: int
+    bits: int
+
+    @classmethod
+    def pack(cls, mask: np.ndarray) -> CellFootprint:
+        packed = np.packbits(mask, bitorder="little").tobytes()
+        local = packed.lstrip(b"\x00")
+        return cls(8 * (len(packed) - len(local)), int.from_bytes(local, "little"))
+
+    def union(self, other: CellFootprint) -> CellFootprint:
+        if self == other:
+            return self
+        start = min(self.offset, other.offset)
+        bits = (self.bits << (self.offset - start)) | (other.bits << (other.offset - start))
+        return CellFootprint(start, bits)
+
+    @property
+    def nbytes(self) -> int:
+        return (self.bits.bit_length() + 7) // 8
+
+    def share(self, roi, size, shape) -> float:
+        """Fraction of grid cells intersecting this element's swept rectangle."""
+        x0, y0, x1, y1 = roi
+        w, h = size
+        rows, cols = shape
+        left, top = x0 * cols // w, y0 * rows // h
+        right, bottom = (x1 * cols + w - 1) // w, (y1 * rows + h - 1) // h
+        width = right - left
+        if width <= 0 or top >= bottom:
+            return 0.0
+        mask = (1 << width) - 1
+        count = 0
+        for row in range(top, bottom):
+            shift = row * cols + left - self.offset
+            if shift >= 0:
+                count += ((self.bits >> shift) & mask).bit_count()
+            elif shift > -width:
+                count += (self.bits & (mask >> -shift)).bit_count()
+        return count / (width * (bottom - top))
 
 
 @dataclass
@@ -31,6 +71,8 @@ class Candidate:
     bbox: tuple[int, int, int, int]
     mass: float
     peak_area: float
+    ambient_mass: float = 0.0  # Changed area observed near a recent ambient run.
+    recent_cells: CellFootprint | None = None
 
 
 @dataclass
@@ -66,6 +108,7 @@ class _Ambient:
         self.frames = np.zeros(shape, np.int64)  # Frames each cell spent in an ambient run.
         self.first_t = np.full(shape, np.inf)
         self.last_seen_t = np.full(shape, -np.inf)
+        self.last_core_t = -np.inf
 
     def push(self, index: int, t: float, grid: np.ndarray) -> None:
         active = grid > ACTIVE
@@ -97,6 +140,7 @@ class _Ambient:
         if ambient_now.any():
             core = ambient_now & (grid > ACTIVE)
             if core.any():
+                self.last_core_t = t
                 self.frames[core] += 1
                 self.first_t[core] = np.minimum(self.first_t[core], t)
                 self.last_seen_t[core] = np.maximum(self.last_seen_t[core], t)
@@ -104,7 +148,11 @@ class _Ambient:
             fringe = (cv2.dilate(ambient_now.astype(np.uint8), self.kernel) > 0) & (grid > ACTIVE)
             grid = grid.copy()
             grid[fringe] = 0.0
-        self.emit(index, grid)
+        # Keep short recurrences near an established run distinguishable from a later
+        # independent UI change at the same coordinates. Use the released frame's time.
+        cutoff = t - self.window_ms
+        recent = self.last_seen_t >= cutoff if self.last_core_t >= cutoff else None
+        self.emit(index, grid, recent)
 
     def finish(self, size: tuple[int, int]) -> list[dict]:
         while self.buffer:
@@ -146,7 +194,6 @@ class _Components:
         grid_size: tuple[int, int],
         min_area: float,
         limit: int,
-        candidate_store=None,
     ):
         self.w, self.h = size
         self.gw, self.gh = grid_size
@@ -155,39 +202,34 @@ class _Components:
         self.last_t = np.full_like(self.last_id, -GAP - 1)
         self.kernel = np.ones((3, 3), np.uint8)
         self.active: dict[int, Candidate] = {}
-        self.best: list[tuple[float, int, Candidate]] = []
+        self.best: list[tuple[bool, float, int, Candidate]] = []
+        self.footprint_bytes = 0
         self.total = 0
         self.next_id = 0
-        self.candidate_store = candidate_store
 
     def _finish(self, cid: int) -> None:
         candidate = self.active.pop(cid)
         self.total += 1
-        if candidate.peak_area < self.min_area or self.limit == 0:
-            return
-        item = (candidate.mass, -cid, candidate)
-        if len(self.best) < self.limit:
-            heapq.heappush(self.best, item)
-        elif item > self.best[0]:
-            heapq.heapreplace(self.best, item)
-        if self.candidate_store is not None:
-            if self.candidate_store.tell() + _CANDIDATE_RECORD.size > MAX_CANDIDATE_BYTES:
-                raise ValueError("candidate storage budget exceeded; select a smaller interval")
-            self.candidate_store.write(_CANDIDATE_RECORD.pack(
-                candidate.first, candidate.last, *candidate.bbox, cid,
-                candidate.mass, candidate.peak_area,
-            ))
+        dropped = candidate
+        if candidate.peak_area >= self.min_area and self.limit:
+            item = (candidate.ambient_mass < 0.5 * candidate.mass, candidate.mass, -cid, candidate)
+            if len(self.best) < self.limit:
+                heapq.heappush(self.best, item)
+                return
+            if item > self.best[0]:
+                dropped = heapq.heapreplace(self.best, item)[-1]
+        if dropped.recent_cells is not None:
+            self.footprint_bytes -= dropped.recent_cells.nbytes
 
-    def _completed(self):
-        if self.candidate_store is None:
-            yield from self.best
-            return
-        self.candidate_store.seek(0)
-        while data := self.candidate_store.read(_CANDIDATE_RECORD.size):
-            first, last, x0, y0, x1, y1, cid, mass, peak = _CANDIDATE_RECORD.unpack(data)
-            yield mass, -cid, Candidate(first, last, (x0, y0, x1, y1), mass, peak)
+    def _add_footprint(self, candidate: Candidate, cells: CellFootprint) -> None:
+        old = candidate.recent_cells
+        merged = old.union(cells) if old is not None else cells
+        self.footprint_bytes += merged.nbytes - (old.nbytes if old is not None else 0)
+        if self.footprint_bytes > MAX_CANDIDATE_BYTES:
+            raise ValueError("candidate footprint budget exceeded; select a smaller interval")
+        candidate.recent_cells = merged
 
-    def add(self, t: int, grid: np.ndarray) -> None:
+    def add(self, t: int, grid: np.ndarray, recent_ambient: np.ndarray | None = None) -> None:
         for cid, candidate in list(self.active.items()):
             if t - candidate.last > GAP:
                 self._finish(cid)
@@ -197,11 +239,22 @@ class _Components:
         count, labels = cv2.connectedComponents(
             cv2.dilate(active, self.kernel), connectivity=8
         )
+        # Only frames with surviving changes inside recent ambient cells need a
+        # footprint. Other frames follow the ordinary component path.
+        ambient_by_label = None
+        footprint = None
+        if recent_ambient is not None and self.limit:
+            overlap = recent_ambient & (active != 0)
+            if overlap.any():
+                ambient_by_label = np.bincount(labels[overlap], weights=grid[overlap], minlength=count)
+                footprint = CellFootprint.pack(recent_ambient)
+        cell_area = (self.w / self.gw) * (self.h / self.gh)
         for label in range(1, count):
             region = labels == label
             core = region & (active != 0)
             ys, xs = np.nonzero(core)
-            area = float(grid[core].sum()) * (self.w / self.gw) * (self.h / self.gh)
+            area = float(grid[core].sum()) * cell_area
+            ambient_area = float(ambient_by_label[label]) * cell_area if ambient_by_label is not None else 0.0
             bbox = (
                 int(xs.min()) * self.w // self.gw,
                 int(ys.min()) * self.h // self.gh,
@@ -216,6 +269,9 @@ class _Components:
                 for other in ids[1:]:
                     merged = self.active.pop(other)
                     self.last_id[self.last_id == other] = cid
+                    if merged.recent_cells is not None:
+                        self.footprint_bytes -= merged.recent_cells.nbytes
+                        self._add_footprint(group, merged.recent_cells)
                     self._merge(
                         group,
                         merged.bbox,
@@ -223,12 +279,15 @@ class _Components:
                         merged.peak_area,
                         merged.first,
                         merged.last,
+                        merged.ambient_mass,
                     )
-                self._merge(group, bbox, area, area, t, t)
+                self._merge(group, bbox, area, area, t, t, ambient_area)
             else:
                 cid = self.next_id
                 self.next_id += 1
-                self.active[cid] = Candidate(t, t, bbox, area, area)
+                group = self.active[cid] = Candidate(t, t, bbox, area, area, ambient_area)
+            if ambient_area > 0 and footprint is not None:
+                self._add_footprint(group, footprint)
             self.last_id[region] = cid
             self.last_t[region] = t
 
@@ -240,6 +299,7 @@ class _Components:
         peak: float,
         first: int,
         last: int,
+        ambient_mass: float,
     ) -> None:
         x0, y0, x1, y1 = group.bbox
         group.bbox = (
@@ -249,29 +309,16 @@ class _Components:
             max(y1, bbox[3]),
         )
         group.mass += mass
+        group.ambient_mass += ambient_mass
         group.peak_area = max(group.peak_area, peak)
         group.first = min(group.first, first)
         group.last = max(group.last, last)
 
-    def finish(self, ambient_cells: np.ndarray | None = None) -> tuple[list[Candidate], int]:
+    def finish(self) -> tuple[list[Candidate], int]:
         for cid in list(self.active):
             self._finish(cid)
-        if ambient_cells is not None and ambient_cells.any():
-            def rank_key(item: tuple[float, int, Candidate]) -> tuple[bool, float, int]:
-                mass, neg_cid, cand = item
-                x1, y1, x2, y2 = cand.bbox
-                part = ambient_cells[
-                    y1 * self.gh // self.h : max(y1 * self.gh // self.h + 1, (y2 * self.gh + self.h - 1) // self.h),
-                    x1 * self.gw // self.w : max(x1 * self.gw // self.w + 1, (x2 * self.gw + self.w - 1) // self.w),
-                ]
-                clean = (float(part.mean()) if part.size else 0.0) < 0.5
-                return (clean, mass, neg_cid)
-
-            top = heapq.nlargest(self.limit, self._completed(), key=rank_key)
-        else:
-            top = heapq.nlargest(self.limit, self.best)
         kept = sorted(
-            (item[2] for item in top),
+            (item[-1] for item in self.best),
             key=lambda c: (c.first, c.bbox[1], c.bbox[0]),
         )
         return kept, self.total - len(kept)
@@ -287,16 +334,6 @@ def scan(
     max_frames: int = 1_000_000,
     ambient_ms: float = 3000.0,
 ) -> Scan:
-    # Ambient classification is only final at EOF. Spill candidates rather than
-    # retaining every completed component in memory or prematurely discarding it.
-    with TemporaryFile(mode="w+b") if ambient_ms > 0 else nullcontext(None) as store:
-        return _scan(source, cell=cell, threshold=threshold, min_area=min_area,
-                     max_segments=max_segments, max_frames=max_frames,
-                     ambient_ms=ambient_ms, candidate_store=store)
-
-
-def _scan(source: FrameSource, *, cell: int, threshold: int, min_area: float,
-          max_segments: int, max_frames: int, ambient_ms: float, candidate_store) -> Scan:
     times = array("d")
     ambient = None
     history: deque[np.ndarray] = deque(maxlen=LAG)
@@ -316,7 +353,7 @@ def _scan(source: FrameSource, *, cell: int, threshold: int, min_area: float,
             h, w = blurred.shape[:2]
             size = (w, h)
             grid_size = ((w + cell - 1) // cell, (h + cell - 1) // cell)
-            groups = _Components(size, grid_size, min_area, max_segments, candidate_store)
+            groups = _Components(size, grid_size, min_area, max_segments)
             if ambient_ms > 0:
                 ambient = _Ambient((grid_size[1], grid_size[0]), ambient_ms, groups.add)
             ref = blurred.copy()
@@ -347,5 +384,5 @@ def _scan(source: FrameSource, *, cell: int, threshold: int, min_area: float,
         history.append(blurred)
     regions = ambient.finish(size) if ambient is not None else []
     cells = ambient.frames > 0 if ambient is not None and regions else None
-    candidates, dropped = groups.finish(cells) if groups is not None else ([], 0)
+    candidates, dropped = groups.finish() if groups is not None else ([], 0)
     return Scan(times, first_id, size, candidates, dropped, regions, cells)

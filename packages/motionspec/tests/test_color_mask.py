@@ -119,6 +119,26 @@ def test_compiled_kernel_matches_both_production_paths(monkeypatch, native_libra
     assert scan_and_settle_outputs() == expected
 
 
+@pytest.mark.parametrize("channels", [1, 3, 4])
+def test_fallback_matches_pixelwise_strict_threshold(monkeypatch, channels):
+    select(monkeypatch, "off", "numpy")
+    for dtype in (np.uint8, np.uint16, np.float32):
+        a = np.full((5, 17, channels), 30, dtype)
+        b = a.copy()
+        for c in range(min(channels, 3)):
+            b[:, 2 * c, c] -= 12
+            b[:, 2 * c + 1, c] += 13
+        if channels == 4:
+            b[:, :, 3] = 255
+        for roi in (np.s_[1:-1, 1:-1], np.s_[::-1, ::2]):
+            first, second = a[roi], b[roi]
+            delta = np.abs(first.astype(float) - second.astype(float))[:, :, :3].max(axis=2)
+            for threshold in (-1, 0, 11.5, np.uint8(12), 13, 255, 256):
+                mask = color_mask.changed_mask(first, second, threshold)
+                np.testing.assert_array_equal(mask, (delta > threshold).astype(np.uint8))
+                assert mask.dtype == np.uint8 and mask.flags.writeable
+
+
 def test_strides_thresholds_and_layout_fallback(monkeypatch, native_library):
     select(monkeypatch, native_library, "cpp")
     rng = np.random.default_rng(108)

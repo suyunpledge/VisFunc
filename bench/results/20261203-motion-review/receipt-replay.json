@@ -1,0 +1,231 @@
+{
+  "source_sha256": "a676eb343bd8efe44e6beff94f70d7a7654c6ebddf76f99b50f15da58ee6e80c",
+  "gap_added_ms": 2000,
+  "quiet_ms": 200,
+  "state_order": [
+    "before",
+    "after"
+  ],
+  "cases": [
+    {
+      "id": "s4",
+      "roi": [
+        1077,
+        1357,
+        1184,
+        1549
+      ],
+      "resume": [
+        {
+          "resume_src_ms": 18200,
+          "reference_change_on_resume": true,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2100.0,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 2100.0,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18233,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2133.333,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 100.0,
+              "quiet_for_ms": 33.333,
+              "change_on_resume": false
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18300,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2200.0,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 100.0,
+              "quiet_for_ms": 66.667,
+              "change_on_resume": false
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18333,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2233.333,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 100.0,
+              "quiet_for_ms": 166.667,
+              "change_on_resume": false
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18367,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2266.667,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 100.0,
+              "quiet_for_ms": 166.667,
+              "change_on_resume": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "roi": [
+        1248,
+        1440,
+        1568,
+        1592
+      ],
+      "resume": [
+        {
+          "resume_src_ms": 18467,
+          "reference_change_on_resume": true,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2166.667,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 2166.667,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18500,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2200.0,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 166.667,
+              "quiet_for_ms": 66.667,
+              "change_on_resume": false
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18533,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2233.333,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 166.667,
+              "quiet_for_ms": 66.667,
+              "change_on_resume": false
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18567,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2266.667,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 166.667,
+              "quiet_for_ms": 100.0,
+              "change_on_resume": false
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18600,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2300.0,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 166.667,
+              "quiet_for_ms": 133.333,
+              "change_on_resume": false
+            }
+          ]
+        },
+        {
+          "resume_src_ms": 18633,
+          "reference_change_on_resume": false,
+          "states": [
+            {
+              "decided": null,
+              "last_change_ms": 2333.333,
+              "quiet_for_ms": 0.0,
+              "change_on_resume": true
+            },
+            {
+              "decided": null,
+              "last_change_ms": 166.667,
+              "quiet_for_ms": 166.667,
+              "change_on_resume": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
