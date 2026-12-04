@@ -17,7 +17,9 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[2]
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc")
 LAUNCH_FILES = ("Start.cmd", "MotionSpec.cmd", "launch.py", "allowed-windows.txt", "README.zh.md",
-                "Connect-Tianshu.cmd", "connect_tianshu.py")
+                "Connect-Tianshu.cmd", "connect_tianshu.py", "connect_harnesses.py",
+                "connect_profile_harnesses.py", "connect_revon.py", "langgraph_visfunc.py",
+                "visfunc-observe/SKILL.md", "harnesses.zh.md", "Start-RevonScreen.ps1")
 # What each profile installs. "desktop" is the desktop agent and the image API without the
 # local detectors (torch, ultralytics, ONNX person model), Qt or FFmpeg: about a third the size.
 PROFILES = {
@@ -207,6 +209,7 @@ def build(args):
             if path.is_dir():
                 shutil.rmtree(path)
     for filename in LAUNCH_FILES:
+        (root / filename).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(PROJECT / "deployment" / "windows" / filename, root / filename)
     config = (source / ".env.example").read_text(encoding="utf-8")
     config = config.replace("SVSG_DETECTOR=disabled", "SVSG_DETECTOR=functions").replace(

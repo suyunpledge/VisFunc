@@ -40,6 +40,23 @@ def test_config_path_windows_default(tmp_path):
     assert tc.resolve_config_path(env, "win32") == tmp_path / "Local" / ".rivet" / "config.json"
 
 
+def test_installed_desktop_data_and_explicit_override(tmp_path):
+    desktop = tmp_path / "Tianshu"
+    config = desktop / "TianshuData" / ".rivet" / "config.json"
+    config.parent.mkdir(parents=True)
+    config.touch()
+    env = {"LOCALAPPDATA": str(tmp_path), "APPDATA": str(tmp_path / "Roaming")}
+    assert tc.resolve_config_path(env, "win32") == tmp_path / ".rivet" / "config.json"
+    (desktop / "tianshu-desktop.exe").touch()
+    assert tc.resolve_config_path(env, "win32") == config
+    standard = tmp_path / ".rivet" / "config.json"
+    standard.parent.mkdir()
+    standard.touch()
+    assert tc.resolve_config_path(env, "win32") == standard
+    env["RIVET_HOME"] = str(tmp_path / "other")
+    assert tc.resolve_config_path(env, "win32") == tmp_path / "other" / "config.json"
+
+
 def test_config_path_posix_default(tmp_path):
     env = {"HOME": str(tmp_path)}
     assert tc.resolve_config_path(env, "linux") == tmp_path / ".rivet" / "config.json"

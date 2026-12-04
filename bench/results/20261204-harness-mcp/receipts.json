@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-04",
+  "platform": "Windows x64 interactive desktop",
+  "target_count": 37,
+  "probe": {
+    "tool": "wait_for_settle",
+    "region": [
+      0,
+      0,
+      16,
+      16
+    ],
+    "expect_change_ms": 0,
+    "timeout_ms": 800
+  },
+  "targets": {
+    "antigravity": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "autoclaw-2": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "MCPorter skill command",
+      "host_evidence": "AutoClaw My Skills showed local visfunc-observe enabled after native folder import"
+    },
+    "cherry": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed import; checked native GUI separately",
+      "host_evidence": "Cherry native server detail, connected and 6 tools"
+    },
+    "claude-code": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "claude mcp get"
+    },
+    "cline": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "codebuddy": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "codely": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "codely mcp list"
+    },
+    "codex": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "copilot": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "cursor": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "deepseek": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "devin-cascade": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "docker-agent": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "docker agent debug toolsets, six names"
+    },
+    "droid": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "droid mcp list"
+    },
+    "hermes": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "hermes mcp test"
+    },
+    "kilo": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "kilo mcp list"
+    },
+    "kimi-code": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "kiro": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "langgraph": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "compiled LangGraph with ToolNode and MCP session"
+    },
+    "minimax-code": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "openclaw": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "openclaw mcp probe"
+    },
+    "opencode": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "opencode mcp list"
+    },
+    "openhands": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "pi": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command",
+      "host_evidence": "pi-mcp-adapter doctor"
+    },
+    "qoder": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "qoder-cn-ide": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "revon": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "Revon McpHttp.invoke, fresh process using saved catalogue and credentials"
+    },
+    "stepclaw": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "bundled skill's mcporter call in each configured workspace",
+      "workspaces": {
+        "main": "unchanged",
+        "main-2": "unchanged",
+        "main-3": "unchanged",
+        "main-4": "unchanged",
+        "main-5": "unchanged"
+      }
+    },
+    "stepcode": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "tianshu": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "trae-cn": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "trae-solo": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "trae-solo-cn": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "vscode": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "workbuddy": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "workbuddy-ai": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    },
+    "zcode": {
+      "tools": 6,
+      "state": "unchanged",
+      "observation_via": "replayed registered stdio command"
+    }
+  },
+  "excluded_by_user": [
+    "Kimi desktop (separate from Kimi Code)"
+  ]
+}

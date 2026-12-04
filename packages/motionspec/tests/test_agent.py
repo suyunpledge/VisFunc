@@ -852,10 +852,12 @@ def test_tool_calls_are_logged_without_arguments(tmp_path):
     assert "secret value" not in path.read_text(encoding="utf-8")
 
 
-def test_http_requires_a_token_unless_explicitly_waived(capsys, monkeypatch):
+def test_http_requires_a_token_unless_explicitly_waived(capsys, monkeypatch, tmp_path):
     from motionspec.cli import main
 
     monkeypatch.delenv("VISFUNC_MCP_TOKEN", raising=False)
+    monkeypatch.setenv("VISFUNC_MCP_TOKEN_FILE", str(tmp_path / "missing-token"))
+    monkeypatch.setattr("motionspec.agent.serve_http", lambda *a, **kw: pytest.fail("unexpected HTTP startup"))
 
     with pytest.raises(SystemExit) as stop:
         main(["agent-mcp", "--http", "127.0.0.1:1"])
@@ -863,13 +865,16 @@ def test_http_requires_a_token_unless_explicitly_waived(capsys, monkeypatch):
     assert "VISFUNC_MCP_TOKEN" in capsys.readouterr().err
 
 
-def test_http_refusals_reach_the_client_as_status_codes():
+def test_http_refusals_reach_the_client_as_status_codes(monkeypatch):
     import json
     import threading
     import urllib.error
     import urllib.request
 
     from motionspec.agent import serve_http
+
+    # pythonw.exe runs the desktop HTTP connector with no attached console.
+    monkeypatch.setattr("sys.stderr", None)
 
     started = threading.Event()
     holder = {}

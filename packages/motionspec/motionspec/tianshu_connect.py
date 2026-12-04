@@ -66,7 +66,13 @@ def _home(env: dict) -> Path:
 def _default_rivet_home(env: dict, platform: str) -> Path:
     if platform == "win32":
         local = env.get("LOCALAPPDATA") or str(_home(env) / "AppData" / "Local")
-        return Path(local) / ".rivet"
+        desktop = Path(local) / "Tianshu"
+        portable = desktop / "TianshuData" / ".rivet"
+        default = Path(local) / ".rivet"
+        if (not (default / "config.json").is_file() and (desktop / "tianshu-desktop.exe").is_file()
+                and (portable / "config.json").is_file()):
+            return portable
+        return default
     return _home(env) / ".rivet"
 
 

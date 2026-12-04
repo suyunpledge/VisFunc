@@ -1949,7 +1949,8 @@ def serve_http(
         protocol_version = "HTTP/1.1"
 
         def log_message(self, fmt, *args):  # keep stdout clean; one line per request on stderr
-            sys.stderr.write("agent-mcp " + fmt % args + "\n")
+            if sys.stderr is not None:
+                sys.stderr.write("agent-mcp " + fmt % args + "\n")
 
         def _reply(self, status: int, body: dict | None = None, headers: dict | None = None):
             data = b"" if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -2082,7 +2083,8 @@ def serve_http(
     httpd = PoolServer((host, port), Handler)
     if ready is not None:
         ready(httpd)
-    sys.stderr.write(f"agent-mcp listening on http://{host}:{httpd.server_port}/mcp\n")
+    if sys.stderr is not None:
+        sys.stderr.write(f"agent-mcp listening on http://{host}:{httpd.server_port}/mcp\n")
     if log is not None:
         log(
             {

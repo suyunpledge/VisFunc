@@ -1,5 +1,7 @@
 # VisFunc · Windows x64 一键部署
 
+要把屏幕观测工具接入本机 Agent，可按 [Windows MCP 宿主适配指南](harnesses.zh.md) 选择客户端、登记服务并检查实际调用回执。
+
 有两种成品包（加固内容与实测见 [生产加固记录](../../docs/agent-production-20261123.md)）：
 
 | 包 | 内容 | 适合 |

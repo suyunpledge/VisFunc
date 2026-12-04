@@ -133,6 +133,8 @@ python -m motionspec query slide-functions/functions.json query.json
 
 ## 桌面与图像工具
 
+在 Windows Agent 中接入屏幕观测服务，可按宿主选择 stdio、本机 HTTP 或技能桥接。[按客户端配置](deployment/windows/harnesses.zh.md) · [本机 37 个接入目标的验收记录](bench/results/20261204-harness-mcp/README.md)
+
 动效扫描器和屏幕稳定检测可共用 C++ 颜色变化掩码。原生库加载失败时，两条路径自动回退。[构建与启用](packages/motionspec/README.zh.md#可选-c-颜色掩码) · [60 fps 正式路径实测](bench/results/20261128-native-color-mask/report.md)
 
 Windows x64 用户可解压部署包并双击 `Start.cmd`，启动图片 API 和桌面 MCP 服务。[部署说明](deployment/windows/README.zh.md) · [生产加固与实测](docs/agent-production-20261123.md)
