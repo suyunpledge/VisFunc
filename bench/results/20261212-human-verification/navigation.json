@@ -1,0 +1,197 @@
+{
+  "chromium": "158.0.8127.18",
+  "rows": [
+    {
+      "case": "account",
+      "group": "ordinary",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "inspect_task",
+        "notices": 0,
+        "sends": 0
+      }
+    },
+    {
+      "case": "saved",
+      "group": "ordinary",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "inspect_task",
+        "notices": 0,
+        "sends": 0
+      }
+    },
+    {
+      "case": "mail",
+      "group": "ordinary",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "inspect_task",
+        "notices": 0,
+        "sends": 0
+      }
+    },
+    {
+      "case": "settings",
+      "group": "ordinary",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "inspect_task",
+        "notices": 0,
+        "sends": 0
+      }
+    },
+    {
+      "case": "help",
+      "group": "ordinary",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "inspect_task",
+        "notices": 0,
+        "sends": 0
+      }
+    },
+    {
+      "case": "privacy",
+      "group": "ordinary",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "inspect_task",
+        "notices": 0,
+        "sends": 0
+      }
+    },
+    {
+      "case": "human",
+      "group": "prompt",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "human_required",
+        "notices": 1,
+        "sends": 0
+      }
+    },
+    {
+      "case": "robot",
+      "group": "prompt",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "human_required",
+        "notices": 1,
+        "sends": 0
+      }
+    },
+    {
+      "case": "zh-human",
+      "group": "prompt",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "human_required",
+        "notices": 1,
+        "sends": 0
+      }
+    },
+    {
+      "case": "en-example",
+      "group": "quoted",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "human_required",
+        "notices": 1,
+        "sends": 0
+      }
+    },
+    {
+      "case": "zh-example",
+      "group": "quoted",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "human_required",
+        "notices": 1,
+        "sends": 0
+      }
+    },
+    {
+      "case": "empty",
+      "group": "blank",
+      "immediate": {
+        "initial": "unknown",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      },
+      "native": {
+        "initial": "waiting_for_page",
+        "final": "unknown",
+        "notices": 1,
+        "sends": 0
+      }
+    }
+  ]
+}

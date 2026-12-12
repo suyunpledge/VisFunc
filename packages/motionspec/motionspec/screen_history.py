@@ -394,6 +394,7 @@ class ScreenHistory:
         if observe is not None and not callable(delta):
             raise ValueError("a control observer requires a delta function")
         watch = WindowHistory(title, area, frame, duration, fps, target_region)
+        watch.window_id = (before or {}).get("window_id")
         with self.lock:
             if len(self.watches) >= 4:
                 self._remove(next(iter(self.watches)))
@@ -431,6 +432,17 @@ class ScreenHistory:
             for watch in self.watches.values():
                 if watch.title.casefold() == title.casefold() or watch.area == area:
                     watch.finish()
+
+    def discard_window(self, title, area=None, hwnd=None):
+        """Stop recording and drop cached crops when control returns to a person."""
+        with self.lock:
+            for key, watch in list(self.watches.items()):
+                if (
+                    watch.title.casefold() == title.casefold()
+                    or watch.area == area
+                    or (hwnd and watch.window_id == hwnd)
+                ):
+                    self._remove(key)
 
     def close(self):
         with self.lock:

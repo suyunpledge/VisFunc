@@ -17,7 +17,7 @@
 
 只接天枢（Tianshu Harness）时不需要 Start.cmd：双击包目录里的 **`Connect-Tianshu.cmd`**，它会用随包运行时完成登记 + 启动 + 验证——把屏幕 MCP 服务写进天枢用户配置（`mcp.servers.visfunc`，含逐工具审批策略）、生成令牌、后台拉起服务并等到真实 MCP 握手成功。随后在天枢会话里运行 `/mcp`，首次连接批准 `visfunc` 即可使用屏幕工具。
 
-- 允许点击的窗口同样写在 `allowed-windows.txt`（每行一条，重新运行 Connect-Tianshu 生效）；不写则只有 7 个只读工具，写了才有全部 11 个。
+- 允许点击的窗口同样写在 `allowed-windows.txt`（每行一条，重新运行 Connect-Tianshu 生效）。默认提供 8 个只读工具，包括检查人机验证提示的 `check_human_verification`。指定允许操作的窗口后增加 4 个动作工具。
 - 管理命令：`Connect-Tianshu.cmd --check`（审计配置 + 真握手验证）、`--stop`（停止服务）、`--remove`（从天枢配置移除）。
 - 令牌、pid 与回执都在包目录 `data\` 下，服务日志在 `data\mcp-server.log`。
 - **不要与 Start.cmd 同时跑在同一个端口**：两者默认都占用 8765。`--start` 探测到端口上已有令牌不同的服务时会拒绝并提示。

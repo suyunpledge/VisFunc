@@ -38,6 +38,16 @@ from .action_safety import (
     ConfirmationRequired,
     mcp_report,
 )
+from .human_verification import (
+    HANDOFF_NOTICE,
+    HumanVerificationRequired,
+    VerificationHold,
+    from_controls,
+    from_lines,
+)
+from .human_verification import (
+    status as verification_status,
+)
 from .screen_history import ScreenHistory
 from .settle import SettleWatcher, _finite, capture_screen
 
@@ -351,6 +361,7 @@ class ScreenAgent:
         self._process_name = process_name
         self._desktop = desktop
         self._state_lock = threading.RLock()  # streams, watchers and armed baselines
+        self._verification_holds: dict[int | str, VerificationHold] = {}
         self._armed_areas: set = set()
         self.max_wait_ms = max_wait_ms
         self.images = images
@@ -422,6 +433,7 @@ class ScreenAgent:
                 stream.close()
             self.streams.clear()
             self.watchers.clear()
+            self._verification_holds.clear()
 
     # -- production guards --------------------------------------------------------------------
     def desktop_state(self) -> str:
@@ -480,11 +492,160 @@ class ScreenAgent:
         shown = f" ({program})" if program else ""
         raise PermissionError(f"window {actual!r}{shown} is not in the allowed list")
 
+    def _pending_verification(self, title, hwnd):
+        with self._state_lock:
+            held = self._verification_holds.get(hwnd)
+            if held is not None:
+                return held
+            key = (title or "").casefold()
+            return next(
+                (h for h in self._verification_holds.values() if key and h.title == key), None
+            )
+
+    def _held_read(self, title):
+        """Do not publish desktop observations during manual interaction."""
+        with self._state_lock:
+            if not self._verification_holds:
+                return None
+            if not title:
+                # A desktop or region capture may include any held window.
+                return next(iter(self._verification_holds.values()))
+            held = self._pending_verification(title, None)
+            if held:
+                return held
+        try:
+            # A page title can change without changing the native window.
+            hwnd, _ = self.locate_ocr_window(title)
+        except (ValueError, OSError, ImportError):
+            return None
+        return self._pending_verification(title, hwnd)
+
+    def _pause_verification(self, title, hwnd, source, area=None):
+        # Keys are local HWNDs. Retain the title filter for a missing or replaced
+        # window, never any observed challenge text or answer.
+        key = (title or "").casefold()
+        with self._state_lock:
+            old = self._verification_holds.get(hwnd or key)
+            if hwnd and key:
+                unbound = self._verification_holds.pop(key, None)
+                if unbound and unbound.source == "ocr":
+                    source = "ocr"
+            if old and old.source == "ocr":
+                source = "ocr"  # an accessibility-only read cannot clear an OCR hold
+            if hwnd or key:
+                self._verification_holds[hwnd or key] = VerificationHold(key, source, hwnd)
+            self.last_controls.pop(key, None)
+            if area:
+                self._armed_areas.discard(area)
+                self.watchers.pop(area, None)
+        self.history.discard_window(title or "", area, hwnd)
+        return verification_status("required", source, hwnd)
+
+    def _guard_input(self, title, hwnd, controls, area=None):
+        if from_controls(controls):
+            raise HumanVerificationRequired(
+                self._pause_verification(title, hwnd, "ui_automation", area)
+            )
+        held = self._pending_verification(title, hwnd)
+        if held:
+            raise HumanVerificationRequired(held.report())
+
+    def check_human_verification(
+        self, *, window_title: str, expected_window_id: int | None = None, use_ocr: bool = True
+    ) -> dict:
+        """Return a prompt observation only. Never click, answer, or assert site acceptance."""
+        self.require_desktop()
+        if not window_title.strip() or type(use_ocr) is not bool:
+            raise ValueError("a named window and boolean use_ocr are required")
+        if expected_window_id is not None and (
+            type(expected_window_id) is not int or expected_window_id <= 0
+        ):
+            raise ValueError("expected_window_id must be a positive integer")
+        unknown = verification_status("unknown", "unavailable")
+        try:
+            try:
+                listed = self._list_elements(title=window_title)
+            except (OSError, ImportError, ValueError):
+                # OCR can still request a handoff when UIA is unavailable.
+                # It cannot establish clearance without an independent window check.
+                if use_ocr and window_title.casefold() not in self.blocked:
+                    observed, _ = self.locate_ocr_window(window_title)
+                    if observed and expected_window_id in (None, observed):
+                        text = self.read_screen_text(window_title=window_title)
+                        if text.get("human_verification", {}).get("window_id") == observed:
+                            return text
+                return unknown
+            window = listed.get("window") or {}
+            hwnd = window.get("window_id")
+            if not hwnd or (expected_window_id is not None and expected_window_id != hwnd):
+                return unknown
+            area = tuple(window.get("bbox_px") or ())
+            held = self._pending_verification(window_title, hwnd)
+            if held and held.window_id not in (None, hwnd):
+                return unknown
+            controls = listed["elements"]
+            if from_controls(controls):
+                return self._pause_verification(window_title, hwnd, "ui_automation", area)
+            if held and (expected_window_id != hwnd or (held.source == "ocr" and not use_ocr)):
+                return unknown
+            source = "ui_automation"
+            if use_ocr:
+                if window_title.casefold() in self.blocked:
+                    return unknown
+                text = self.read_screen_text(window_title=window_title)
+                if "human_verification" in text:
+                    return text if text["human_verification"].get("window_id") == hwnd else unknown
+                if text.get("read_receipt", {}).get("window_id") != hwnd:
+                    return unknown
+                if not any(
+                    line.get("text", "").strip() and not line.get("low_confidence")
+                    for line in text["lines"]
+                ):
+                    return unknown
+                source = "ui_automation_and_ocr"
+            # A title is not a stable identity. Re-read after slow OCR and never
+            # treat an empty, inaccessible or truncated control tree as clearance.
+            final = self._list_elements(title=window_title)
+            current = final.get("window") or {}
+            if any(current.get(k) != window.get(k) for k in ("window_id", "process_id", "bbox_px")):
+                return unknown
+            if from_controls(final["elements"]):
+                return self._pause_verification(window_title, hwnd, "ui_automation", area)
+            if final.get("truncated") or listed.get("truncated"):
+                return unknown
+            if not use_ocr and not any(
+                e.get("name")
+                and (e.get("control_type") or "").casefold()
+                in ("text", "button", "checkbox", "hyperlink")
+                for e in final["elements"]
+            ):
+                return unknown
+        except Exception:  # A failed sensor cannot authorize continued input.
+            return unknown
+        with self._state_lock:
+            if self._pending_verification(window_title, hwnd) is not held:
+                return unknown
+            if held:
+                self._verification_holds.pop(held.window_id or held.title, None)
+        return {
+            **verification_status("not_detected", source, hwnd),
+            "read_receipt": {"window_id": hwnd, "observation_id": uuid4().hex},
+        }
+
     def watch_screen_changes(self, *, window_title: str) -> dict:
         if not self.history_seconds or not window_title.strip():
             raise ValueError("screen history requires an enabled recorder and a window title")
         area = self.resolve_region(None, window_title)
         before = self._top_window(window_title)
+        try:
+            self._guard_input(
+                window_title,
+                (before or {}).get("window_id"),
+                (before or {}).get("controls", []),
+                area,
+            )
+        except HumanVerificationRequired as exc:
+            return exc.report
         try:
             frame = None if window_title.casefold() in self.blocked else self.grab(area)
         except Exception:
@@ -496,6 +657,15 @@ class ScreenAgent:
     def _start_history(self, window_title, area, frame, before, target_region=None):
         from svsg.recognition.ui_elements import release_thread_client
 
+        def observe():
+            current = self._top_window(window_title)
+            if current and from_controls(current.get("controls", [])):
+                self._pause_verification(
+                    window_title, current.get("window_id"), "ui_automation", area
+                )
+                return None
+            return current
+
         return self.history.start(
             window_title,
             area,
@@ -504,7 +674,7 @@ class ScreenAgent:
             min(8.0, self.max_fps),
             self.capture,
             self.locate_window,
-            observe=lambda: self._top_window(window_title),
+            observe=observe,
             before=before,
             delta=_ui_delta,
             cleanup=release_thread_client,
@@ -558,6 +728,10 @@ class ScreenAgent:
             )
             settle.update(baseline=baseline, source="ui_automation", note=BLOCKED_NOTE)
             if top:
+                if from_controls(top["controls"]):
+                    return self._pause_verification(
+                        window_title, top.get("window_id"), "ui_automation"
+                    )
                 self.last_controls[key] = top
                 settle["controls_changed"] = _control_changes(
                     before["controls"] if before else [], top["controls"]
@@ -566,7 +740,7 @@ class ScreenAgent:
                     settle["window"] = _window_summary(top)
             return settle
         area = self.resolve_region(region, window_title)
-        return self._settle(
+        settled = self._settle(
             area,
             quiet_ms=quiet_ms,
             expect_change_ms=expect_change_ms,
@@ -574,6 +748,10 @@ class ScreenAgent:
             ambient_ms=ambient_ms,
             read_text=read_text,
         )
+        if from_lines(settled.get("text")):
+            top = self._top_window(window_title) if window_title else None
+            return self._pause_verification(window_title, (top or {}).get("window_id"), "ocr", area)
+        return settled
 
     def _watcher(self, area: Box | None, ambient_ms: float, waits: dict) -> tuple[Any, bool]:
         with self._state_lock:
@@ -666,6 +844,10 @@ class ScreenAgent:
         if window and self.locate_ocr_window(window_title) != window:
             raise ValueError("window changed during OCR capture; request a fresh read")
         result = self.reader.read(frame)
+        if from_lines(result["lines"]):
+            return self._pause_verification(
+                window_title, window[0] if window else None, "ocr", window[1] if window else area
+            )
         dx, dy = (area[0], area[1]) if area else (0, 0)
         out = {
             "area_px": list(area) if area else None,
@@ -681,6 +863,13 @@ class ScreenAgent:
     def list_ui_elements(self, *, window_title: str | None = None) -> dict:
         result = self._list_elements(title=window_title)
         window = result.get("window") or {}
+        if from_controls(result["elements"]):
+            return self._pause_verification(
+                window_title,
+                window.get("window_id"),
+                "ui_automation",
+                tuple(window.get("bbox_px") or ()),
+            )
         elements = _without_caption(result["elements"], window.get("bbox_px"))
         out = {
             "window": window,
@@ -707,8 +896,16 @@ class ScreenAgent:
 
         targets: list[dict] = []
         notes: list[str] = []
+        window = {}
         try:
             elements = self._list_elements(title=window_title)
+            window = elements.get("window") or {}
+            self._guard_input(
+                window_title,
+                window.get("window_id"),
+                elements["elements"],
+                tuple(window.get("bbox_px") or ()),
+            )
             for e in find_element(elements, query, exact=exact)[:5]:
                 targets.append(
                     {
@@ -721,11 +918,18 @@ class ScreenAgent:
                         "center_px": e["center_px"],
                     }
                 )
+        except HumanVerificationRequired as exc:
+            return {**exc.report, "targets": []}
         except (OSError, ValueError, ImportError) as exc:
             notes.append(f"ui_automation unavailable: {exc}")
         if use_ocr and not any(t["source"] == "ui_automation" and t["enabled"] for t in targets):
             area = self.resolve_region(None, window_title) if window_title else None
             text = self.reader.read(self.grab(area))
+            if from_lines(text["lines"]):
+                return {
+                    **self._pause_verification(window_title, window.get("window_id"), "ocr", area),
+                    "targets": [],
+                }
             dx, dy = (area[0], area[1]) if area else (0, 0)
             for hit in find_text(text, query, exact=exact)[:5]:
                 hit = _offset(hit, dx, dy)
@@ -779,7 +983,14 @@ class ScreenAgent:
                     unidentified=not target.get("name"),
                 )
 
-            return ui_elements.perform(query, action, hwnd=hwnd, before_click=check, **kw)
+            return ui_elements.perform(
+                query,
+                action,
+                hwnd=hwnd,
+                before_click=check,
+                before_action=lambda items: self._guard_input(window_title, hwnd, items),
+                **kw,
+            )
 
         return self._with_effect(
             window_title,
@@ -869,6 +1080,8 @@ class ScreenAgent:
         for _ in range(2):
             view = frame[interior, interior]
             reading = self.reader.read(view)
+            if from_lines(reading["lines"]):
+                raise HumanVerificationRequired(self._pause_verification(title, hwnd, "ocr", area))
             if point is None:
                 hits = find_text(reading, label, exact=True)
             else:
@@ -910,7 +1123,9 @@ class ScreenAgent:
     def _controls_at(self, window_title, point):
         from svsg.recognition.ui_elements import INTERACTIVE
 
-        controls = (self._top_window(window_title) or {}).get("controls", [])
+        window = self._top_window(window_title) or {}
+        controls = window.get("controls", [])
+        self._guard_input(window_title, window.get("window_id"), controls)
         x, y = point
         return [
             c
@@ -937,6 +1152,9 @@ class ScreenAgent:
         """Baseline, act, wait until the window is still, and report what the action did."""
         from svsg.recognition import ui_elements
 
+        held = self._held_read(window_title)
+        if held:
+            return {"execution_state": "not_started", **held.report()}
         try:
             if activating:
                 self.click_policy.check(confirm_destructive, label)
@@ -946,6 +1164,7 @@ class ScreenAgent:
             area = self.resolve_region(None, window_title)
             before = self._top_window(window_title)
             expected_hwnd = (before or {}).get("window_id")
+            self._guard_input(window_title, expected_hwnd, (before or {}).get("controls", []), area)
             if (visible_text or point) and expected_hwnd is None and self._click is None:
                 expected_hwnd = ui_elements.find_window(window_title)
             blocked = window_title.casefold() in self.blocked
@@ -959,6 +1178,8 @@ class ScreenAgent:
                 baseline = self._mark_baseline(area, sample)
             else:
                 baseline = None if blocked else self._mark_baseline(area)
+        except HumanVerificationRequired as exc:
+            return {"execution_state": "not_started", **exc.report}
         except Exception as exc:
             if not visible_text:
                 raise
@@ -988,6 +1209,8 @@ class ScreenAgent:
                         match, sample = self._text_point(
                             window_title, None, area, expected_hwnd, point=point
                         )
+                    except HumanVerificationRequired:
+                        raise
                     except Exception as exc:  # The point has no independently identified label.
                         raise ConfirmationRequired from exc
                     baseline = self._mark_baseline(area, sample)
@@ -1022,6 +1245,10 @@ class ScreenAgent:
                 outcome = self._dispatch_point(window_title, *point, expected_hwnd=expected_hwnd)
             else:
                 outcome = do(expected_hwnd)
+        except HumanVerificationRequired as exc:
+            with self._state_lock:
+                self._armed_areas.discard(area)
+            return {"execution_state": "not_started", **exc.report}
         except ConfirmationRequired:
             with self._state_lock:
                 self._armed_areas.discard(area)
@@ -1113,6 +1340,32 @@ class ScreenAgent:
                     "next_step",
                     "Inspect the current state. Do not repeat this click based on the post-check.",
                 )
+        # The action may have opened a verification page. Its dispatch state remains
+        # authoritative even if the screenshot or OCR failed. Drop all captured evidence.
+        if top is None and report["observation_state"] == "failed":
+            try:
+                top = self._top_window(window_title)
+            except Exception:
+                pass
+        hwnd = (top or {}).get("window_id") or expected_hwnd
+        if from_controls((top or {}).get("controls", [])):
+            report.update(self._pause_verification(window_title, hwnd, "ui_automation", area))
+        held = self._pending_verification(window_title, hwnd)
+        if held:
+            report.update(held.report())
+        if "human_verification" in report:
+            for key in (
+                "screen_history",
+                "controls_changed",
+                "new_top_window",
+                "element_after",
+                "observation_error",
+            ):
+                report.pop(key, None)
+            report.get("operation_marker", {}).pop("pre_action_png", None)
+            report["screen"] = {"state": "human_verification"}
+            if "post_check" in report:
+                report["post_check"] = "unknown"
         return report
 
     @staticmethod
@@ -1187,6 +1440,12 @@ class ScreenAgent:
                 read_text=True,
             )
             top = self._top_window(window_title)
+        if from_lines(settle.get("text")):
+            hwnd = (top or before or {}).get("window_id")
+            report.update(self._pause_verification(window_title, hwnd, "ocr", area))
+            report["observation_state"] = "observed"
+            report["screen"] = {"state": "human_verification"}
+            return top
         report["screen"] = {
             "state": settle["state"],
             "settled_after_ms": settle["elapsed_ms"],
@@ -1353,6 +1612,22 @@ _REGION = {
 }
 _WINDOW = {"type": "string", "description": "visible window title substring"}
 TOOLS = [
+    {
+        "name": "check_human_verification",
+        "description": "Read one window for an active human verification prompt. "
+        "Pause for the user on required or unknown. After manual handback, recheck with "
+        "expected_window_id. A missing prompt is not proof of success. No input is sent.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "window_title": _WINDOW,
+                "expected_window_id": {"type": "integer", "minimum": 1},
+                "use_ocr": {"type": "boolean", "default": True},
+            },
+            "required": ["window_title"],
+            "additionalProperties": False,
+        },
+    },
     {
         "name": "wait_for_settle",
         "description": (
@@ -1611,6 +1886,17 @@ class McpServer:
         self.receipts.close()
 
     def call(self, name: str, args: dict) -> list[dict]:
+        if name in (
+            "screenshot",
+            "watch_screen_changes",
+            "list_ui_elements",
+            "read_screen_text",
+            "find_on_screen",
+            "wait_for_settle",
+        ) and isinstance(self.agent, ScreenAgent):
+            held = self.agent._held_read(args.get("window_title"))
+            if held:
+                return [{"type": "text", "text": json.dumps(mcp_report(held.report()))}]
         if name == "screenshot":
             info, png = self.agent.screenshot(**args)
             return [
@@ -1623,6 +1909,7 @@ class McpServer:
                 },
             ]
         method = {
+            "check_human_verification": self.agent.check_human_verification,
             "wait_for_settle": self.agent.wait_for_settle,
             "find_on_screen": self.agent.find_on_screen,
             "read_screen_text": self.agent.read_screen_text,
@@ -1700,6 +1987,7 @@ class McpServer:
                 "execution_state",
                 "action_window_id",
                 "observation_state",
+                "human_verification",
                 "confirmation_required",
                 "post_check",
                 "post_check_region_px",
@@ -1733,7 +2021,9 @@ class McpServer:
                 + "\n"
                 + TRUST_NOTICE
                 + " "
-                + CONFIRM_NOTICE,
+                + CONFIRM_NOTICE
+                + " "
+                + HANDOFF_NOTICE,
             }
         elif method == "ping":
             result = {}

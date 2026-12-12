@@ -76,6 +76,7 @@ _STATUS = frozenset(
 """.split()
 )
 _NESTED = {
+    "human_verification": {"state", "source", "window_id"},
     "read_receipt": {"window_id", "observation_id"},
     "screen": {"state", "source", "settled_after_ms", "changed_regions"},
     "screen_history": {"state", "history_id", "sample_hz", "duration_s", "tool"},

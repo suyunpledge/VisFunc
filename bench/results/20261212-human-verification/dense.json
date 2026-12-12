@@ -1,0 +1,133 @@
+{
+  "dense": {
+    "chromium": "158.0.8127.18",
+    "samples": [
+      {
+        "case": "en-short",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "en-human",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "en-wrap",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "en-traffic",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "en-context",
+        "expected": "required",
+        "state": "not_detected"
+      },
+      {
+        "case": "en-variant",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-short",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-human",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-wrap",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-traffic",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-context",
+        "expected": "required",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-traditional",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "en-quoted",
+        "expected": "not_detected",
+        "state": "required"
+      },
+      {
+        "case": "en-term",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "en-past",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "en-code",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "en-hr",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "en-statistics",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-quoted",
+        "expected": "not_detected",
+        "state": "required"
+      },
+      {
+        "case": "zh-settings",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-past",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-sms",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-info",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-statistics",
+        "expected": "not_detected",
+        "state": "not_detected"
+      }
+    ],
+    "outcomes": {
+      "required/required": 10,
+      "required/not_detected": 2,
+      "not_detected/required": 2,
+      "not_detected/not_detected": 10
+    }
+  }
+}

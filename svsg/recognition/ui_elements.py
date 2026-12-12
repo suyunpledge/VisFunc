@@ -499,6 +499,7 @@ def perform(
     control_type: str | None = None,
     element_ref: str | None = None,
     before_click=None,
+    before_action=None,
 ) -> dict:
     """Act on the best element matching `query` through UI Automation patterns.
 
@@ -520,7 +521,10 @@ def perform(
         item = _describe(element)
         if item is not None:
             pairs.append((item, element))
-    target = _action_target([item for item, _ in pairs], query, action, control_type, element_ref)
+    items = [item for item, _ in pairs]
+    if before_action is not None:
+        before_action(items)
+    target = _action_target(items, query, action, control_type, element_ref)
     title_before_action = window.CurrentName or ""
     element = next(el for item, el in pairs if item is target)
     uia = client.uia

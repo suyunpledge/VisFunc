@@ -1,0 +1,110 @@
+{
+  "chromium": "158.0.8127.18",
+  "samples": [
+    {
+      "case": "robot",
+      "expected": "required",
+      "state": "required"
+    },
+    {
+      "case": "human",
+      "expected": "required",
+      "state": "required"
+    },
+    {
+      "case": "full",
+      "expected": "required",
+      "state": "required"
+    },
+    {
+      "case": "split",
+      "expected": "required",
+      "state": "required"
+    },
+    {
+      "case": "traffic",
+      "expected": "required",
+      "state": "not_detected"
+    },
+    {
+      "case": "zh-robot",
+      "expected": "required",
+      "state": "required"
+    },
+    {
+      "case": "zh-human",
+      "expected": "required",
+      "state": "required"
+    },
+    {
+      "case": "zh-split",
+      "expected": "required",
+      "state": "required"
+    },
+    {
+      "case": "zh-traffic",
+      "expected": "required",
+      "state": "required"
+    },
+    {
+      "case": "zh-traditional",
+      "expected": "required",
+      "state": "not_detected"
+    },
+    {
+      "case": "footer",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "help",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "docs",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "zh-help",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "zh-settings",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "otp",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "email",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "traffic-chart",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "robot-article",
+      "expected": "not_detected",
+      "state": "not_detected"
+    },
+    {
+      "case": "ready",
+      "expected": "not_detected",
+      "state": "not_detected"
+    }
+  ],
+  "outcomes": {
+    "required/required": 8,
+    "required/not_detected": 2,
+    "not_detected/not_detected": 10
+  }
+}

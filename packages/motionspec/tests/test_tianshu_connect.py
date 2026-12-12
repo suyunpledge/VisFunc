@@ -304,7 +304,9 @@ def test_cli_install_then_check(tmp_path, capsys, server_factory):
     capsys.readouterr()
     code = main(["connect", "tianshu", "--config-path", str(target), "--check"])
     assert code == 0
-    assert "7 tools" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert f"{len(tc.READ_TOOLS)} tools" in output
+    assert "check_human_verification" in output
 
 
 def test_cli_check_failure_exit_code(tmp_path, capsys, server_factory):

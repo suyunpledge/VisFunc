@@ -36,6 +36,7 @@ PROTOCOL_VERSION = "2025-06-18"
 DEFAULT_URL = "http://127.0.0.1:8765/mcp"
 
 READ_TOOLS = (
+    "check_human_verification",
     "wait_for_settle",
     "find_on_screen",
     "read_screen_text",

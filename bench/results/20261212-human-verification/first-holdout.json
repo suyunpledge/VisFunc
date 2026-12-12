@@ -1,0 +1,330 @@
+{
+  "development": {
+    "chromium": "158.0.8127.18",
+    "samples": [
+      {
+        "case": "robot",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "human",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "full",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "split",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "traffic",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-robot",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-human",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-split",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-traffic",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-traditional",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "footer",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "help",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "docs",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-help",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-settings",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "otp",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "email",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "traffic-chart",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "robot-article",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "ready",
+        "expected": "not_detected",
+        "state": "not_detected"
+      }
+    ],
+    "outcomes": {
+      "required/required": 10,
+      "not_detected/not_detected": 10
+    }
+  },
+  "fresh": {
+    "chromium": "158.0.8127.18",
+    "samples": [
+      {
+        "case": "confirm",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "broken",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "wrapped",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "check-zh",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-traditional-wrap",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-wrap",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "prompt",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "traffic-wrap",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "privacy",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "docs-zh",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "completed",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "educational",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "guide",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "email-code",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "login",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "status",
+        "expected": "not_detected",
+        "state": "not_detected"
+      }
+    ],
+    "outcomes": {
+      "required/required": 8,
+      "not_detected/not_detected": 8
+    }
+  },
+  "holdout": {
+    "chromium": "158.0.8127.18",
+    "samples": [
+      {
+        "case": "verify-not-robot",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "confirm-wrap",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "robot-contract",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "robot-three",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "continue",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "traffic-three",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-confirm",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-verify-wrap",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-traditional",
+        "expected": "required",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-traffic-wrap",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-continue",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "zh-confirm-traditional",
+        "expected": "required",
+        "state": "required"
+      },
+      {
+        "case": "protected",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "settings",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "captcha-help",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "robotics",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "verify",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "traffic",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-passed",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-contact",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-support",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-otp",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-notice",
+        "expected": "not_detected",
+        "state": "not_detected"
+      },
+      {
+        "case": "zh-history",
+        "expected": "not_detected",
+        "state": "not_detected"
+      }
+    ],
+    "outcomes": {
+      "required/required": 11,
+      "required/not_detected": 1,
+      "not_detected/not_detected": 12
+    }
+  }
+}

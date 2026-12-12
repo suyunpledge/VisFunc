@@ -45,7 +45,7 @@ motionspec connect tianshu --allow-window "窗口标题 | 程序名.exe"
 motionspec agent-mcp --http 127.0.0.1:8765 --token-file "$env:LOCALAPPDATA\VisFunc\mcp-token" --allow-window "窗口标题 | 程序名.exe"
 ```
 
-**不带 `--allow-window` 时服务只注册 7 个只读工具；带了才注册全部 11 个**（4 个点击类）。这是服务端的设计行为，不是接入丢工具。
+**默认注册 8 个只读工具**，加上 `--allow-window` 后共 12 个。关闭截图或历史功能会减少工具数。`check_human_verification` 仅检查可见提示。遇到人机验证时应暂停任务，由用户接管。[浏览器接入](../packages/browser-handoff/README.md)
 
 ## stdio 方式（天枢自己拉起子进程）
 
@@ -65,6 +65,7 @@ HTTP 条目（`mcp.servers.visfunc`）：
   "headers": { "Authorization": "Bearer <43 位随机令牌>" },
   "policy": {
     "tools": {
+      "check_human_verification": { "capability": "read" },
       "wait_for_settle":      { "capability": "read" },
       "find_on_screen":       { "capability": "read" },
       "read_screen_text":     { "capability": "read" },
@@ -81,7 +82,7 @@ HTTP 条目（`mcp.servers.visfunc`）：
 }
 ```
 
-策略含义（天枢 `mcpToolPolicySchema`）：7 个只读工具标为 `read` 直接放行；4 个动作工具标为 `execute`/`write` 且 `requireApproval`，每次调用先经天枢审批。这与服务端自身的两道闸（`--allow-window` 允许规则、删除/付款类目标的 `confirm_destructive` 二次确认）叠加，互不替代。未列出的工具天枢按 unknown 处理、同样需要确认。
+天枢的 `mcpToolPolicySchema` 将 8 个只读工具标为 `read` 直接放行。4 个动作工具标为 `execute`/`write` 并设置 `requireApproval`，每次调用先经天枢审批。服务端还会检查 `--allow-window` 允许规则，并对删除和付款等目标要求 `confirm_destructive` 二次确认。未列出的工具天枢按 unknown 处理，同样需要确认。
 
 合并行为：只改 `mcp.enabled` 与 `mcp.servers.visfunc`，其余键（providers、models 等）原样保留；改动前自动备份为 `config.json.bak-visfunc-<时间戳>`；条目已一致时不重写。天枢 `loadConfig` 会把默认配置深合并到该文件上，所以即使天枢还没生成过配置，connect 新建的最小文件也能被正常读取。
 
@@ -118,7 +119,7 @@ HTTP 条目（`mcp.servers.visfunc`）：
 | `--check` 连接被拒绝 | 服务没起。`motionspec connect tianshu --start` 或按打印的命令启动 |
 | `--start` 报 server exited | 端口被占或解释器缺依赖；看打印的日志路径（默认 VisFunc 状态目录 `mcp-server.log`） |
 | `--stop` 报 did not confirm | 记录的 pid 活着但该 URL 不应答 visfunc-screen（可能 pid 被复用）。确认无误后加 `--force` |
-| 只有 7 个工具 | 服务没带 `--allow-window`；点击类工具按设计不注册 |
+| 只有 8 个只读工具 | 检查服务的 `--allow-window` 配置，默认不注册动作工具 |
 | 天枢里看不到工具 | 首次连接需 `/mcp` 批准；改配置后重启天枢或热重载 |
 | `read_screen_text` 读不到文字 | 未安装 OCR（`pip install -e ".[overlays]"`）；UIA 路径仍可用 |
 | 锁屏/UAC 时工具报错 | 设计行为：安全桌面下拒绝读屏与操作，解锁后重试 |
