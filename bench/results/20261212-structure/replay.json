@@ -1,0 +1,70 @@
+{
+  "reference": "12bd389",
+  "reviewed_code": "86cf74c",
+  "cli_help_sha256": {
+    "root": "061f85ec613851c7d11642807bd2907ba4fb66838d7e6785b8d8cc0691b1ec1d",
+    "analyze": "ac35666f65afc58608b144d1b6f72da9c9bd4066ac6ebbdc026375b0d058d2b0",
+    "check": "e6506058ac305b508746f0d8946b2508706f5e743f7b814d0838565a8dc314f0",
+    "functions": "1c30f07da932ca90d5fe92ca5cc082c05ce81c2bade79d6aec602fde517281ca",
+    "query": "5b2bf2c269cf5570e249c580c65aa841f3fbec49a92f49abe6be6e8598b71b70",
+    "demo": "1416cc1d39770949acd96ae11d1dc878249113db5200773987234c97c938bc8a",
+    "candidates": "a808ed313d696fb3f04cd46926f0a35ca6a66593e169fcb7dd66dce18dafbad2",
+    "overlays": "22e096d3c4e9f6d40f6bf44805ec1c8ca58fed5eff78e70b3e35ed40fd1519cf",
+    "settle": "9987f559af62941a627fe228f24041edf32e646186d9e7abc5cfbeef5c2542bc",
+    "screen-text": "3f0f628ad79f2e13f8f95e668e2d58c5279c9b056ac55758d8f4f88bb0ed484d",
+    "agent-mcp": "6b29caafd52d2e29d82c8567c5cf05144b879d32b2a285cfecb39b49d8dca656",
+    "connect": "75a34afb337fcf7d1f3dc947991f634a5f2e4d7497f5880ef947690e99f0a53e",
+    "trace": "f7a64e62a57a8b88ec3b8862ffedb2c7c8973c4ce8cd4f00e77d9019f002d511"
+  },
+  "ovis": {
+    "6": {
+      "identical_to": "../20261130-micro-return/pool-before.json",
+      "wire_sha256": {
+        "v1": "9878a980fb0c4a5fc04928f5e0e572890194cdcde7e715d5c7529374e2281adf",
+        "v2": "0b563ee75ee9400c5288c1c93d984a47e63724de5053b131c0e24f439f676e78",
+        "v3": "e6103602c9287c2dcc62b3a2762c3065fca8c882f50d7d3f821b2d065f0456d0",
+        "v4": "7b8f4c1250a58ce7f50355a0703cb5b0a7085cd860ab614a424062c992b63cd5",
+        "v5": "3ade02f72609ccc8132e7d8b510394c9af7509764de7d798feeb51e6165942cd",
+        "v6": "293f025fa3def342a5d370d062389aa2437d2029836a075ed0c101b5ef5566d3"
+      },
+      "events": {
+        "events": 5,
+        "confirmed_eligible": 5,
+        "pool_first": 4,
+        "export_first": 0,
+        "pool_confirmed": 1,
+        "export_confirmed": 0,
+        "pool_continuous": 0,
+        "export_continuous": 0,
+        "first_acquisition_miss": 1,
+        "first_selection_loss": 4
+      }
+    },
+    "7": {
+      "identical_to": "../20261130-micro-return/pool-after.json",
+      "wire_sha256": {
+        "v1": "302b68d0abb6f9c6335837a182b91a645ff0be1e8fb8793b004e2c3d37445505",
+        "v2": "448d4e81b2090027c942329965d038b3fcb74e92760f13992e2b812979e78d34",
+        "v3": "67781a7e27444d5ace3e9be97bd4d979393b08a677afcfe50d0e030bc363acaf",
+        "v4": "ed7a6a0798a8c919ed1967073a787015728e4a45265f4868e89845aeb7386700",
+        "v5": "c999898fde5f42a9b937dcab3b946faede93615252b9280f7b2a5590a1dff05e",
+        "v6": "094af41c4383520145ae0bc462666c6fa2eeeb920c74c956b358130b57f2ea00"
+      },
+      "events": {
+        "events": 5,
+        "confirmed_eligible": 5,
+        "pool_first": 5,
+        "export_first": 0,
+        "same_pool_v6_order_first": 0,
+        "pool_confirmed": 1,
+        "export_confirmed": 0,
+        "same_pool_v6_order_confirmed": 0,
+        "pool_continuous": 0,
+        "export_continuous": 0,
+        "same_pool_v6_order_continuous": 0,
+        "first_acquisition_miss": 0,
+        "first_selection_loss": 5
+      }
+    }
+  }
+}

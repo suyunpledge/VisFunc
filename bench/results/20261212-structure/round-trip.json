@@ -1,0 +1,59 @@
+{
+  "test_kind": "encoded controlled clips, not object-recognition accuracy",
+  "model_calls": 0,
+  "cases": [
+    {
+      "name": "compressed_slide",
+      "truth": {
+        "kind": "transform",
+        "duration_ms": 400.0,
+        "delta": [
+          120,
+          0.0
+        ],
+        "curve": [
+          0.33,
+          1.0,
+          0.68,
+          1.0
+        ],
+        "start_ms": 166.66666666666666
+      },
+      "elapsed_s": 3.103,
+      "source_frames": 47,
+      "evidence_frames": 9,
+      "motions": 1,
+      "max_decoded_pixel_error": 0,
+      "sample_values_checked": 110,
+      "max_sample_error": 0.0,
+      "fit_values_checked": 11,
+      "max_fit_evaluator_difference": 6.130998958520095e-08,
+      "difference_pairs_checked": 8,
+      "unique_raster_programs": 7,
+      "manifest_bytes": 228201,
+      "raster_bytes": 1654545
+    },
+    {
+      "name": "compressed_spring",
+      "truth": {
+        "kind": "transform",
+        "zeta": 0.35,
+        "omega": 28.0,
+        "scale_to": 1.6666666666666667
+      },
+      "elapsed_s": 3.045,
+      "source_frames": 53,
+      "evidence_frames": 10,
+      "motions": 1,
+      "max_decoded_pixel_error": 0,
+      "sample_values_checked": 182,
+      "max_sample_error": 0.0,
+      "fit_values_checked": 11,
+      "max_fit_evaluator_difference": 0.0,
+      "difference_pairs_checked": 9,
+      "unique_raster_programs": 9,
+      "manifest_bytes": 252777,
+      "raster_bytes": 2234592
+    }
+  ]
+}

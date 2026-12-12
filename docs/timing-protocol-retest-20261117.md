@@ -72,4 +72,4 @@ MiMo Flash（Token Plan）和 GPT-6.1 Sol，各 2 段 × 3 条件 × 3 次重复
 - source/ / source-manifest.json：不可变源码快照。tests.xml：全量测试结果。
 - experiment.py / report.py：复测和汇总脚本。运行 live 会产生真实调用费用。
 
-本机复核目录：`C:\Users\匡溯昀\Documents\ChatGPT\Codex\analysis\svsg-timing-protocol-20261117`。
+本机复核目录：`%USERPROFILE%\Documents\ChatGPT\Codex\analysis\svsg-timing-protocol-20261117`。

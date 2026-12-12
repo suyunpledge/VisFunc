@@ -2,7 +2,7 @@
 
 [English](README.md) · 中文
 
-**VisFunc 把图片和界面录屏转为 AI 可以测量、查询的视觉证据。** 仓库包含两个模块：[`motionspec`](packages/motionspec/README.zh.md) 测量录屏中的位移、时序与界面变化；[`svsg`](svsg/README.zh.md) 负责静态图片识别、空间关系与基于证据的查询。
+**VisFunc 把图片、录屏和屏幕操作转成可复算的视觉证据。** 先用[测量摘要](packages/motionspec/README.zh.md)定位变化时间、位置和幅度，遇到不确定的判断，再用[像素、轮廓和空间查询](svsg/README.zh.md)核对原始证据。
 
 <!-- quickstart-demo:start -->
 ### 3 秒看懂：录屏 → 证据 → 测量
@@ -220,23 +220,25 @@ motionspec agent-mcp
 
 ## 安装与测试
 
+在仓库根目录使用 Python 3.11 或更新版本。
+
 ```bash
-python -m pip install -e ".[api,llm]"                                  # HTTP 服务与模型调用
-python -m pip install -r requirements-dev.txt                          # 开发与测试
+python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Qt 相关的场景工具和探针演示另外需要 PySide6。单仓库的安装、测试与代码边界见 [docs/monorepo.md](docs/monorepo.md)。
+只运行图像 API 可用 `python -m pip install -e ".[api]"` 后执行 `python -m svsg`。也可使用 `docker compose up --build`，默认通过本机 `127.0.0.1:3002` 访问。桌面操作需要在交互式用户会话里启动 `motionspec agent-mcp`。
 
-## 目录
+[按功能安装与代码结构](docs/monorepo.md) · [结构审查、性能对照与真实录像回放](bench/results/20261212-structure/report.md)
 
-```
-svsg/                  VisFunc-Image
-packages/motionspec/   VisFunc-Motion（独立的包和命令）
-docs/                  函数协议、识别、单仓库说明、评测记录
-tests/                 VisFunc-Image 的测试；VisFunc-Motion 的测试在 packages/motionspec/tests
-scripts/               服务启动与评测脚本
-```
+## 代码导航
+
+| 任务 | 入口 |
+| --- | --- |
+| 图像测量、识别和函数复算 | [图像函数](svsg/image_functions/) · [视频函数](svsg/video_functions/) · [API](svsg/api.py) |
+| 从录屏、探针或桌面取得观测 | [命令行](packages/motionspec/motionspec/cli.py) · [屏幕操作](packages/motionspec/motionspec/agent.py) |
+| 接入应用 | [TypeScript 查询 SDK](packages/query-sdk/) · [浏览器人工接管](packages/browser-handoff/) · [Windows 部署](deployment/windows/) |
+| 核对结果 | [实测报告](bench/results/) · [通用回归](tests/) · [视频和 Agent 回归](packages/motionspec/tests/) |
 
 ## 许可
 

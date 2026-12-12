@@ -1,0 +1,252 @@
+{
+  "python": "3.12.10",
+  "system": "Windows",
+  "cv2": "5.0.0",
+  "numpy": "2.5.3",
+  "pillow": "12.3.0",
+  "hashes": {
+    "47x32-v1": {
+      "before": "2b61e1dff897b9e2aed7d0f4fb25fb010f7dfd799a1be417dc2ac921e91bf023",
+      "after": "2b61e1dff897b9e2aed7d0f4fb25fb010f7dfd799a1be417dc2ac921e91bf023"
+    },
+    "47x32-v2": {
+      "before": "22897f056f0c6522cd545752341897e39c60f58a6b93ffc6783d4c0642b1913d",
+      "after": "22897f056f0c6522cd545752341897e39c60f58a6b93ffc6783d4c0642b1913d"
+    },
+    "47x32-v3": {
+      "before": "33edea549321c68c698d479fd62d84903edb2cd5b0a01310557215ea5599f9bc",
+      "after": "33edea549321c68c698d479fd62d84903edb2cd5b0a01310557215ea5599f9bc"
+    },
+    "47x32-v4": {
+      "before": "7cb3c956b8b0a6ca7e67b6232c00832b0637d379cd3a92cb7c4854281abc9fb9",
+      "after": "7cb3c956b8b0a6ca7e67b6232c00832b0637d379cd3a92cb7c4854281abc9fb9"
+    },
+    "47x32-v5": {
+      "before": "237a65b81e442bb0f56e8d47be409dd297cbd18bd8cb7664d1cd8929e78cf751",
+      "after": "237a65b81e442bb0f56e8d47be409dd297cbd18bd8cb7664d1cd8929e78cf751"
+    },
+    "47x32-v6": {
+      "before": "1c81d0d27f504d7cc35d104359e49b4694a758bdb616c778e9c6a530dc04ffc8",
+      "after": "1c81d0d27f504d7cc35d104359e49b4694a758bdb616c778e9c6a530dc04ffc8"
+    },
+    "47x32-v7": {
+      "before": "12e7324b6957de4f478b3806f334b1cc1c7dcac81a9de4d4ae1c26374d97e6a8",
+      "after": "12e7324b6957de4f478b3806f334b1cc1c7dcac81a9de4d4ae1c26374d97e6a8"
+    },
+    "256x144-v1": {
+      "before": "7dafbb75786464becd3a8eecc8954791e52f7cf6b1d9c7beb6fbc4017398cbd3",
+      "after": "7dafbb75786464becd3a8eecc8954791e52f7cf6b1d9c7beb6fbc4017398cbd3"
+    },
+    "256x144-v2": {
+      "before": "e8803a2c08459b953a61eb98f41bcb473b61369b24e441f5751cc28799274d0b",
+      "after": "e8803a2c08459b953a61eb98f41bcb473b61369b24e441f5751cc28799274d0b"
+    },
+    "256x144-v3": {
+      "before": "74937320b836ac6414073c7122199cad14261cf2d684ae511d4e8e0e14200217",
+      "after": "74937320b836ac6414073c7122199cad14261cf2d684ae511d4e8e0e14200217"
+    },
+    "256x144-v4": {
+      "before": "9d37abdd033b1d7fac2e3ab96b417c31b744da013ba6688cda621fb0ae515457",
+      "after": "9d37abdd033b1d7fac2e3ab96b417c31b744da013ba6688cda621fb0ae515457"
+    },
+    "256x144-v5": {
+      "before": "3f20795b3b2f2378b541d0abdcb188ac85dddc6f144905cbe6fd2ee2c5a033d6",
+      "after": "3f20795b3b2f2378b541d0abdcb188ac85dddc6f144905cbe6fd2ee2c5a033d6"
+    },
+    "256x144-v6": {
+      "before": "a93e8b307d747977267ad8283409b6849fbe2c8186f390dfb711bed8f69d430c",
+      "after": "a93e8b307d747977267ad8283409b6849fbe2c8186f390dfb711bed8f69d430c"
+    },
+    "256x144-v7": {
+      "before": "b78e99c4c517a978d2a591e90b95b8223288b6bd986082587a7b594c31778068",
+      "after": "b78e99c4c517a978d2a591e90b95b8223288b6bd986082587a7b594c31778068"
+    },
+    "641x359-v1": {
+      "before": "7a06ad97654c182c6029f00feb9836d071c4cdbc03ff105efd7f5a3b44672206",
+      "after": "7a06ad97654c182c6029f00feb9836d071c4cdbc03ff105efd7f5a3b44672206"
+    },
+    "641x359-v2": {
+      "before": "eaf0da3961499b712e3fdb3a5f86f385108d2f53bd1e5559914ee8169d0470e3",
+      "after": "eaf0da3961499b712e3fdb3a5f86f385108d2f53bd1e5559914ee8169d0470e3"
+    },
+    "641x359-v3": {
+      "before": "60f9fd60f7149f38e1b59e32742e376cc2a380dbea41aa9d6b11f0301f60a8d2",
+      "after": "60f9fd60f7149f38e1b59e32742e376cc2a380dbea41aa9d6b11f0301f60a8d2"
+    },
+    "641x359-v4": {
+      "before": "9358adb0d43f32c724f2697b65a3a2a7906c0df6c6f495b10fa625708a99bf37",
+      "after": "9358adb0d43f32c724f2697b65a3a2a7906c0df6c6f495b10fa625708a99bf37"
+    },
+    "641x359-v5": {
+      "before": "10888a4d91e817ce8c5e3449205765083c1a0c42bc69f1eecd4c9f91b6a7a1a9",
+      "after": "10888a4d91e817ce8c5e3449205765083c1a0c42bc69f1eecd4c9f91b6a7a1a9"
+    },
+    "641x359-v6": {
+      "before": "4c73b28f70aa941ed12370c7b52938104c1bcbe4c2556d5d87ad0f2aa92e60ae",
+      "after": "4c73b28f70aa941ed12370c7b52938104c1bcbe4c2556d5d87ad0f2aa92e60ae"
+    },
+    "641x359-v7": {
+      "before": "1ee8b93aa148f3a569fce787e2c3f7deb8085505a6d78d618c8eacae7650601a",
+      "after": "1ee8b93aa148f3a569fce787e2c3f7deb8085505a6d78d618c8eacae7650601a"
+    },
+    "1281x721-v1": {
+      "before": "87f4e4e6aff9f8ff622ab0f3dbbbb5619e4d2920eb740200086d481d8f7919e1",
+      "after": "87f4e4e6aff9f8ff622ab0f3dbbbb5619e4d2920eb740200086d481d8f7919e1"
+    },
+    "1281x721-v2": {
+      "before": "630b5cd868a260df79702ecb8ad26d6177e9e963a453de00c17b89162c9204db",
+      "after": "630b5cd868a260df79702ecb8ad26d6177e9e963a453de00c17b89162c9204db"
+    },
+    "1281x721-v3": {
+      "before": "43e0960bf54626936cdf00a705ee40a9f17f5f311347b274388c4d2e7b4c5ab3",
+      "after": "43e0960bf54626936cdf00a705ee40a9f17f5f311347b274388c4d2e7b4c5ab3"
+    },
+    "1281x721-v4": {
+      "before": "79a0ae592e8c99b63ab355fa907444ed3b7c93e167e2f650f090b682242c5d1c",
+      "after": "79a0ae592e8c99b63ab355fa907444ed3b7c93e167e2f650f090b682242c5d1c"
+    },
+    "1281x721-v5": {
+      "before": "ba746f253e2bb586eee495e5908d374bd28839c6e13339796dc901c6c66159bd",
+      "after": "ba746f253e2bb586eee495e5908d374bd28839c6e13339796dc901c6c66159bd"
+    },
+    "1281x721-v6": {
+      "before": "a5c6d2e8e4b5b910e0db37afacc87b80311cd0157e6c827188155f6b67447fe7",
+      "after": "a5c6d2e8e4b5b910e0db37afacc87b80311cd0157e6c827188155f6b67447fe7"
+    },
+    "1281x721-v7": {
+      "before": "7067145f2be2bc801dddfb1e634fcbe50007825be8fbe0e542f87d12bb81286c",
+      "after": "7067145f2be2bc801dddfb1e634fcbe50007825be8fbe0e542f87d12bb81286c"
+    },
+    "1920x1080-detail_motion-alpha-False": {
+      "before": "ff8f1d4c6acafa07cd377c6e17cc3d401a3c4955784427265266034c7cf46e20",
+      "after": "ff8f1d4c6acafa07cd377c6e17cc3d401a3c4955784427265266034c7cf46e20"
+    },
+    "1920x1080-micro_motion-alpha-False": {
+      "before": "8844f1ae452febb6318e40151e3f671648161ab803688b560868d6d93cd64c19",
+      "after": "8844f1ae452febb6318e40151e3f671648161ab803688b560868d6d93cd64c19"
+    },
+    "1920x1080-detail_motion-alpha-True": {
+      "before": "5c83c9648cac72a6c8e33436a549b235ed6b7c9fdeee355f6eec793d07a6e212",
+      "after": "5c83c9648cac72a6c8e33436a549b235ed6b7c9fdeee355f6eec793d07a6e212"
+    },
+    "1920x1080-micro_motion-alpha-True": {
+      "before": "8daf8e0982ba73c70b8ece13d32fa6a8fe68254e278e4359332e58de34462889",
+      "after": "8daf8e0982ba73c70b8ece13d32fa6a8fe68254e278e4359332e58de34462889"
+    }
+  },
+  "mismatches": [],
+  "timings": {
+    "1920x1080-detail_motion-alpha-False": {
+      "before": {
+        "median_ms": 1369.6635,
+        "samples_ms": [
+          1331.438,
+          1331.614,
+          1311.695,
+          1381.549,
+          1357.778,
+          1436.794,
+          1564.785,
+          1528.277
+        ]
+      },
+      "after": {
+        "median_ms": 1167.6934999999999,
+        "samples_ms": [
+          1140.208,
+          1141.617,
+          1159.592,
+          1197.624,
+          1248.428,
+          1167.464,
+          1250.619,
+          1167.923
+        ]
+      }
+    },
+    "1920x1080-micro_motion-alpha-False": {
+      "before": {
+        "median_ms": 5714.7275,
+        "samples_ms": [
+          5610.116,
+          5244.647,
+          5264.436,
+          6512.604,
+          6055.693,
+          6191.533,
+          5761.489,
+          5667.966
+        ]
+      },
+      "after": {
+        "median_ms": 4530.5895,
+        "samples_ms": [
+          4265.214,
+          4539.882,
+          4192.078,
+          4469.542,
+          4521.297,
+          6198.081,
+          4952.458,
+          5249.264
+        ]
+      }
+    },
+    "1920x1080-detail_motion-alpha-True": {
+      "before": {
+        "median_ms": 1464.0385,
+        "samples_ms": [
+          1724.655,
+          1465.133,
+          1433.271,
+          1457.502,
+          1481.685,
+          1521.933,
+          1462.944,
+          1407.179
+        ]
+      },
+      "after": {
+        "median_ms": 1332.8629999999998,
+        "samples_ms": [
+          1483.07,
+          1359.076,
+          1201.168,
+          1327.341,
+          1138.3,
+          1338.385,
+          1493.967,
+          1233.745
+        ]
+      }
+    },
+    "1920x1080-micro_motion-alpha-True": {
+      "before": {
+        "median_ms": 5316.6965,
+        "samples_ms": [
+          4999.871,
+          4997.846,
+          5517.832,
+          5568.034,
+          4939.126,
+          5284.803,
+          5348.59,
+          5889.813
+        ]
+      },
+      "after": {
+        "median_ms": 4182.623,
+        "samples_ms": [
+          4001.01,
+          4037.524,
+          4538.041,
+          4500.163,
+          4091.605,
+          4119.984,
+          4245.262,
+          4366.279
+        ]
+      }
+    }
+  }
+}

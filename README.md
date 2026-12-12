@@ -2,7 +2,7 @@
 
 English · [中文](README.zh.md)
 
-**VisFunc turns images and UI recordings into measurable, queryable visual evidence for AI.** Its two modules share one repository: [`motionspec`](packages/motionspec/README.md) measures motion, timing and UI changes in recordings; [`svsg`](svsg/README.md) provides still-image recognition, spatial relations and evidence-backed queries.
+**VisFunc turns images, recordings and desktop actions into visual evidence you can verify.** Start with the [measurement summary](packages/motionspec/README.md) to see when, where and how much changed. Check uncertain details against the [pixel, contour and spatial queries](svsg/README.md).
 
 <!-- quickstart-demo:start -->
 ### In three seconds: recording → evidence → measurements
@@ -228,24 +228,25 @@ On COCO8 (8 images, 30 objects), multi-view review reduced false positives from 
 
 ## Install and test
 
+From the repository root with Python 3.11 or later, run
+
 ```bash
-python -m pip install -e ".[api,llm]"                                  # HTTP service and model calls
-python -m pip install -r requirements-dev.txt                          # development and tests
+python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The Qt scene tools and the probe demos also need PySide6. Monorepo installation, testing and code boundaries are described in
-[docs/monorepo.md](docs/monorepo.md) (Chinese).
+For the image API alone, run `python -m pip install -e ".[api]"` followed by `python -m svsg`, or run `docker compose up --build`. Both listen on the host at `127.0.0.1:3002` by default. Start `motionspec agent-mcp` in an interactive desktop session for screen operations.
 
-## Layout
+[Installation and architecture](docs/monorepo.md) · [Performance comparisons and recorded-video replay](bench/results/20261212-structure/report.md) (Chinese)
 
-```
-svsg/                  VisFunc-Image
-packages/motionspec/   VisFunc-Motion (its own package and command)
-docs/                  function protocol, recognition, monorepo notes, evaluation records
-tests/                 VisFunc-Image tests; VisFunc-Motion tests are in packages/motionspec/tests
-scripts/               service launch and evaluation scripts
-```
+## Code map
+
+| Task | Entry points |
+| --- | --- |
+| Measure, recognize and query visual evidence | [Image functions](svsg/image_functions/) · [Video functions](svsg/video_functions/) · [API](svsg/api.py) |
+| Read recordings, probes or the desktop | [Command line](packages/motionspec/motionspec/cli.py) · [Screen actions](packages/motionspec/motionspec/agent.py) |
+| Integrate with apps | [TypeScript query SDK](packages/query-sdk/) · [Manual browser handoff](packages/browser-handoff/) · [Windows deployment](deployment/windows/) |
+| Reproduce the results | [Reports](bench/results/) · [Shared tests](tests/) · [Video and Agent tests](packages/motionspec/tests/) |
 
 ## License
 

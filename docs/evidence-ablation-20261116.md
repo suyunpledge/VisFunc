@@ -76,7 +76,7 @@ Seed Pro 的前两列各含一次传输失败，完整可用的 clip_b 三列分
 
 “小模型追平大模型”目前只能作为待验证的产品假设：MiMo Flash 同帧输入 9/32→18/32→27/32，GPT Sol 为 27/32→22/32→31/32，说明测量工具能缩小部分差距，但低质量参数也可能拉低模型表现。
 
-完整本机数据目录：`C:\Users\匡溯昀\Documents\ChatGPT\Codex\analysis\svsg-evidence-fixes-20261116`。
+完整本机数据目录：`%USERPROFILE%\Documents\ChatGPT\Codex\analysis\svsg-evidence-fixes-20261116`。
 
 ## 可复核文件
 
