@@ -10,19 +10,27 @@ from contextlib import closing, nullcontext
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING, Any
 
-import numpy as np
-
-from . import annotate
-from .element_evidence import measure_fade_endpoints, measure_independent_surfaces
-from .frames import FrameSource, InvalidTimestamps, write_image
-from .motion import analyze_window
-from .oriented import measure_oriented_surfaces
-from .reflow import measure_reflow
-from .segment import LAG, CellFootprint, Scan, scan
 from .spec import SCHEMA, summarize, validate
-from .surface_effects import measure_bordered_resize, measure_surface_effect
 from .timing import with_timing
+
+if TYPE_CHECKING:
+    from numpy import ndarray as FrameArray
+
+    from .frames import FrameSource
+    from .segment import CellFootprint, Scan
+else:
+    # Keep runtime annotation inspection usable in the light CLI and query paths.
+    FrameArray = Any
+
+
+def analyze_window(*args, **kwargs):
+    """Load the measurement engine only when a video window needs analysis."""
+    from .motion import analyze_window as measure
+
+    return measure(*args, **kwargs)
+
 
 MARGIN = 12
 MEMORY_BUDGET = 150_000_000  # Shared budget for cached BGR crops in one task.
@@ -35,7 +43,7 @@ class _Window:
     end: int
     reserved_bytes: int
     truncated: bool
-    crops: list[np.ndarray] = field(default_factory=list)
+    crops: list[FrameArray] = field(default_factory=list)
     context: tuple[int, int, int, int] | None = None
     ambient_share: float = 0.0
     recent_cells: CellFootprint | None = None
@@ -44,6 +52,8 @@ class _Window:
 def _plan_windows(
     scanned: Scan, pad: int, max_window: int, budget: int, layout_edges: bool = True
 ) -> list[list[_Window]]:
+    from .segment import LAG
+
     batches: list[list[_Window]] = []
     width, height = scanned.size
     for cand in scanned.candidates:
@@ -81,17 +91,17 @@ def _plan_windows(
             # the stationary edge when the full time window fits the crop budget.
             margin = min(160, max(roi[2] - roi[0], roi[3] - roi[1]))
             context = (
-                max(0, roi[0] - margin), max(0, roi[1] - margin),
-                min(width, roi[2] + margin), min(height, roi[3] + margin),
+                max(0, roi[0] - margin),
+                max(0, roi[1] - margin),
+                min(width, roi[2] + margin),
+                min(height, roi[3] + margin),
             )
             needed = (context[2] - context[0]) * (context[3] - context[1]) * 3 * (end - start + 1)
             if needed <= budget:
                 window.context = context
                 window.reserved_bytes = needed
         for batch in batches:
-            reserved = sum(
-                w.reserved_bytes for w in batch if start <= w.end and w.start <= end
-            )
+            reserved = sum(w.reserved_bytes for w in batch if start <= w.end and w.start <= end)
             if reserved + window.reserved_bytes <= budget:
                 batch.append(window)
                 break
@@ -105,9 +115,7 @@ def _decode_frames(frames: FrameSource, scanned: Scan, stop: int, needed):
     with closing(frames.selected_samples(lambda fid: needed(fid - scanned.first_id))) as stream:
         for i, (frame_id, stamp, raw) in enumerate(stream):
             if frame_id != scanned.first_id + i or stamp != scanned.times[i]:
-                raise ValueError(
-                    "source timestamps or frame indices changed during analysis"
-                )
+                raise ValueError("source timestamps or frame indices changed during analysis")
             if needed(i):
                 if raw is None:
                     raise ValueError(f"missing pixels at requested frame {frame_id}")
@@ -130,8 +138,12 @@ def _capture_groups(batch):
         if a.context and a.ambient_share < 0.5:
             for j in range(i + 1, len(batch)):
                 b = batch[j]
-                if (j in paired or not b.context or b.ambient_share >= 0.5
-                        or (a.start, a.end) != (b.start, b.end)):
+                if (
+                    j in paired
+                    or not b.context
+                    or b.ambient_share >= 0.5
+                    or (a.start, a.end) != (b.start, b.end)
+                ):
                     continue
                 if not any(
                     max(abs(a.roi[k] - b.roi[k]) for k in (axis, axis + 2)) <= 16
@@ -144,8 +156,14 @@ def _capture_groups(batch):
                 if needed > a.reserved_bytes + b.reserved_bytes:
                     continue
                 paired.add(j)
-                joined = replace(a, roi=_union(a.roi, b.roi), context=context, crops=[],
-                                 reserved_bytes=needed, ambient_share=max(a.ambient_share, b.ambient_share))
+                joined = replace(
+                    a,
+                    roi=_union(a.roi, b.roi),
+                    context=context,
+                    crops=[],
+                    reserved_bytes=needed,
+                    ambient_share=max(a.ambient_share, b.ambient_share),
+                )
                 yield joined, (a, b)
                 break
             else:
@@ -155,6 +173,9 @@ def _capture_groups(batch):
 
 
 def _ready_windows(groups, i, frame, scanned, inv, threshold):
+    from .reflow import measure_reflow
+    from .surface_effects import measure_bordered_resize
+
     for window, children in groups:
         if not window.start <= i <= window.end:
             continue
@@ -168,16 +189,24 @@ def _ready_windows(groups, i, frame, scanned, inv, threshold):
         # Only commit a merge when ONE continuous fill connects both edges on
         # every frame, changes size about its center and explains both regions.
         left, top, right, bottom = window.roi
-        times = scanned.times[window.start:i + 1]
+        times = scanned.times[window.start : i + 1]
         focus = (left - x, top - y, right - x, bottom - y)
         measurements = measure_reflow(window.crops, times, (x, y), inv, focus, threshold)
-        if (measurements and len(measurements) == 1
-                and measurements[0]["channels"].get("size", {}).get("anchor") == "center"):
+        if (
+            measurements
+            and len(measurements) == 1
+            and measurements[0]["channels"].get("size", {}).get("anchor") == "center"
+        ):
             yield window, measurements
-        elif not measurements and (surface := measure_bordered_resize(
-            [c[top - y:bottom - y, left - x:right - x] for c in window.crops],
-            times, (left, top), inv, threshold,
-        )):
+        elif not measurements and (
+            surface := measure_bordered_resize(
+                [c[top - y : bottom - y, left - x : right - x] for c in window.crops],
+                times,
+                (left, top),
+                inv,
+                threshold,
+            )
+        ):
             # Sheet generation still uses the shared context as its origin.
             a, t, c, d = surface["_roi"]
             surface["_roi"] = (a + left - x, t + top - y, c + left - x, d + top - y)
@@ -185,7 +214,7 @@ def _ready_windows(groups, i, frame, scanned, inv, threshold):
         else:
             for child in children:
                 a, top, c, d = child.context
-                child.crops = [crop[top - y:d - y, a - x:c - x] for crop in window.crops]
+                child.crops = [crop[top - y : d - y, a - x : c - x] for crop in window.crops]
                 yield child, None
         window.crops.clear()
 
@@ -200,10 +229,18 @@ def _analyze_windows(
     element_evidence: bool = True,
     oriented_boxes: bool = True,
 ) -> list[tuple[_Window, dict, Path | None]]:
+    from . import annotate
+    from .element_evidence import measure_fade_endpoints, measure_independent_surfaces
+    from .frames import write_image
+    from .oriented import measure_oriented_surfaces
+    from .reflow import measure_reflow
+    from .surface_effects import measure_surface_effect
+
     done = []
     inv = 1.0 / frames.info.scale
     for batch in batches:
         groups = list(_capture_groups(batch))
+
         def in_batch(index, windows=batch):
             return any(w.start <= index <= w.end for w in windows)
 
@@ -213,7 +250,12 @@ def _analyze_windows(
                 x1, y1, x2, y2 = w.context or w.roi
                 times = scanned.times[w.start : w.end + 1]
                 focus = (w.roi[0] - x1, w.roi[1] - y1, w.roi[2] - x1, w.roi[3] - y1)
-                if results is None and element_evidence and not w.truncated and w.ambient_share < 0.5:
+                if (
+                    results is None
+                    and element_evidence
+                    and not w.truncated
+                    and w.ambient_share < 0.5
+                ):
                     a, b, c, d = focus
                     local = [crop[b:d, a:c] for crop in w.crops]
                     effect = measure_surface_effect(local, times, w.roi[:2], inv, threshold)
@@ -223,7 +265,9 @@ def _analyze_windows(
                         x1, y1, x2, y2 = w.roi
                     del local  # do not retain a previous window's frame buffers
                 if results is None and oriented_boxes and not w.truncated and w.ambient_share < 0.5:
-                    results = measure_oriented_surfaces(w.crops, times, (x1, y1), inv, focus, threshold)
+                    results = measure_oriented_surfaces(
+                        w.crops, times, (x1, y1), inv, focus, threshold
+                    )
                 if w.context and results is None:
                     results = measure_reflow(w.crops, times, (x1, y1), inv, focus, threshold)
                     if results is None:
@@ -239,24 +283,35 @@ def _analyze_windows(
                         threshold=threshold,
                         allow_layer=not w.truncated and w.ambient_share < 0.5,
                     )
-                    if (element_evidence and not w.truncated and len(results) == 1
-                            and results[0]["kind"] == "fade" and "_roi" not in results[0]):
+                    if (
+                        element_evidence
+                        and not w.truncated
+                        and len(results) == 1
+                        and results[0]["kind"] == "fade"
+                        and "_roi" not in results[0]
+                    ):
                         measure_fade_endpoints(results[0], w.crops, threshold)
-                    elif (element_evidence and not w.truncated and len(results) == 1
-                          and results[0]["kind"] in ("transform", "nonrigid")
-                          and w.ambient_share < 0.5):
-                        tracks = measure_independent_surfaces(w.crops, times, (x1, y1), inv, threshold)
+                    elif (
+                        element_evidence
+                        and not w.truncated
+                        and len(results) == 1
+                        and results[0]["kind"] in ("transform", "nonrigid")
+                        and w.ambient_share < 0.5
+                    ):
+                        tracks = measure_independent_surfaces(
+                            w.crops, times, (x1, y1), inv, threshold
+                        )
                         if tracks:
                             results = tracks
                 for result in results:
                     # A window can hold several elements; each keeps only the area it sweeps.
                     element_roi = result.pop("_roi", None)
                     sx1, sy1, sx2, sy2 = element_roi or (0, 0, x2 - x1, y2 - y1)
-                    part = replace(
-                        w, roi=(x1 + sx1, y1 + sy1, x1 + sx2, y1 + sy2), crops=[]
-                    )
+                    part = replace(w, roi=(x1 + sx1, y1 + sy1, x1 + sx2, y1 + sy2), crops=[])
                     if element_roi is not None and w.recent_cells is not None:
-                        part.ambient_share = w.recent_cells.share(part.roi, scanned.size, scanned.ambient_cells.shape)
+                        part.ambient_share = w.recent_cells.share(
+                            part.roi, scanned.size, scanned.ambient_cells.shape
+                        )
                     sheet_path = None
                     if stage is not None and sheets:
                         view = result["_view"]
@@ -265,8 +320,7 @@ def _analyze_windows(
                         easing = result["easing"]
                         if easing:
                             title += "  " + (
-                                easing.get("css")
-                                or f"spring zeta={easing['damping_ratio']}"
+                                easing.get("css") or f"spring zeta={easing['damping_ratio']}"
                             )
                         sheet_path = stage / f"window-{len(done)}.png"
                         # Slices keep the crops alive, so do not bind them to a name.
@@ -281,9 +335,7 @@ def _analyze_windows(
                         )
                     done.append((part, result, sheet_path))
                 w.crops.clear()
-    return sorted(
-        done, key=lambda item: (item[0].start + item[1]["_view"]["start"], item[0].roi)
-    )
+    return sorted(done, key=lambda item: (item[0].start + item[1]["_view"]["start"], item[0].roi))
 
 
 def _check_options(
@@ -313,7 +365,7 @@ def _check_options(
 
 
 def analyze(
-    source: str | Path | Sequence[np.ndarray],
+    source: str | Path | Sequence[FrameArray],
     out_dir: str | Path | None = None,
     *,
     fps: float | None = None,
@@ -342,9 +394,12 @@ def analyze(
     prefetch: bool = True,
 ) -> dict:
     """Analyse a selected range. Export full-size evidence frames when an output is given."""
-    _check_options(
-        max_segments, min_area, threshold, pad, max_window, max_frames, max_crop_bytes
-    )
+    import numpy as np
+
+    from .frames import FrameSource, InvalidTimestamps
+    from .segment import scan
+
+    _check_options(max_segments, min_area, threshold, pad, max_window, max_frames, max_crop_bytes)
     if functions:
         from .functions import require_svsg
 
@@ -378,13 +433,12 @@ def analyze(
             raise
         info.timestamps = "index"
         warnings.append(
-            "container timestamps were unusable; the selected range was rescanned using source frame indices"
+            "container timestamps were unusable; "
+            "the selected range was rescanned using source frame indices"
         )
         scanned = scan(frames, **options)
     if frames.fps_assumed:
-        warnings.append(
-            "the decoder did not report a frame rate; nominal fps is assumed to be 30"
-        )
+        warnings.append("the decoder did not report a frame rate; nominal fps is assumed to be 30")
     times = scanned.times
     count = len(times)
     if count < 2:
@@ -397,13 +451,12 @@ def analyze(
     out = Path(out_dir) if out_dir is not None else None
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
-    stage_context = (
-        TemporaryDirectory(dir=out) if out is not None else nullcontext(None)
-    )
+    stage_context = TemporaryDirectory(dir=out) if out is not None else nullcontext(None)
     with stage_context as directory:
         stage = Path(directory) if directory is not None else None
-        done = _analyze_windows(frames, scanned, batches, threshold, stage, sheets,
-                                element_evidence, oriented_boxes)
+        done = _analyze_windows(
+            frames, scanned, batches, threshold, stage, sheets, element_evidence, oriented_boxes
+        )
         segments = []
         frame_roles = {0: {"range-start"}, count - 1: {"range-end"}}
         if evidence_every_ms is not None:
@@ -447,12 +500,14 @@ def analyze(
             share = w.ambient_share
             if share >= 0.5 and (seg["confidence"] != "high" or seg["kind"] == "instant"):
                 seg["notes"].append(
-                    f"Recent ambient activity overlaps the measured region ({share:.0%}); the measurement is contaminated"
+                    f"Recent ambient activity overlaps the measured region ({share:.0%}); "
+                    "the measurement is contaminated"
                 )
                 seg["confidence"] = "low"
             if w.truncated:
                 seg["notes"].append(
-                    "the candidate exceeded the analysis window; only part of its evidence was analysed"
+                    "the candidate exceeded the analysis window; "
+                    "only part of its evidence was analysed"
                 )
                 seg["confidence"] = "low"
             if sheet_path is not None:
@@ -502,11 +557,11 @@ def analyze(
         spec = with_timing(spec)
         if stage is not None:
             if functions and len(frame_roles) > function_max_frames:
-                raise ValueError("function evidence frame budget exceeded; increase "
-                                 "function_max_frames or select a shorter interval")
-            _export_evidence(
-                frames, scanned, done, spec, frame_roles, stage, raw_frames, sheets
-            )
+                raise ValueError(
+                    "function evidence frame budget exceeded; increase "
+                    "function_max_frames or select a shorter interval"
+                )
+            _export_evidence(frames, scanned, done, spec, frame_roles, stage, raw_frames, sheets)
             if functions:
                 from .functions import export_functions
 
@@ -522,7 +577,8 @@ def analyze(
                 encoding="utf-8",
             )
             (stage / "summary.md").write_text(
-                summarize(spec, mark_uncertain=mark_uncertain, compact=compact_summary), encoding="utf-8"
+                summarize(spec, mark_uncertain=mark_uncertain, compact=compact_summary),
+                encoding="utf-8",
             )
             for path in sorted(stage.iterdir(), key=lambda p: p.name == "spec.json"):
                 path.replace(out / path.name)
@@ -539,20 +595,23 @@ def _export_evidence(
     raw_frames: bool,
     sheets: bool,
 ) -> None:
+    from . import annotate
+    from .frames import write_image
+
     if not raw_frames and not (sheets and done):
         return
     refs = []
     for i, raw in _decode_frames(
-        frames, scanned, len(scanned.times) - 1 if raw_frames else 0,
+        frames,
+        scanned,
+        len(scanned.times) - 1 if raw_frames else 0,
         lambda index: (sheets and index == 0) or (raw_frames and index in frame_roles),
     ):
         if i == 0 and sheets and done:
             boxes = [
                 (seg["id"], w.roi) for seg, (w, _, _) in zip(spec["segments"], done, strict=True)
             ]
-            write_image(
-                stage / "overview.png", annotate.overview(frames.resized(raw), boxes)
-            )
+            write_image(stage / "overview.png", annotate.overview(frames.resized(raw), boxes))
             spec["overview"] = "overview.png"
         if raw_frames and i in frame_roles:
             frame_id = scanned.first_id + i
