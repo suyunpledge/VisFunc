@@ -1,0 +1,2 @@
+# SHA-256 in the billing ledger authenticates the exact frozen plan bytes.
+bench/results/*-auto-cache/*-plan.json text eol=lf
