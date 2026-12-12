@@ -79,6 +79,7 @@ def test_swap_tie_uses_initial_position_even_if_scored_directions_are_wrong():
 def test_v3_development_regressions_at_analyzer_entry_point(name, tmp_path):
     from motionspec import analyze
     from motionspec.spec import summarize, validate
+
     from svsg.video_functions.temporal import compile_motion
 
     assert name in {case["id"] for case in cases("qt", "dev")}

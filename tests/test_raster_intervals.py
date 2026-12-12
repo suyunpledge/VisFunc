@@ -28,7 +28,8 @@ def reference_rows(raster: RasterFunction) -> list[list[tuple[int, int, int]]]:
 @pytest.mark.parametrize("palette", [[0, 255], [0, 0, 0, 7, 255], list(range(256))])
 def test_intervals_match_reference(width, height, palette):
     rng = random.Random(width * 1000 + height + len(palette))
-    raster = RasterFunction(width, height, bytes(rng.choice(palette) for _ in range(width * height * 4)))
+    pixels = bytes(rng.choice(palette) for _ in range(width * height * 4))
+    raster = RasterFunction(width, height, pixels)
     assert [list(row) for row in raster.iter_rows()] == reference_rows(raster)
 
 
