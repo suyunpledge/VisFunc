@@ -141,13 +141,23 @@ class OpenAIRecognizer:
             response.raise_for_status()
             body = response.json()
         usage = body.get("usage") or {}
+        details = usage.get("prompt_tokens_details")
+        hits = details.get("cached_tokens") if isinstance(details, dict) else None
+        prompt_tokens = usage.get("prompt_tokens")
+        if (
+            type(hits) is not int
+            or type(prompt_tokens) is not int
+            or not 0 <= hits <= prompt_tokens
+        ):
+            hits = None
         call = ModelCall(
             stage=stage,
             model=self.model,
             served_model=body.get("model"),
             response_format="json_object" if self.json_mode else "text",
             elapsed_ms=round((time.perf_counter() - start) * 1000, 2),
-            prompt_tokens=usage.get("prompt_tokens"),
+            prompt_tokens=prompt_tokens,
+            cached_prompt_tokens=hits,
             completion_tokens=usage.get("completion_tokens"),
         )
         raw: str | None = None

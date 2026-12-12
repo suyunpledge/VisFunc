@@ -45,6 +45,8 @@ def field_uncertainties(seg, timing):
             ("opacity", ALPHA),
             ("scale", ("scale",)),
             ("rotate", ("rotation",)),
+            ("color", ("rgb_from", "rgb_to")),
+            ("clip", ("clip_coverage", "front_direction")),
         ):
             if name in channels:
                 mark(fields, reason)

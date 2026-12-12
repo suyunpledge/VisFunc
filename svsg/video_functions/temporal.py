@@ -26,6 +26,7 @@ UNITS: dict[str, Unit] = {
     "color.g": "ratio",
     "color.b": "ratio",
     "color.a": "ratio",
+    "clip.coverage": "ratio",
     "property.value": "property_units",
 }
 
@@ -94,8 +95,15 @@ def compile_motion(segment: dict) -> MotionFunctions:
         reference["track_identity"] = "inferred_at_occlusion"
     if "property" in channels:
         reference["property_name"] = channels["property"]["name"]
-    if "color" in channels:
+    if channels.get("color", {}).get("reference") == "tracked_visible_fill":
+        reference["color_components"] = "Decoded visible RGB in 0..1; material alpha unknown"
+    elif "color" in channels:
         reference["color_components"] = "RGBA components in 0..1; not perceptual distance"
+    if "clip" in channels:
+        reference["clip_coverage"] = (
+            "Area relative to visible endpoint; progress is boundary travel"
+        )
+        reference["clip_front_normal"] = channels["clip"]["front_normal"]
     return MotionFunctions(
         segment_id=segment["id"],
         kind=segment["kind"],

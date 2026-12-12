@@ -1,0 +1,757 @@
+{
+  "base_commit": "23deb586cddf85fc47e51bdb6ed74f5b77868e4e",
+  "module_sha256_LF": {
+    "before": "be548daadc0916134989364b3346fc53d3032ae7e6f0aa163af7697eedd5958f",
+    "after": "6b0d3eac6e08bb1487a19e14c7c14c03fe5755cc4635f4231e9bfdad73ec269d",
+    "release": "bbee6933c8a8c4ffe842d4399603749dc5fb14ef9404a8a705325edd254d27de",
+    "next": "2dd5fc85c656aaa7fe09450c0981a5f0576106196ae92eb2f52a7406a8e60248",
+    "verified": "f52b0784beba08001f8e6dbf4a24b947e2aaee7c7f45b6012e8b81001eaa976e",
+    "audited": "66b1042d1ce2e15da4da0e162ed352ad2fec8ee419374a095f69fbcb4ad2afaf"
+  },
+  "changes": {
+    "after": {
+      "analyze.py": "ed4f372e8731953bfb4de001acbd3c55cf43d66c792be6985ade46e57453420c",
+      "claims.py": "8e29f3336723eca421d70f2c345c4361b52ccbf96fbd35ff249e9a1220dd1915",
+      "reflow.py": "5044a7b9813e32476ba5abb98c8d224b1a512d1678f586d58807b1034520ec10",
+      "spec.py": "d1101e3efb92c703bcbd97a8810b1faeeba0ac1e0da24806245d57358d85ab4d",
+      "surface_effects.py": "9ae870dbb5a7ca1b64be9459125841d643c0e6f2851b146c12c90858fbd6d03e",
+      "uncertainty.py": "9b3fd09c94310bbd47dc6a6f5fd7e310c32073b93a8f0ccdba11f98166e29545"
+    },
+    "release": {
+      "analyze.py": "1b6b117a74ac47274b7aca373604d0aee7daf70b9179d88cd0bec0d05e4141a3",
+      "claims.py": "8e29f3336723eca421d70f2c345c4361b52ccbf96fbd35ff249e9a1220dd1915",
+      "cli.py": "e81fee4802ec0b82e8920be01e0a0b9d5c47554c019507a7d35f09fe02544334",
+      "fit.py": "e5d6d51bd37cae9dfe869e3968a77fae51190a02817c473a5827c8ee29508ec8",
+      "reflow.py": "5044a7b9813e32476ba5abb98c8d224b1a512d1678f586d58807b1034520ec10",
+      "spec.py": "c56f7ebdf3dd4e6c452b657a45807b6a4df3ffa9d9e5d4775038e352a4a58f6e",
+      "surface_effects.py": "01d6bcebbc4ab24a685e57620e3c260778c4ac1666784443f04774d00710c7dd",
+      "uncertainty.py": "9b3fd09c94310bbd47dc6a6f5fd7e310c32073b93a8f0ccdba11f98166e29545"
+    },
+    "next": {
+      "analyze.py": "df189128dc787e3a7f0cec3a5b5ed08a4aa1c69bedb68f030dbf03db96ffb696",
+      "claims.py": "8e29f3336723eca421d70f2c345c4361b52ccbf96fbd35ff249e9a1220dd1915",
+      "cli.py": "b480c0af6732632890577cce9021981669476a432359a1617ee9e9bb8a37342a",
+      "fit.py": "e5d6d51bd37cae9dfe869e3968a77fae51190a02817c473a5827c8ee29508ec8",
+      "frames.py": "e25c650add17cf67c5a052a8ac08a80db43d7a03c87d47e997b789f694feb3f7",
+      "reflow.py": "5044a7b9813e32476ba5abb98c8d224b1a512d1678f586d58807b1034520ec10",
+      "spec.py": "c56f7ebdf3dd4e6c452b657a45807b6a4df3ffa9d9e5d4775038e352a4a58f6e",
+      "surface_effects.py": "9d7960eba176f9c6003faf4a9b09d71a0c6784ecfaeae41d4d1874442d620547",
+      "uncertainty.py": "9b3fd09c94310bbd47dc6a6f5fd7e310c32073b93a8f0ccdba11f98166e29545"
+    },
+    "verified": {
+      "analyze.py": "df189128dc787e3a7f0cec3a5b5ed08a4aa1c69bedb68f030dbf03db96ffb696",
+      "claims.py": "8e29f3336723eca421d70f2c345c4361b52ccbf96fbd35ff249e9a1220dd1915",
+      "cli.py": "b480c0af6732632890577cce9021981669476a432359a1617ee9e9bb8a37342a",
+      "fit.py": "e5d6d51bd37cae9dfe869e3968a77fae51190a02817c473a5827c8ee29508ec8",
+      "frames.py": "e25c650add17cf67c5a052a8ac08a80db43d7a03c87d47e997b789f694feb3f7",
+      "reflow.py": "5044a7b9813e32476ba5abb98c8d224b1a512d1678f586d58807b1034520ec10",
+      "spec.py": "c56f7ebdf3dd4e6c452b657a45807b6a4df3ffa9d9e5d4775038e352a4a58f6e",
+      "surface_effects.py": "043f8d09f71f82f9aee4fb357b93af4acaa6a067938d06f885e17f8119d0d706",
+      "uncertainty.py": "9b3fd09c94310bbd47dc6a6f5fd7e310c32073b93a8f0ccdba11f98166e29545"
+    },
+    "audited": {
+      "analyze.py": "69bf09fb7615345ae98380b68642b0b2fe0e0671e83b916415a7d0300bb42b50",
+      "claims.py": "8e29f3336723eca421d70f2c345c4361b52ccbf96fbd35ff249e9a1220dd1915",
+      "cli.py": "b480c0af6732632890577cce9021981669476a432359a1617ee9e9bb8a37342a",
+      "fit.py": "e5d6d51bd37cae9dfe869e3968a77fae51190a02817c473a5827c8ee29508ec8",
+      "frames.py": "e25c650add17cf67c5a052a8ac08a80db43d7a03c87d47e997b789f694feb3f7",
+      "reflow.py": "5044a7b9813e32476ba5abb98c8d224b1a512d1678f586d58807b1034520ec10",
+      "spec.py": "c56f7ebdf3dd4e6c452b657a45807b6a4df3ffa9d9e5d4775038e352a4a58f6e",
+      "surface_effects.py": "1751cefeb266b15f5f858c06245a097d3b16a7f1d84a3759c204eae81efe6927",
+      "uncertainty.py": "9b3fd09c94310bbd47dc6a6f5fd7e310c32073b93a8f0ccdba11f98166e29545"
+    }
+  },
+  "corpora": {
+    "v2": {
+      "protocol": "novel-v2/1",
+      "sha256": "bdacaaab18925fce1f312b79504536a8b063f39c53183f1304a3798b08aa3c32",
+      "before_rows_sha256": "ec1d7b451841f10a6e1b8974693afd4828e2f60460dfd6a44ac0c212458ed2c3",
+      "after_rows_sha256": "9b9e4e20da802a7d936723176eb591f6a2ed5a9f7daa9cbacf872181fffbc060",
+      "changed": [
+        "diagonal_clip-01",
+        "diagonal_clip-02",
+        "diagonal_clip-03",
+        "diagonal_clip-04",
+        "diagonal_clip-05",
+        "diagonal_clip-06",
+        "diagonal_clip-07",
+        "diagonal_clip-08",
+        "travel_recolor-01",
+        "travel_recolor-02",
+        "travel_recolor-03",
+        "travel_recolor-04",
+        "travel_recolor-05",
+        "travel_recolor-06",
+        "travel_recolor-07",
+        "travel_recolor-08"
+      ],
+      "before": {
+        "scenes": 64,
+        "objects": 96,
+        "missed_objects": 1,
+        "extra_segments": 0,
+        "scene_macro": {
+          "mean": 0.812418,
+          "ci95": [
+            0.750878,
+            0.86888
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 0.546875,
+          "ci95": [
+            0.421875,
+            0.671875
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      },
+      "after": {
+        "scenes": 64,
+        "objects": 96,
+        "missed_objects": 1,
+        "extra_segments": 0,
+        "scene_macro": {
+          "mean": 0.928043,
+          "ci95": [
+            0.888666,
+            0.962428
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 0.796875,
+          "ci95": [
+            0.6875,
+            0.890625
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      },
+      "families": {
+        "diagonal_clip": {
+          "before": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.325,
+              "ci95": [
+                0.25,
+                0.375
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          },
+          "after": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          }
+        },
+        "dial_rotation": {
+          "before": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          },
+          "after": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          }
+        },
+        "paired_panels": {
+          "before": {
+            "scenes": 8,
+            "objects": 16,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.958333,
+              "ci95": [
+                0.875,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.875,
+              "ci95": [
+                0.625,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          },
+          "after": {
+            "scenes": 8,
+            "objects": 16,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.958333,
+              "ci95": [
+                0.875,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.875,
+              "ci95": [
+                0.625,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          }
+        },
+        "pivot_zoom": {
+          "before": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.928571,
+              "ci95": [
+                0.821429,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.75,
+              "ci95": [
+                0.375,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          },
+          "after": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.928571,
+              "ci95": [
+                0.821429,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.75,
+              "ci95": [
+                0.375,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          }
+        },
+        "scroll_parallax": {
+          "before": {
+            "scenes": 8,
+            "objects": 16,
+            "missed_objects": 1,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.920455,
+              "ci95": [
+                0.761364,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.875,
+              "ci95": [
+                0.625,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          },
+          "after": {
+            "scenes": 8,
+            "objects": 16,
+            "missed_objects": 1,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.920455,
+              "ci95": [
+                0.761364,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.875,
+              "ci95": [
+                0.625,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          }
+        },
+        "spring_zoom": {
+          "before": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.645833,
+              "ci95": [
+                0.604167,
+                0.666667
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          },
+          "after": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.645833,
+              "ci95": [
+                0.604167,
+                0.666667
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          }
+        },
+        "staggered_turns": {
+          "before": {
+            "scenes": 8,
+            "objects": 24,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.971154,
+              "ci95": [
+                0.913462,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.875,
+              "ci95": [
+                0.625,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          },
+          "after": {
+            "scenes": 8,
+            "objects": 24,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.971154,
+              "ci95": [
+                0.913462,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.875,
+              "ci95": [
+                0.625,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          }
+        },
+        "travel_recolor": {
+          "before": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 0.75,
+              "ci95": [
+                0.75,
+                0.75
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          },
+          "after": {
+            "scenes": 8,
+            "objects": 8,
+            "missed_objects": 0,
+            "extra_segments": 0,
+            "scene_macro": {
+              "mean": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "all_fields_correct": {
+              "mean": 1.0,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "analyzer_error": 0,
+            "format_fail": 0
+          }
+        }
+      }
+    },
+    "qt-v3-test": {
+      "protocol": "motion-analyzer/1",
+      "sha256": "c2f900f7f45f5b4ff5909b588484032183ca70e28a32bf61cb630e887dd6e322",
+      "before_rows_sha256": "1165cc4e1842fef2389dff3f5bf6d6249fbee0099877d34033c1215161b364b5",
+      "after_rows_sha256": "1165cc4e1842fef2389dff3f5bf6d6249fbee0099877d34033c1215161b364b5",
+      "changed": [],
+      "before": {
+        "scenes": 61,
+        "objects": 95,
+        "missed_objects": 0,
+        "extra_segments": 1,
+        "scene_macro": {
+          "mean": 0.920641,
+          "ci95": [
+            0.879285,
+            0.956967
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 0.754098,
+          "ci95": [
+            0.639344,
+            0.852459
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      },
+      "after": {
+        "scenes": 61,
+        "objects": 95,
+        "missed_objects": 0,
+        "extra_segments": 1,
+        "scene_macro": {
+          "mean": 0.920641,
+          "ci95": [
+            0.879285,
+            0.956967
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 0.754098,
+          "ci95": [
+            0.639344,
+            0.852459
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      }
+    },
+    "browser-v3-test": {
+      "protocol": "motion-analyzer/1",
+      "sha256": "b53fe25831a2c28fefc498e9942d6385f6abf749fcefaaeda8c5e3705f34b5f6",
+      "before_rows_sha256": "a6eff7eaceee0340c3de809ee28709d676c241fcd007b8899216c2775590e716",
+      "after_rows_sha256": "a6eff7eaceee0340c3de809ee28709d676c241fcd007b8899216c2775590e716",
+      "changed": [],
+      "before": {
+        "scenes": 12,
+        "objects": 18,
+        "missed_objects": 1,
+        "extra_segments": 0,
+        "scene_macro": {
+          "mean": 0.951389,
+          "ci95": [
+            0.854167,
+            1.0
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 0.916667,
+          "ci95": [
+            0.75,
+            1.0
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      },
+      "after": {
+        "scenes": 12,
+        "objects": 18,
+        "missed_objects": 1,
+        "extra_segments": 0,
+        "scene_macro": {
+          "mean": 0.951389,
+          "ci95": [
+            0.854167,
+            1.0
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 0.916667,
+          "ci95": [
+            0.75,
+            1.0
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      }
+    },
+    "qt-m1-test": {
+      "protocol": "motion-analyzer/1",
+      "sha256": "db8e882d8489438252b2e90e9128b197675606560a66645c2f1a31a2546d7090",
+      "before_rows_sha256": "5eecdba7a18e1fbb766aa21b5a830a279fd8ef48df420f01d2d29bc8350758f4",
+      "after_rows_sha256": "5eecdba7a18e1fbb766aa21b5a830a279fd8ef48df420f01d2d29bc8350758f4",
+      "changed": [],
+      "before": {
+        "scenes": 30,
+        "objects": 45,
+        "missed_objects": 0,
+        "extra_segments": 0,
+        "scene_macro": {
+          "mean": 0.95303,
+          "ci95": [
+            0.884091,
+            1.0
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 0.9,
+          "ci95": [
+            0.766667,
+            1.0
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      },
+      "after": {
+        "scenes": 30,
+        "objects": 45,
+        "missed_objects": 0,
+        "extra_segments": 0,
+        "scene_macro": {
+          "mean": 0.95303,
+          "ci95": [
+            0.884091,
+            1.0
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 0.9,
+          "ci95": [
+            0.766667,
+            1.0
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      }
+    },
+    "browser-m1-test": {
+      "protocol": "motion-analyzer/1",
+      "sha256": "2f94f1728dc942c14c64bfbc3db8a05beac5949b93fec95555b97e93f448ae9d",
+      "before_rows_sha256": "0046b858ec40d12abc9bdd8dc4fbcfff66f929f3fd018151dfc62668e2aaecd6",
+      "after_rows_sha256": "0046b858ec40d12abc9bdd8dc4fbcfff66f929f3fd018151dfc62668e2aaecd6",
+      "changed": [],
+      "before": {
+        "scenes": 12,
+        "objects": 18,
+        "missed_objects": 0,
+        "extra_segments": 0,
+        "scene_macro": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      },
+      "after": {
+        "scenes": 12,
+        "objects": 18,
+        "missed_objects": 0,
+        "extra_segments": 0,
+        "scene_macro": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "all_fields_correct": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "analyzer_error": 0,
+        "format_fail": 0
+      }
+    }
+  },
+  "audited_replays": {
+    "first": {
+      "compared_to": "first/hardened.json",
+      "clips": 48,
+      "changed": {
+        "summary": [],
+        "compact": [],
+        "observed": [],
+        "count": [],
+        "sha256": []
+      }
+    },
+    "dev": {
+      "compared_to": "dev/after-chrome.json",
+      "clips": 16,
+      "changed": {
+        "summary": [],
+        "compact": [
+          "436d3a0a030e",
+          "75a6e5b3743d"
+        ],
+        "observed": [],
+        "count": [],
+        "sha256": []
+      }
+    },
+    "mixed": {
+      "compared_to": "mixed/hardened.json",
+      "clips": 32,
+      "changed": {
+        "summary": [],
+        "compact": [],
+        "observed": [],
+        "count": [],
+        "sha256": []
+      }
+    },
+    "borders": {
+      "compared_to": "borders/after-chrome.json",
+      "clips": 16,
+      "changed": {
+        "summary": [],
+        "compact": [],
+        "observed": [],
+        "count": [],
+        "sha256": []
+      }
+    }
+  }
+}

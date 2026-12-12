@@ -13,8 +13,17 @@ SCOPED_FIELDS = {
     "distance_px",
     "direction",
     "scale_to",
+    "coverage_from",
+    "coverage_to",
+    "rgb_from",
+    "rgb_to",
 }
-NUMERIC_FIELDS = {"duration_ms", "distance_px", "scale_to"}
+NUMERIC_FIELDS = {"duration_ms", "distance_px", "scale_to", "coverage_from", "coverage_to"}
+
+
+def _rgb(value):
+    return (isinstance(value, list) and len(value) == 3
+            and all(type(v) is int and 0 <= v <= 255 for v in value))
 
 
 def _issue(index: int, claim: dict, reason: str, measured=None) -> dict:
@@ -23,7 +32,7 @@ def _issue(index: int, claim: dict, reason: str, measured=None) -> dict:
         "claim": index,
         "segment": claim["segment"] if isinstance(claim.get("segment"), str) else None,
         "field": claim["field"] if isinstance(claim.get("field"), str) else None,
-        "claimed": value if type(value) in (str, bool) or finite(value) else None,
+        "claimed": value if type(value) in (str, bool) or finite(value) or _rgb(value) else None,
         "measured": measured,
         "reason": reason,
     }
@@ -82,6 +91,10 @@ def _evaluate(spec: dict, by_id: dict, claim: dict) -> tuple[str, str, object]:
         return "failed", "expected a finite numeric value in range", None
     if field == "overshoot" and type(value) is not bool:
         return "failed", "overshoot requires a boolean", None
+    if field in {"rgb_from", "rgb_to"} and not _rgb(value):
+        return "failed", "expected three integer RGB components in 0..255", None
+    if field in {"coverage_from", "coverage_to"} and value > 1:
+        return "failed", "expected coverage in 0..1", None
     if field in {"kind", "direction", "easing"} and not isinstance(value, str):
         return "failed", "expected a string value", None
     seg = by_id[sid]
@@ -102,6 +115,7 @@ def _evaluate(spec: dict, by_id: dict, claim: dict) -> tuple[str, str, object]:
             "opacity",
             "size",
             "color",
+            "clip",
             "property",
         }:
             return "failed", "unknown measurement channel", None
@@ -155,6 +169,17 @@ def _evaluate(spec: dict, by_id: dict, claim: dict) -> tuple[str, str, object]:
         if not easing or easing["rmse"] > 0.06:
             return "insufficient_evidence", "no reliable easing fit", None
         actual = easing["overshoot"] > 0.03
+    elif field in {"rgb_from", "rgb_to"}:
+        if "color" not in channels:
+            return "insufficient_evidence", "no colour was measured", None
+        actual = [round(255 * v) for v in channels["color"][field[4:]][:3]]
+        if max(abs(x - y) for x, y in zip(actual, value, strict=True)) > 16:
+            return "failed", "colour differs from the measured endpoint", actual
+        return "passed", "", actual
+    elif field in {"coverage_from", "coverage_to"}:
+        if "clip" not in channels:
+            return "insufficient_evidence", "no clip coverage was measured", None
+        actual, tolerance = channels["clip"][field], 0.10
     elif field in {"distance_px", "direction"}:
         move = channels.get("translate")
         if move is None:

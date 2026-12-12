@@ -129,6 +129,9 @@ def fit_open(tau: np.ndarray, value: np.ndarray, hidden_start: bool) -> dict | N
     return {"amplitude": amp, "params": [x1, y1, x2, y2], "rmse": err}
 
 
+_ALIGNMENT_CELLS = 65_536  # cap each temporary at ~512 KiB for float64
+
+
 def rank_named(t_ms: np.ndarray, p: np.ndarray, start: int, end: int) -> list[dict]:
     """每条命名曲线都允许起点前移、终点后延再比较，并报告对齐后的时长。
 
@@ -140,19 +143,40 @@ def rank_named(t_ms: np.ndarray, p: np.ndarray, start: int, end: int) -> list[di
     slack = max(1, int(np.ceil(0.5 * (end - start))))
     lo, hi = max(0, start - slack), min(n - 1, end + slack)
     window_t, window_p = t_ms[lo : hi + 1], p[lo : hi + 1]
+    # Enumerate the same (start, end) pairs in row-major order. Reuse each
+    # normalized time grid across curves without allocating the full 3-D search.
+    width = hi - end + 1
+    pairs = (start - lo + 1) * width
+    winners = {}
+    if pairs == 1 and t_ms[end] > t_ms[start]:
+        # A full-window motion has no alternative timing. Skip the search grid.
+        tau = (window_t - t_ms[start]) / (t_ms[end] - t_ms[start])
+        for name, pts in NAMED.items():
+            err = _rmse(bezier_ease(*pts, tau), window_p)
+            winners[name] = (err, err, start, end)
+    chunk = max(1, _ALIGNMENT_CELLS // len(window_t))
+    for offset in range(0, pairs if pairs > 1 else 0, chunk):
+        left, right = np.divmod(np.arange(offset, min(offset + chunk, pairs)), width)
+        left += lo
+        right += end
+        span = t_ms[right] - t_ms[left]
+        valid = span > 0
+        if not np.any(valid):
+            continue
+        left, right = left[valid], right[valid]
+        tau = (window_t[None, :] - t_ms[left, None]) / span[valid, None]
+        penalty = 2e-4 * ((start - left) + (right - end))
+        for name, pts in NAMED.items():
+            error = np.sqrt(np.mean((bezier_ease(*pts, tau) - window_p) ** 2, axis=1))
+            cost = error + penalty
+            i = int(np.argmin(cost))
+            # Preserve the first winner on ties, including across chunks.
+            if name not in winners or cost[i] < winners[name][0]:
+                winners[name] = (cost[i], float(error[i]), left[i], right[i])
+    if not winners:
+        raise ValueError("curve alignment needs a positive time span")
     rows = []
-    for name, pts in NAMED.items():
-        best = None
-        for s in range(lo, start + 1):
-            for e in range(end, hi + 1):
-                span = t_ms[e] - t_ms[s]
-                if span <= 0:
-                    continue
-                err = _rmse(bezier_ease(*pts, (window_t - t_ms[s]) / span), window_p)
-                cost = err + 2e-4 * ((start - s) + (e - end))  # 同样贴合时取更短的对齐
-                if best is None or cost < best[0]:
-                    best = (cost, err, s, e)
-        _, err, s, e = best
+    for name, (_, err, s, e) in winners.items():
         rows.append(
             {
                 "name": name,

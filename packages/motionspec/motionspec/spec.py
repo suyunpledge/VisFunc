@@ -17,7 +17,8 @@ NUMERIC_CHANNELS = {"translate": ("distance_px",), "scale": ("from", "to", "peak
                     "change": ("mean_abs_delta",), "appearance": ("luma_min", "luma_max"),
                     "opacity": ("from", "to"),
                     "size": ("width_from", "width_to", "height_from", "height_to"),
-                    "color": ("distance",), "property": ("from", "to")}
+                    "color": ("distance",), "property": ("from", "to"),
+                    "clip": ("coverage_from", "coverage_to")}
 
 
 def finite(value) -> bool:
@@ -63,6 +64,42 @@ def _valid_easing(easing) -> bool:
         isinstance(row, dict) and isinstance(row.get("name"), str) and bool(row["name"])
         and _number(row.get("rmse")) and _number(row.get("duration_ms")) for row in named
     )
+
+
+def _fraction(value):
+    return finite(value) and 0 <= value <= 1
+
+
+def _surface_channel(name, channel, samples):
+    """A visible colour or area claim must round-trip through the sample functions."""
+    if name == "clip":
+        normal = channel.get("front_normal")
+        if (channel.get("reference") != "visible_endpoint_area" or not _vector(normal, 2)
+                or abs(math.hypot(*normal) - 1) > 0.001):
+            return False
+        fields = ["clip.coverage"]
+        ends = [[channel[k]] for k in ("coverage_from", "coverage_to")]
+    else:
+        visible = channel.get("reference") == "tracked_visible_fill"
+        ends = [channel.get(k) for k in ("from", "to")]
+        if (not _number(channel["distance"])
+                or not all(_vector(row, 3 if visible else 4, _fraction) for row in ends)):
+            return False
+        if not visible:
+            return True  # Legacy Qt RGBA samples have their own property clock.
+        if abs(math.dist(*ends) - channel["distance"]) > 0.0001:
+            return False
+        fields = ["color.r", "color.g", "color.b"]
+    if not isinstance(samples, list) or not samples or not _interval(channel):
+        return False
+    observed = {}
+    for row in samples:
+        if (not isinstance(row, dict) or not finite(row.get("t_ms"))
+                or not all(_fraction(row.get(field)) for field in fields)
+                or (name == "color" and "color.a" in row)):
+            return False
+        observed[row["t_ms"]] = [row[field] for field in fields]
+    return ends == [observed.get(channel[k]) for k in ("t_start_ms", "t_end_ms")]
 
 
 def validate(spec: dict) -> list[str]:
@@ -133,10 +170,7 @@ def validate(spec: dict) -> list[str]:
                         or any(not finite(channel.get(k)) for k in NUMERIC_CHANNELS[name])
                         or (name == "translate" and not all(_vector(channel.get(k), 2) for k in ("from", "to", "delta")))
                         or (name == "translate" and not _number(channel["distance_px"]))
-                        or (name == "color" and (
-                            not _number(channel["distance"])
-                            or not all(_vector(channel.get(k), 4, lambda v: finite(v) and 0 <= v <= 1)
-                                       for k in ("from", "to"))))
+                        or (name in {"color", "clip"} and not _surface_channel(name, channel, samples))
                         or (name == "property" and (
                             not isinstance(channel.get("name"), str)
                             or not 1 <= len(channel["name"]) <= 64))
@@ -257,11 +291,25 @@ def describe_change(seg: dict) -> str:
     if "size" in ch:
         box = ch["size"]
         parts.append(f"size {box['width_from']:g}x{box['height_from']:g} -> {box['width_to']:g}x{box['height_to']:g}")
+        if box.get("anchor") == "center":
+            parts[-1] += " (fixed center)"
     if "color" in ch:
         a, b = ch["color"]["from"], ch["color"]["to"]
         parts.append("colour rgb({},{},{}) -> rgb({},{},{})".format(*(round(v * 255) for v in a[:3] + b[:3])))
-        if a[3] != b[3]:
+        if len(a) == 3:
+            parts[-1] += " (visible fill, alpha unknown)"
+            tint = ch["color"]
+            if "translate" in ch and any(
+                tint[k] != ch["translate"].get(k) for k in ("t_start_ms", "t_end_ms")
+            ):
+                parts[-1] += f" visible {tint['t_start_ms']:.0f}-{tint['t_end_ms']:.0f} ms"
+        elif a[3] != b[3]:
             parts.append(f"colour alpha {a[3]:g} -> {b[3]:g}")
+    if "clip" in ch:
+        clip = ch["clip"]
+        x, y = clip["front_normal"]
+        parts.append(f"diagonal wipe, coverage {clip['coverage_from']:.1%} -> {clip['coverage_to']:.1%}"
+                     f" of visible endpoint, front direction ({x:+.2f}, {y:+.2f})")
     if "property" in ch:
         parts.append(f"property {ch['property']['name']} {ch['property']['from']:g} -> {ch['property']['to']:g}")
     if "opacity" in ch:
@@ -317,13 +365,19 @@ def describe_design(seg: dict, *, timing: dict | None = None) -> str:
     return f"{design['easing']}, {design['t_start_ms']:.0f}-{design['t_end_ms']:.0f} ({design['duration_ms']:.0f} ms)"
 
 
-def _marked_cells(seg, timing, flags):
-    """Keep observations while suppressing unsupported numbers in every table cell."""
+def _supported_channels(seg, flags):
     channels = dict(seg["channels"])
     for channel, field in (("translate", "distance_px"), ("size", "width_px"),
-                           ("opacity", "opacity_from"), ("scale", "scale"), ("rotate", "rotation")):
+                           ("opacity", "opacity_from"), ("scale", "scale"), ("rotate", "rotation"),
+                           ("color", "rgb_from"), ("clip", "clip_coverage")):
         if field in flags:
             channels.pop(channel, None)
+    return channels
+
+
+def _marked_cells(seg, timing, flags):
+    """Keep observations while suppressing unsupported numbers in every table cell."""
+    channels = _supported_channels(seg, flags)
     timing_unknown = "start_ms" in flags
     if timing_unknown and "opacity" in channels:
         channels["opacity"] = {**channels["opacity"], "easing": None}
@@ -341,11 +395,58 @@ def _marked_cells(seg, timing, flags):
     return design, change, curve
 
 
-def summarize(spec: dict, *, mark_uncertain: bool = False) -> str:
+def _channel_labels(channels):
+    labels = []
+    for name, channel in channels.items():
+        if name == "clip":
+            growing = channel["coverage_to"] > channel["coverage_from"]
+            name = "increasing visible area" if growing else "decreasing visible area"
+        elif name == "scale":
+            name = "uniform scaling on both axes"
+        elif name == "size":
+            name = "resize"
+        elif name == "color":
+            name = "colour change"
+        labels.append(name)
+    return " + ".join(labels) or "uncertain"
+
+
+def _compact_lines(spec, segment_flags):
+    """A single line per measurement. Leave file lists and control labels in the full report."""
     src = spec["source"]
-    marked = summary_uncertainties(spec) if mark_uncertain else {}
-    segment_flags = marked.get("segments", {})
     lines = [
+        f"Motion measurements, {src['width']}x{src['height']} source px, {src['duration_ms']:.0f} ms, "
+        f"median step {spec['time_resolution_ms']:.2f} ms. "
+        "Use only measured changes. Visible intervals can be shorter than design. "
+        "Keep unknown estimates unknown."
+    ]
+    for seg in spec["segments"]:
+        timing = motion_timing(seg)
+        visible = timing["visible_change"]
+        flags = segment_flags.get(seg["id"], {})
+        design, change, _ = _marked_cells(seg, timing, flags)
+        region = str(seg["region"])
+        if "region" in flags:
+            region += f" (boundary uncertain, {flags['region']})"
+        state = " truncated" if seg.get("truncated") else ""
+        if seg.get("members"):
+            state += f" {len(seg['members'])} members"
+        lines.append(
+            f"- {seg['id']} {_channel_labels(_supported_channels(seg, flags))} | {change} | "
+            f"visible {visible['t_start_ms']:.0f}-{visible['t_end_ms']:.0f} "
+            f"({visible['duration_ms']:.0f} ms) | design estimate {design} | "
+            f"{seg['confidence']} confidence{state}, region {region}"
+        )
+    if not spec["segments"]:
+        lines.append("No detected changes at these thresholds.")
+    return lines
+
+
+def summarize(spec: dict, *, mark_uncertain: bool = False, compact: bool = False) -> str:
+    src = spec["source"]
+    marked = summary_uncertainties(spec) if mark_uncertain or compact else {}
+    segment_flags = marked.get("segments", {})
+    lines = _compact_lines(spec, segment_flags) if compact else [
         f"# Motion spec ({spec['schema']})",
         "",
         (f"Source: {src['width']}x{src['height']}, {src['duration_ms']:.0f} ms, {src['frames_analysed']} frames. "
@@ -353,9 +454,9 @@ def summarize(spec: dict, *, mark_uncertain: bool = False) -> str:
          "Positions are in source pixels."),
         "",
     ]
-    if not spec["segments"]:
+    if not compact and not spec["segments"]:
         lines.append("No change segments were detected at the selected thresholds.")
-    else:
+    elif not compact:
         lines += [
             "| id | visible change (ms) | estimated design timing: easing, start-end (duration) | kind | change | fitted curve | confidence |",
             "|---|---|---|---|---|---|---|",
@@ -402,6 +503,10 @@ def summarize(spec: dict, *, mark_uncertain: bool = False) -> str:
         lines.append(f"\nWarning: {warning}")
     if "count" in marked:
         lines.append(f"\nAnimation count 不确定 (uncertain): {marked['count']}.")
+    if compact:
+        if spec.get("function_evidence"):
+            lines.append("Sampled frames and estimated motion curves available in functions.json.")
+        return "\n".join(lines) + "\n"
     if spec.get("function_evidence"):
         functions = spec["function_evidence"]
         lines.append(f"\nShared SVSG functions: `{functions['manifest']}` "

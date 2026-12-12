@@ -50,6 +50,9 @@ verdict = check(spec, [{"segment": "s1", "field": "easing", "value": "ease-out"}
 | `--no-layout-edges` | 关闭默认启用的四边跟踪，复算旧算法。默认分别测量面板的宽高变化和相邻元素的位移，单位为源像素。 |
 | `--no-oriented-boxes` | 关闭独立旋转矩形测量；Python 对应 `analyze(..., oriented_boxes=False)`。 |
 | `--mark-uncertain` | 在摘要中隐去证据不足的估计并写明原因，默认关闭。[开发集对照](../../bench/results/20261127-uncertainty/report.md) |
+| `--compact-summary` | 每段一行，自动标记不确定项。省略控件文字、文件列表、详细曲线和逐段备注。完整测量仍在 `spec.json`。 |
+| `--no-element-evidence` | 关闭独立表面复核、画面变色、斜向裁剪和淡入端点的补充测量。 |
+| `--no-prefetch` | 关闭高分辨率视频的单帧预读。Python 可传 `prefetch=False`。 |
 | `--min-area`、`--max-segments` | 忽略更小的变化；最多保留几个片段 |
 | `--ambient-ms` | 连续变化多久算"持续变化的区域"，默认 3000，设 0 关闭 |
 | `--max-frames`、`--max-crop-mb` | 所选区间的帧数上限；裁剪帧缓存上限，默认 150 MB |
@@ -151,6 +154,20 @@ motionspec settle recording.mp4                                  # 也接受录�
 长短边比小于 1.15 的近正方形沿用原有特征追踪，避免长轴歧义造成 90° 跳变。
 角度按 180° 对称性连续展开，假设相邻解码帧之间实际旋转小于 90°，并拒绝观测步长超过 30° 的轨迹。
 透视、剪切、遮挡和任意非矩形物体仍不属于这条路径的适用范围。用 `--no-oriented-boxes` 可以与原路径做配对复算。
+
+### 变色、裁剪和居中展开
+
+在背景稳定、轮廓清楚的单个矩形上，分析器可从视频像素提取以下测量。变色和裁剪要求完整窗口含 7–180 帧，分析区域不超过 262,144 像素。多个表面混在一起或证据不足时，分析器继续用已有的特征、图层和布局路径。
+
+| 观察到的变化 | 数据与复算方式 |
+| --- | --- |
+| 移动时同时变色 | 追踪矩形内的主体填充色，`channels.color.reference = tracked_visible_fill`。端点为三个归一化 RGB 分量，`color.r`、`color.g`、`color.b` 可分别查询。位移和颜色各有起止时间。画面无法确定材料透明度，只有 Qt 属性可提供 `color.a`。 |
+| 斜向揭开或遮住 | `clip.coverage` 是相对于可见端点的面积比例。上升表示露出，下降表示遮住。`clip.progress` 是边界行程，`front_normal` 是屏幕上边界运动的单位方向向量，向右、向下为正。匀速经过画面对角线时，行程 25% 可以只露出约 12.5% 的面积。 |
+| 围绕中心展开或收窄 | 当两边同时移动、中心稳定且色块连续时，`size.anchor = center`。复用现有裁剪预算，无法确认连接时保留独立区域。 |
+
+`motionspec analyze input.mp4 -o out --functions --compact-summary` 会同时输出短摘要和可查询的时间函数。已有规格也可以直接调用 `summarize(spec, compact=True)`。短摘要保留置信度、可见区间、估计设计时序、区域、警告和不确定原因。需要拟合误差、控件标签或逐帧证据时读取原规格。断言 `rgb_from` 和 `rgb_to` 接受三个 0–255 的整数，各分量容差 16。`coverage_from` 和 `coverage_to` 的范围为 0–1，容差 0.10。
+
+FFmpeg 视频首遍扫描可在分析当前帧时解码下一帧。仅当源像素总数至少为 1280×720 且单帧 BGR 负载不超过 32 MiB 时自动启用。预读只保留一帧，额外内存独立于裁剪缓存。目录、内存序列和稀疏证据回读仍按需读取。[按量实测、失败案例和耗时](../../bench/results/20261212-surface-motion/report.md)
 
 ### 缓动与时间
 

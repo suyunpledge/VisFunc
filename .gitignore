@@ -19,6 +19,13 @@ dist/
 /motionspec-demo/
 /out/
 
+# Local surface replays, full model replies and metering ledgers
+/.local/surface/
+online.sqlite
+online.sqlite-*
+usage.sqlite
+usage.sqlite-*
+
 # 模型权重
 *.pt
 

@@ -22,6 +22,14 @@ Give the model the recording and `summary.md`: identify the control from the pix
 The GIF adds opening and closing pauses for viewing. Measurements use the original 60 fps video and distinguish visible change from the curve-fitted design estimate.
 <!-- quickstart-demo:end -->
 
+### Moving fills, diagonal wipes and fixed-centre resizing
+
+VisFunc measures movement and fill colour on separate timelines. It distinguishes the travel of a diagonal edge from the area revealed and tracks opposite sides of a centred resize. Run `motionspec analyze clip.mp4 -o result --compact-summary` for one line per segment, including visible timing, estimated design timing and reasons for uncertainty.
+
+On **32 synthetic Chromium clips with inset borders**, both models received only measurements from the full frame sequence. The number of clips with every field correct rose from **14 to 29 for MiMo V2.6 Flash** and **15 to 29 for Pro**. Compact summaries also scored 29 each with 32% fewer input tokens including the question. Both models missed two centred resizes. The M1 table below uses a different corpus and metric. [Paired requests, failures, costs and reproduction](bench/results/20261212-surface-motion/report.md)
+
+**Follow-up queries** keep stable instructions and shared evidence ahead of changing questions or feedback. On 16 previously unsent clips, putting the fixed question first raised MiMo's cached input share from 3.16% to 34.51% and cut charges by 32.2% across 160 requests per layout. Changing the order on 32 previously sent clips cost 17.9% more, so resumed runs keep their original layout. Python and TypeScript query runtimes retain up to four verified frames per task within 64 MiB. [Cache comparisons and reproduction](bench/results/20261212-surface-motion/cache/report.md)
+
 ### M1 holdout results
 
 Each cell shows the **mean scene score with visual input alone → with the same input plus a measurement summary**. Three models answered independently on 42 frozen UI clips, giving 126 trials per condition.

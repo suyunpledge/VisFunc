@@ -1,0 +1,61 @@
+{
+  "currency": "CNY",
+  "date": "2026-12-12",
+  "mode": "online pay-as-you-go",
+  "ceiling_cny": "1.80",
+  "http_200": 1040,
+  "totals": {
+    "prompt": 1029290,
+    "cached": 375808,
+    "output": 52495,
+    "nanoyuan": 1564486160
+  },
+  "daily_delta_cny": "1.564484",
+  "daily_delta_minus_ledger_cny": "-0.00000216",
+  "by_slot_model": [
+    {
+      "slot": "A",
+      "model": "mimo-v2.6-flash",
+      "prompt": 257683,
+      "cached": 100288,
+      "output": 14038,
+      "nanoyuan": 187476760,
+      "daily_delta_cny": "0.187476",
+      "calls": 260,
+      "daily_tokens_match": true
+    },
+    {
+      "slot": "A",
+      "model": "mimo-v2.6-pro",
+      "prompt": 256962,
+      "cached": 82176,
+      "output": 12513,
+      "nanoyuan": 601490400,
+      "daily_delta_cny": "0.601490",
+      "calls": 260,
+      "daily_tokens_match": true
+    },
+    {
+      "slot": "B",
+      "model": "mimo-v2.6-flash",
+      "prompt": 256962,
+      "cached": 109120,
+      "output": 13163,
+      "nanoyuan": 176350400,
+      "daily_delta_cny": "0.176350",
+      "calls": 260,
+      "daily_tokens_match": true
+    },
+    {
+      "slot": "B",
+      "model": "mimo-v2.6-pro",
+      "prompt": 257683,
+      "cached": 84224,
+      "output": 12781,
+      "nanoyuan": 599168600,
+      "daily_delta_cny": "0.599168",
+      "calls": 260,
+      "daily_tokens_match": true
+    }
+  ]
+}

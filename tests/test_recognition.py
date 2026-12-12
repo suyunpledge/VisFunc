@@ -252,7 +252,11 @@ def test_bare_array_dialect_keeps_strict_boxes_and_error_usage(invalid):
                         },
                     }
                 ],
-                "usage": {"prompt_tokens": 100, "completion_tokens": 25},
+                "usage": {
+                    "prompt_tokens": 100,
+                    "completion_tokens": 25,
+                    "prompt_tokens_details": {"cached_tokens": 64},
+                },
             },
         )
 
@@ -263,11 +267,33 @@ def test_bare_array_dialect_keeps_strict_boxes_and_error_usage(invalid):
         with pytest.raises(ProviderOutputError) as exc:
             asyncio.run(backend.infer("detect", [], [], 8))
         assert exc.value.call.completion_tokens == 25
+        assert exc.value.call.cached_prompt_tokens == 64 and not exc.value.call.cached
         assert exc.value.call.validation_errors == ["objects.0.bbox.2:less_than_equal"]
     else:
         result, call = asyncio.run(backend.infer("detect", [], [], 8))
         assert result.objects[0].label == "cup"
         assert call.output_format == "bare_array"
+        assert call.cached_prompt_tokens == 64 and call.prompt_tokens == 100 and not call.cached
+
+
+@pytest.mark.parametrize(
+    "hits,expected", [(None, None), (True, None), (101, None), (-1, None), (0, 0)]
+)
+def test_optional_prefix_counts_do_not_invalidate_visual_results(hits, expected):
+    def respond(request):
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"finish_reason": "stop", "message": {"content": "[]"}}],
+                "usage": {"prompt_tokens": 100, "prompt_tokens_details": {"cached_tokens": hits}},
+            },
+        )
+
+    client = OpenAIRecognizer(
+        "https://example.invalid/v1", "test", "test", transport=httpx.MockTransport(respond)
+    )
+    _, call = asyncio.run(client.infer("detect", [], [], 8))
+    assert call.cached_prompt_tokens == expected
 
 
 def test_required_backend_auth_and_frame_validation():

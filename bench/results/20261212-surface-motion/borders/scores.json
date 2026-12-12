@@ -1,0 +1,356 @@
+{
+  "mimo-v2.6-flash": {
+    "arms": {
+      "frames": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 8,
+        "all_correct": 0,
+        "answer_wrong": 16,
+        "format_fail": 0,
+        "alias_correct": 0,
+        "prompt": 17951,
+        "cached": 0,
+        "output": 732,
+        "nanoyuan": 19415000,
+        "cases": 16,
+        "kind_correct": 8,
+        "negative_fp": 8,
+        "correct_fields": 16,
+        "fields": 68
+      },
+      "before": {
+        "hit": 0,
+        "missed": 8,
+        "false_positive": 0,
+        "all_correct": 7,
+        "answer_wrong": 7,
+        "format_fail": 2,
+        "alias_correct": 7,
+        "prompt": 10714,
+        "cached": 704,
+        "output": 804,
+        "nanoyuan": 11632080,
+        "cases": 16,
+        "kind_correct": 8,
+        "negative_fp": 0,
+        "correct_fields": 35,
+        "fields": 68
+      },
+      "after": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 15,
+        "answer_wrong": 1,
+        "format_fail": 0,
+        "alias_correct": 15,
+        "prompt": 9945,
+        "cached": 0,
+        "output": 772,
+        "nanoyuan": 11489000,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 67,
+        "fields": 68
+      },
+      "frames_before": {
+        "hit": 6,
+        "missed": 2,
+        "false_positive": 3,
+        "all_correct": 9,
+        "answer_wrong": 7,
+        "format_fail": 0,
+        "alias_correct": 9,
+        "prompt": 24137,
+        "cached": 7936,
+        "output": 893,
+        "nanoyuan": 18145720,
+        "cases": 16,
+        "kind_correct": 11,
+        "negative_fp": 3,
+        "correct_fields": 59,
+        "fields": 68
+      },
+      "frames_after": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 3,
+        "all_correct": 12,
+        "answer_wrong": 4,
+        "format_fail": 0,
+        "alias_correct": 12,
+        "prompt": 23368,
+        "cached": 3712,
+        "output": 754,
+        "nanoyuan": 21238240,
+        "cases": 16,
+        "kind_correct": 13,
+        "negative_fp": 3,
+        "correct_fields": 64,
+        "fields": 68
+      },
+      "compact": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 15,
+        "answer_wrong": 1,
+        "format_fail": 0,
+        "alias_correct": 15,
+        "prompt": 6804,
+        "cached": 0,
+        "output": 892,
+        "nanoyuan": 8588000,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 67,
+        "fields": 68
+      },
+      "frames_compact": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 1,
+        "all_correct": 14,
+        "answer_wrong": 2,
+        "format_fail": 0,
+        "alias_correct": 14,
+        "prompt": 20227,
+        "cached": 0,
+        "output": 780,
+        "nanoyuan": 21787000,
+        "cases": 16,
+        "kind_correct": 15,
+        "negative_fp": 1,
+        "correct_fields": 66,
+        "fields": 68
+      }
+    },
+    "paired": {
+      "before->after": {
+        "gain": 8,
+        "loss": 0,
+        "mean": 0.5,
+        "ci95": [
+          0.25,
+          0.75
+        ]
+      },
+      "frames_before->frames_after": {
+        "gain": 3,
+        "loss": 0,
+        "mean": 0.1875,
+        "ci95": [
+          0.0,
+          0.375
+        ]
+      },
+      "after->compact": {
+        "gain": 0,
+        "loss": 0,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "frames_after->frames_compact": {
+        "gain": 2,
+        "loss": 0,
+        "mean": 0.125,
+        "ci95": [
+          0.0,
+          0.3125
+        ]
+      },
+      "frames->frames_after": {
+        "gain": 12,
+        "loss": 0,
+        "mean": 0.75,
+        "ci95": [
+          0.5625,
+          0.9375
+        ]
+      }
+    }
+  },
+  "mimo-v2.6-pro": {
+    "arms": {
+      "frames": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 4,
+        "all_correct": 0,
+        "answer_wrong": 16,
+        "format_fail": 0,
+        "alias_correct": 0,
+        "prompt": 17951,
+        "cached": 0,
+        "output": 756,
+        "nanoyuan": 58389000,
+        "cases": 16,
+        "kind_correct": 12,
+        "negative_fp": 4,
+        "correct_fields": 18,
+        "fields": 68
+      },
+      "before": {
+        "hit": 0,
+        "missed": 8,
+        "false_positive": 0,
+        "all_correct": 7,
+        "answer_wrong": 8,
+        "format_fail": 1,
+        "alias_correct": 7,
+        "prompt": 10714,
+        "cached": 1024,
+        "output": 774,
+        "nanoyuan": 33739600,
+        "cases": 16,
+        "kind_correct": 8,
+        "negative_fp": 0,
+        "correct_fields": 43,
+        "fields": 68
+      },
+      "after": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 15,
+        "answer_wrong": 1,
+        "format_fail": 0,
+        "alias_correct": 15,
+        "prompt": 9945,
+        "cached": 2560,
+        "output": 769,
+        "nanoyuan": 26833000,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 67,
+        "fields": 68
+      },
+      "frames_before": {
+        "hit": 3,
+        "missed": 5,
+        "false_positive": 0,
+        "all_correct": 9,
+        "answer_wrong": 6,
+        "format_fail": 1,
+        "alias_correct": 9,
+        "prompt": 24137,
+        "cached": 7040,
+        "output": 993,
+        "nanoyuan": 57425000,
+        "cases": 16,
+        "kind_correct": 11,
+        "negative_fp": 0,
+        "correct_fields": 53,
+        "fields": 68
+      },
+      "frames_after": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 15,
+        "answer_wrong": 1,
+        "format_fail": 0,
+        "alias_correct": 15,
+        "prompt": 23368,
+        "cached": 2816,
+        "output": 793,
+        "nanoyuan": 66484400,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 67,
+        "fields": 68
+      },
+      "compact": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 15,
+        "answer_wrong": 1,
+        "format_fail": 0,
+        "alias_correct": 15,
+        "prompt": 6804,
+        "cached": 0,
+        "output": 719,
+        "nanoyuan": 24726000,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 67,
+        "fields": 68
+      },
+      "frames_compact": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 15,
+        "answer_wrong": 1,
+        "format_fail": 0,
+        "alias_correct": 15,
+        "prompt": 20227,
+        "cached": 0,
+        "output": 740,
+        "nanoyuan": 65121000,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 67,
+        "fields": 68
+      }
+    },
+    "paired": {
+      "before->after": {
+        "gain": 8,
+        "loss": 0,
+        "mean": 0.5,
+        "ci95": [
+          0.25,
+          0.75
+        ]
+      },
+      "frames_before->frames_after": {
+        "gain": 6,
+        "loss": 0,
+        "mean": 0.375,
+        "ci95": [
+          0.125,
+          0.625
+        ]
+      },
+      "after->compact": {
+        "gain": 0,
+        "loss": 0,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "frames_after->frames_compact": {
+        "gain": 0,
+        "loss": 0,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "frames->frames_after": {
+        "gain": 15,
+        "loss": 0,
+        "mean": 0.9375,
+        "ci95": [
+          0.8125,
+          1.0
+        ]
+      }
+    }
+  }
+}

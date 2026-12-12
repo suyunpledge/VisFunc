@@ -1,0 +1,106 @@
+{
+  "currency": "CNY",
+  "date": "2026-12-12",
+  "mode": "online pay-as-you-go",
+  "ceiling_cny": "3.00",
+  "http_200": 1442,
+  "totals": {
+    "request_count": 1442,
+    "input_cache_miss_tokens": 1261494,
+    "output_tokens": 74653,
+    "nanoyuan": 2821161040,
+    "input_cache_hit_tokens": 179712
+  },
+  "daily_delta_cny": "2.821163",
+  "daily_delta_minus_ledger_cny": "0.00000196",
+  "by_slot_model": [
+    {
+      "slot": "A",
+      "model": "mimo-v2.6-flash",
+      "request_count": 359,
+      "input_cache_hit_tokens": 49024,
+      "input_cache_miss_tokens": 309425,
+      "output_tokens": 19093,
+      "nanoyuan": 348591480,
+      "daily_delta_cny": "0.348592",
+      "daily_token_and_request_counts_match": true
+    },
+    {
+      "slot": "A",
+      "model": "mimo-v2.6-pro",
+      "request_count": 362,
+      "input_cache_hit_tokens": 48384,
+      "input_cache_miss_tokens": 313770,
+      "output_tokens": 17893,
+      "nanoyuan": 1049877600,
+      "daily_delta_cny": "1.049878",
+      "daily_token_and_request_counts_match": true
+    },
+    {
+      "slot": "B",
+      "model": "mimo-v2.6-flash",
+      "request_count": 362,
+      "input_cache_hit_tokens": 41728,
+      "input_cache_miss_tokens": 320426,
+      "output_tokens": 19801,
+      "nanoyuan": 360862560,
+      "daily_delta_cny": "0.360863",
+      "daily_token_and_request_counts_match": true
+    },
+    {
+      "slot": "B",
+      "model": "mimo-v2.6-pro",
+      "request_count": 359,
+      "input_cache_hit_tokens": 40576,
+      "input_cache_miss_tokens": 317873,
+      "output_tokens": 17866,
+      "nanoyuan": 1061829400,
+      "daily_delta_cny": "1.061830",
+      "daily_token_and_request_counts_match": true
+    }
+  ],
+  "by_phase": {
+    "canary": {
+      "request_count": 2,
+      "input_cache_hit_tokens": 0,
+      "input_cache_miss_tokens": 148,
+      "output_tokens": 53,
+      "nanoyuan": 510000
+    },
+    "first": {
+      "request_count": 672,
+      "input_cache_hit_tokens": 80576,
+      "input_cache_miss_tokens": 592520,
+      "output_tokens": 34134,
+      "nanoyuan": 1313890400
+    },
+    "dev": {
+      "request_count": 64,
+      "input_cache_hit_tokens": 0,
+      "input_cache_miss_tokens": 54290,
+      "output_tokens": 3274,
+      "nanoyuan": 121100000
+    },
+    "mixed": {
+      "request_count": 448,
+      "input_cache_hit_tokens": 64640,
+      "input_cache_miss_tokens": 389664,
+      "output_tokens": 23872,
+      "nanoyuan": 881441600
+    },
+    "borders": {
+      "request_count": 224,
+      "input_cache_hit_tokens": 25792,
+      "input_cache_miss_tokens": 200500,
+      "output_tokens": 11171,
+      "nanoyuan": 445013040
+    },
+    "refresh": {
+      "request_count": 32,
+      "input_cache_hit_tokens": 8704,
+      "input_cache_miss_tokens": 24372,
+      "output_tokens": 2149,
+      "nanoyuan": 59206000
+    }
+  }
+}

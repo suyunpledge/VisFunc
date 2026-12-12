@@ -1,0 +1,82 @@
+{
+  "mimo-v2.6-flash": {
+    "arms": {
+      "compact": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 16,
+        "answer_wrong": 0,
+        "format_fail": 0,
+        "alias_correct": 16,
+        "prompt": 6862,
+        "cached": 0,
+        "output": 983,
+        "nanoyuan": 8828000,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 70,
+        "fields": 70
+      },
+      "frames_compact": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 2,
+        "all_correct": 14,
+        "answer_wrong": 2,
+        "format_fail": 0,
+        "alias_correct": 14,
+        "prompt": 20283,
+        "cached": 0,
+        "output": 798,
+        "nanoyuan": 21879000,
+        "cases": 16,
+        "kind_correct": 14,
+        "negative_fp": 2,
+        "correct_fields": 68,
+        "fields": 70
+      }
+    }
+  },
+  "mimo-v2.6-pro": {
+    "arms": {
+      "compact": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 16,
+        "answer_wrong": 0,
+        "format_fail": 0,
+        "alias_correct": 16,
+        "prompt": 6862,
+        "cached": 0,
+        "output": 747,
+        "nanoyuan": 25068000,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 70,
+        "fields": 70
+      },
+      "frames_compact": {
+        "hit": 8,
+        "missed": 0,
+        "false_positive": 0,
+        "all_correct": 16,
+        "answer_wrong": 0,
+        "format_fail": 0,
+        "alias_correct": 16,
+        "prompt": 20283,
+        "cached": 0,
+        "output": 746,
+        "nanoyuan": 65325000,
+        "cases": 16,
+        "kind_correct": 16,
+        "negative_fp": 0,
+        "correct_fields": 70,
+        "fields": 70
+      }
+    }
+  }
+}

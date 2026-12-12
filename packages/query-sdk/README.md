@@ -11,6 +11,14 @@ npm pack
 
 在消费项目中安装生成的 `.tgz`，即可从 `@svsg/query-sdk` 导入。也可以把 `dist/` 部署到静态站点，在浏览器模块中从 `./dist/index.js` 导入。浏览器需要安全上下文（HTTPS 或 localhost）、Web Crypto、DecompressionStream 和 fetch。已在 Node 24 与 Microsoft Edge 中验证。
 
+### 重复查询同一组帧
+
+同一任务内复用一个 `VideoRuntime`。运行时按最近使用顺序保留最多 4 帧，默认 RGBA 预算 64 MiB。文件和像素摘要都匹配才可复用。并发请求可共用正在读取的同一帧，失败时会移除该条目。返回的像素数组属于调用方，修改结果不会污染缓存。
+
+在构造器第三个参数或 `openVideoFunctions` 的第二个参数传 `{ maxCacheBytes: 0 }` 可禁用。预算为 0 到 67,108,864 的整数，不包括解码临时对象和调用方仍持有的结果。`runtime.cacheInfo()` 返回命中、未命中、容量、条目数和预留像素字节。`runtime.clearCache()` 清空本实例的缓存和计数。
+
+Python 使用 `VideoRuntime.load(path, max_cache_bytes=...)`、`cache_info()` 和 `clear_cache()`。[相邻帧重复查询实测](../../bench/results/20261212-surface-motion/cache/report.md)
+
 ### 浏览器
 
 将示例目录 `test/data/video/` 与栅格文件原样部署为 `/examples/video/`。这份样例的第 10 帧像素为 `[10,20,30,255]`。从 137.5 到 250 ms 的两个位置样本插值得到 193.75 ms 的 `x = 6`。

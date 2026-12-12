@@ -1,0 +1,11 @@
+{
+  "archive": "surface-cache-20261212.zip",
+  "sha256": "14128fe5f5871c86aa4e876c095fa3e26cfb45da18df0aa9f317251ec776b0a3",
+  "prior_sha256": "6f5b670d5bbcaf8b0cb77849b2806b92d28f3c0e219f9aed642efdfe0b9c2ba8",
+  "seed": 20473811,
+  "chromium": "158.0.8127.18",
+  "clips": 16,
+  "manifest_sha256": "8f458464b1d8a0296f0350d340ffaf9ff572a333df5e443c007cc1f1022341be",
+  "prior_clips": 112,
+  "duplicate_files": 0
+}

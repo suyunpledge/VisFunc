@@ -21,6 +21,7 @@ from .oriented import measure_oriented_surfaces
 from .reflow import measure_reflow
 from .segment import LAG, CellFootprint, Scan, scan
 from .spec import SCHEMA, summarize, validate
+from .surface_effects import measure_bordered_resize, measure_surface_effect
 from .timing import with_timing
 
 MARGIN = 12
@@ -116,6 +117,79 @@ def _decode_frames(frames: FrameSource, scanned: Scan, stop: int, needed):
     raise ValueError("source ended before a requested evidence frame was decoded")
 
 
+def _union(a, b):
+    return min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])
+
+
+def _capture_groups(batch):
+    """Share a crop only when two opposing edges fit the original byte reservation."""
+    paired = set()
+    for i, a in enumerate(batch):
+        if i in paired:
+            continue
+        if a.context and a.ambient_share < 0.5:
+            for j in range(i + 1, len(batch)):
+                b = batch[j]
+                if (j in paired or not b.context or b.ambient_share >= 0.5
+                        or (a.start, a.end) != (b.start, b.end)):
+                    continue
+                if not any(
+                    max(abs(a.roi[k] - b.roi[k]) for k in (axis, axis + 2)) <= 16
+                    and (a.roi[3 - axis] <= b.roi[1 - axis] or b.roi[3 - axis] <= a.roi[1 - axis])
+                    for axis in (0, 1)
+                ):
+                    continue
+                x, y, r, d = context = _union(a.context, b.context)
+                needed = (r - x) * (d - y) * 3 * (a.end - a.start + 1)
+                if needed > a.reserved_bytes + b.reserved_bytes:
+                    continue
+                paired.add(j)
+                joined = replace(a, roi=_union(a.roi, b.roi), context=context, crops=[],
+                                 reserved_bytes=needed, ambient_share=max(a.ambient_share, b.ambient_share))
+                yield joined, (a, b)
+                break
+            else:
+                yield a, ()
+        else:
+            yield a, ()
+
+
+def _ready_windows(groups, i, frame, scanned, inv, threshold):
+    for window, children in groups:
+        if not window.start <= i <= window.end:
+            continue
+        x, y, r, b = window.context or window.roi
+        window.crops.append(frame[y:b, x:r].copy())
+        if i != window.end:
+            continue
+        if not children:
+            yield window, None
+            continue
+        # Only commit a merge when ONE continuous fill connects both edges on
+        # every frame, changes size about its center and explains both regions.
+        left, top, right, bottom = window.roi
+        times = scanned.times[window.start:i + 1]
+        focus = (left - x, top - y, right - x, bottom - y)
+        measurements = measure_reflow(window.crops, times, (x, y), inv, focus, threshold)
+        if (measurements and len(measurements) == 1
+                and measurements[0]["channels"].get("size", {}).get("anchor") == "center"):
+            yield window, measurements
+        elif not measurements and (surface := measure_bordered_resize(
+            [c[top - y:bottom - y, left - x:right - x] for c in window.crops],
+            times, (left, top), inv, threshold,
+        )):
+            # Sheet generation still uses the shared context as its origin.
+            a, t, c, d = surface["_roi"]
+            surface["_roi"] = (a + left - x, t + top - y, c + left - x, d + top - y)
+            yield window, [surface]
+        else:
+            for child in children:
+                a, top, c, d = child.context
+                child.crops = [crop[top - y:d - y, a - x:c - x] for crop in window.crops]
+                yield child, None
+        window.crops.clear()
+
+
 def _analyze_windows(
     frames: FrameSource,
     scanned: Scan,
@@ -129,21 +203,26 @@ def _analyze_windows(
     done = []
     inv = 1.0 / frames.info.scale
     for batch in batches:
+        groups = list(_capture_groups(batch))
         def in_batch(index, windows=batch):
             return any(w.start <= index <= w.end for w in windows)
 
         for i, raw in _decode_frames(frames, scanned, max(w.end for w in batch), in_batch):
-            active = [w for w in batch if w.start <= i <= w.end]
             frame = frames.resized(raw)
-            for w in active:
+            for w, results in _ready_windows(groups, i, frame, scanned, inv, threshold):
                 x1, y1, x2, y2 = w.context or w.roi
-                w.crops.append(frame[y1:y2, x1:x2].copy())
-                if i != w.end:
-                    continue
                 times = scanned.times[w.start : w.end + 1]
-                results = None
                 focus = (w.roi[0] - x1, w.roi[1] - y1, w.roi[2] - x1, w.roi[3] - y1)
-                if oriented_boxes and not w.truncated and w.ambient_share < 0.5:
+                if results is None and element_evidence and not w.truncated and w.ambient_share < 0.5:
+                    a, b, c, d = focus
+                    local = [crop[b:d, a:c] for crop in w.crops]
+                    effect = measure_surface_effect(local, times, w.roi[:2], inv, threshold)
+                    if effect is not None:
+                        results = [effect]
+                        w.crops = local
+                        x1, y1, x2, y2 = w.roi
+                    del local  # do not retain a previous window's frame buffers
+                if results is None and oriented_boxes and not w.truncated and w.ambient_share < 0.5:
                     results = measure_oriented_surfaces(w.crops, times, (x1, y1), inv, focus, threshold)
                 if w.context and results is None:
                     results = measure_reflow(w.crops, times, (x1, y1), inv, focus, threshold)
@@ -259,6 +338,8 @@ def analyze(
     element_evidence: bool = True,
     oriented_boxes: bool = True,
     mark_uncertain: bool = False,
+    compact_summary: bool = False,
+    prefetch: bool = True,
 ) -> dict:
     """Analyse a selected range. Export full-size evidence frames when an output is given."""
     _check_options(
@@ -277,7 +358,7 @@ def analyze(
     ):
         raise ValueError("evidence_every_ms must be finite and positive")
     frames = FrameSource(
-        source, fps=fps, max_dim=max_dim, start_ms=start_ms, end_ms=end_ms
+        source, fps=fps, max_dim=max_dim, start_ms=start_ms, end_ms=end_ms, prefetch=prefetch
     )
     info = frames.info
     warnings = []
@@ -440,7 +521,9 @@ def analyze(
                 json.dumps(spec, ensure_ascii=False, indent=2, allow_nan=False),
                 encoding="utf-8",
             )
-            (stage / "summary.md").write_text(summarize(spec, mark_uncertain=mark_uncertain), encoding="utf-8")
+            (stage / "summary.md").write_text(
+                summarize(spec, mark_uncertain=mark_uncertain, compact=compact_summary), encoding="utf-8"
+            )
             for path in sorted(stage.iterdir(), key=lambda p: p.name == "spec.json"):
                 path.replace(out / path.name)
     return spec
@@ -465,7 +548,7 @@ def _export_evidence(
     ):
         if i == 0 and sheets and done:
             boxes = [
-                (seg["id"], w.roi) for seg, (w, _, _) in zip(spec["segments"], done)
+                (seg["id"], w.roi) for seg, (w, _, _) in zip(spec["segments"], done, strict=True)
             ]
             write_image(
                 stage / "overview.png", annotate.overview(frames.resized(raw), boxes)

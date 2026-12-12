@@ -104,7 +104,6 @@ def build_context(
         detections.append(digest)
 
     payload: dict = {
-        "query": query,
         "scene_type": ir.scene_type.value,
         "image": {"width": ir.image_width, "height": ir.image_height},
         "detections": detections,
@@ -116,18 +115,24 @@ def build_context(
             {
                 "instance_id": r.instance_id,
                 "class": r.class_label,
-                "attributes": r.attributes,
+                "attributes": dict(sorted(r.attributes.items())),
                 "exists": r.exists,
                 "confidence": r.confidence,
             }
             for r in report.results
         ]
     if ir.image_functions is not None:
-        payload["image_functions"] = function_context(ir.image_functions)
+        evidence = function_context(ir.image_functions)
+        # Region geometry is shared across questions. Pixel probes vary per request.
+        evidence["measurements"] = evidence.pop("measurements")
+        payload["image_functions"] = evidence
+    # Keep the invariant evidence as a byte-identical prompt prefix. Neither the
+    # question nor retry feedback may be cached as a replacement for a new answer.
+    payload["query"] = query
     if corrective_feedback:
         payload["corrective_feedback"] = {
             "notice": "上一轮答案被证据锚定校验否决，以下断言与结构化证据不一致，必须修正",
             "violations": corrective_feedback,
         }
 
-    return json.dumps(payload, ensure_ascii=False, indent=1)
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ": "))

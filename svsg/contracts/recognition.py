@@ -110,6 +110,8 @@ class ModelCall(StrictModel):
     served_model: str | None = None
     elapsed_ms: float
     prompt_tokens: int | None = None
+    # A subset of prompt_tokens, independent of a locally reused response.
+    cached_prompt_tokens: StrictInt | None = Field(default=None, ge=0)
     completion_tokens: int | None = None
     error: str | None = None
     output_format: Literal["object", "bare_array"] | None = None

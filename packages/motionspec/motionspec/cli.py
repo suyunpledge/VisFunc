@@ -51,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
                    help="track resizing panels and pushed neighbours by their edges (default: on)")
     a.add_argument("--mark-uncertain", action="store_true",
                    help="mark unsupported fields and explain their uncertainty in the summary")
+    a.add_argument("--compact-summary", action="store_true",
+                   help="one line per measurement with uncertainty markers, without the file list")
+    a.add_argument("--prefetch", action=argparse.BooleanOptionalAction, default=True,
+                   help="allow one frame of decode lookahead for high-resolution FFmpeg scans")
     a.add_argument("--element-evidence", action=argparse.BooleanOptionalAction, default=True,
                    help="use foreground endpoints and independently tracked UI surfaces")
     a.add_argument("--oriented-boxes", action=argparse.BooleanOptionalAction, default=True,
@@ -236,12 +240,14 @@ def main(argv: list[str] | None = None) -> int:
                 element_evidence=args.element_evidence,
                 oriented_boxes=args.oriented_boxes,
                 mark_uncertain=args.mark_uncertain,
+                compact_summary=args.compact_summary,
+                prefetch=args.prefetch,
                 functions=args.functions, sequence_id=args.sequence_id,
                 function_max_frames=args.function_max_frames, evidence_every_ms=args.evidence_every_ms,
             )
         except (OSError, ValueError) as exc:
             a.exit(2, f"motionspec analyze: {exc}\n")
-        print(summarize(spec, mark_uncertain=args.mark_uncertain))
+        print(summarize(spec, mark_uncertain=args.mark_uncertain, compact=args.compact_summary))
         print(f"written to {Path(args.out).resolve()}")
         return 0
 

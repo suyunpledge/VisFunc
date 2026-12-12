@@ -8,6 +8,8 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,6 +17,25 @@ import cv2
 import numpy as np
 
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
+MAX_PREFETCH_BYTES = 32 * 1024 * 1024
+
+
+def _one_ahead(stream):
+    """Decode at most one BGR frame ahead. Keep capture open/read/close on one thread."""
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="motionspec-video") as worker:
+        try:
+            pending = worker.submit(next, stream, None)
+        except RuntimeError:
+            # Thread creation can be unavailable in an embedded or constrained host.
+            yield from stream
+            return
+        try:
+            while (item := pending.result()) is not None:
+                pending = worker.submit(next, stream, None)
+                yield item
+        finally:
+            # FIFO cleanup also covers early exit, timestamp errors and cancellation.
+            worker.submit(stream.close).result()
 
 
 class InvalidTimestamps(ValueError):
@@ -58,6 +79,7 @@ class FrameSource:
         max_dim: int = 960,
         start_ms: float | None = None,
         end_ms: float | None = None,
+        prefetch: bool = True,
     ) -> None:
         if fps is not None and (not math.isfinite(fps) or fps <= 0):
             raise ValueError("fps must be finite and positive")
@@ -71,6 +93,7 @@ class FrameSource:
         self._frames: Sequence[np.ndarray] | None = None
         self._images: list[Path] | None = None
         self._video: str | None = None
+        self.prefetch = False
         self.start_ms = start_ms
         self.end_ms = end_ms
         self.max_dim = max_dim
@@ -102,6 +125,10 @@ class FrameSource:
                     w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
                     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
                     reported = float(cap.get(cv2.CAP_PROP_FPS))
+                    self.prefetch = bool(
+                        prefetch and 1280 * 720 <= w * h <= MAX_PREFETCH_BYTES // 3
+                        and cap.getBackendName() == "FFMPEG"
+                    )
                 finally:
                     cap.release()
                 self.fps_assumed = fps is None and (not math.isfinite(reported) or reported <= 0)
@@ -192,8 +219,11 @@ class FrameSource:
             cap.release()
 
     def __iter__(self) -> Iterator[tuple[int, float, np.ndarray]]:
-        for i, t, frame in self.selected_raw():
-            yield i, t, self.resized(frame)
+        raw = self.selected_raw()
+        # Only the dense scan benefits. Sparse evidence retains its exact stop index.
+        with closing(_one_ahead(raw) if self.prefetch else raw) as stream:
+            for i, t, frame in stream:
+                yield i, t, self.resized(frame)
 
     def selected_raw(self) -> Iterator[tuple[int, float, np.ndarray]]:
         for i, t, frame in self.selected_samples():

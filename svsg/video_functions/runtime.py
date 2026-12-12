@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 import math
 from bisect import bisect_left
+from functools import lru_cache
 from hashlib import sha256
 from operator import itemgetter
 from pathlib import Path
+from threading import Lock
 
 from svsg.contracts.video_functions import (
     VIDEO_QUERY,
@@ -78,41 +80,86 @@ def evaluate(function: SampledFunction | FittedProgress, t_ms: float) -> dict:
     }
 
 
+MAX_CACHE_BYTES = 64 * 1024 * 1024
+MAX_CACHE_FRAMES = 4
+
+
+def _load_raster(
+    root: Path, file: str, digest: str, width: int, height: int, pixel_digest: str
+) -> RasterFunction:
+    from .bridge import read_artifact
+
+    data = read_artifact(root, file)
+    if sha256(data).hexdigest() != digest:
+        raise ValueError("raster artifact hash mismatch")
+    raster = RasterFunction.from_program(json.loads(data))
+    if (raster.width, raster.height) != (width, height) or raster.pixel_sha256 != pixel_digest:
+        raise ValueError("raster does not match its frame manifest")
+    return raster
+
+
 class VideoRuntime:
-    def __init__(self, bundle: VideoFunctions, artifact_dir: str | Path):
+    def __init__(
+        self,
+        bundle: VideoFunctions,
+        artifact_dir: str | Path,
+        *,
+        max_cache_bytes: int = MAX_CACHE_BYTES,
+    ):
+        if type(max_cache_bytes) is not int or not 0 <= max_cache_bytes <= MAX_CACHE_BYTES:
+            raise ValueError("max_cache_bytes must be an integer in 0..67108864")
         self.bundle = bundle
         self.root = Path(artifact_dir)
         self._frames = {f.frame_index: f for f in bundle.frames}
-        self._cached: tuple[str, RasterFunction] | None = None
+        # Frames have one fixed RGBA extent. Allocate on demand, scoped to this
+        # runtime. Do not decorate an instance method and retain completed jobs.
+        self._frame_bytes = 4 * bundle.width_px * bundle.height_px
+        capacity = min(MAX_CACHE_FRAMES, max_cache_bytes // self._frame_bytes)
+        self._load = lru_cache(maxsize=capacity)(_load_raster)
+        self._cache_lock = Lock()
 
     @classmethod
-    def load(cls, manifest: str | Path) -> VideoRuntime:
+    def load(cls, manifest: str | Path, *, max_cache_bytes: int = MAX_CACHE_BYTES) -> VideoRuntime:
         from .bridge import read_artifact
 
         path = Path(manifest)
         bundle = VideoFunctions.model_validate_json(read_artifact(path.parent, path.name))
-        return cls(bundle, path.parent)
+        return cls(bundle, path.parent, max_cache_bytes=max_cache_bytes)
+
+    def cache_info(self) -> dict[str, int]:
+        """Per-task raster lookups, independent of provider prompt cache usage."""
+        with self._cache_lock:
+            info = self._load.cache_info()
+            return {
+                "hits": info.hits,
+                "misses": info.misses,
+                "capacity": info.maxsize or 0,
+                "entries": info.currsize,
+                "pixel_bytes": info.currsize * self._frame_bytes,
+            }
+
+    def clear_cache(self) -> None:
+        with self._cache_lock:
+            self._load.cache_clear()
 
     def raster(self, frame_index: int) -> RasterFunction:
-        from .bridge import read_artifact
-
         if type(frame_index) is not int or frame_index not in self._frames:
             raise ValueError("frame was not exported; no intermediate image is inferred")
         ref = self._frames[frame_index]
-        if self._cached is not None and self._cached[0] == ref.raster_sha256:
-            raster = self._cached[1]
-        else:
-            data = read_artifact(self.root, ref.raster_file)
-            if sha256(data).hexdigest() != ref.raster_sha256:
-                raise ValueError("raster artifact hash mismatch")
-            raster = RasterFunction.from_program(json.loads(data))
-        if (raster.width, raster.height) != (
-            self.bundle.width_px,
-            self.bundle.height_px,
-        ) or raster.pixel_sha256 != ref.image_functions.pixel_sha256:
-            raise ValueError("raster does not match its frame manifest")
-        self._cached = (ref.raster_sha256, raster)
-        return raster
+        width, height = self.bundle.width_px, self.bundle.height_px
+        if width * height * 4 != self._frame_bytes:
+            raise ValueError("raster dimensions changed after loading the manifest")
+        # A simultaneous miss must not decode a second copy before the first
+        # request has checked both the artifact digest and the pixel identity.
+        with self._cache_lock:
+            return self._load(
+                self.root,
+                ref.raster_file,
+                ref.raster_sha256,
+                width,
+                height,
+                ref.image_functions.pixel_sha256,
+            )
 
     def pixel(self, frame_index: int, x: int, y: int) -> tuple[int, int, int, int]:
         if type(x) is not int or type(y) is not int:

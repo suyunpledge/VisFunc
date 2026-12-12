@@ -119,13 +119,48 @@ function evaluate(
     support_ms: [curve.start, curve.end],
   };
 }
+const MAX_CACHE_BYTES = 64 * 1024 * 1024;
+export interface RuntimeOptions {
+  /** Per-runtime budget for retained decoded RGBA pixels. Zero disables reuse. */
+  maxCacheBytes?: number;
+}
+
 export class VideoRuntime {
   readonly #bundle: ReturnType<typeof parseManifest>;
   readonly #read?: ReadArtifact;
-  #cache?: { hash: string; pixels: Promise<Uint8Array> };
-  constructor(manifest: unknown, readArtifact?: ReadArtifact) {
+  readonly #cache = new Map<string, Promise<Uint8Array>>();
+  readonly #capacity: number;
+  #hits = 0;
+  #misses = 0;
+  constructor(
+    manifest: unknown,
+    readArtifact?: ReadArtifact,
+    { maxCacheBytes = MAX_CACHE_BYTES }: RuntimeOptions = {},
+  ) {
+    check(
+      Number.isSafeInteger(maxCacheBytes) &&
+        maxCacheBytes >= 0 &&
+        maxCacheBytes <= MAX_CACHE_BYTES,
+      "maxCacheBytes must be an integer in 0..67108864",
+    );
     this.#bundle = parseManifest(manifest);
     this.#read = readArtifact;
+    const { width, height } = this.#bundle;
+    this.#capacity = Math.min(4, Math.floor(maxCacheBytes / (width * height * 4)));
+  }
+  cacheInfo() {
+    const { width, height } = this.#bundle;
+    return {
+      hits: this.#hits,
+      misses: this.#misses,
+      capacity: this.#capacity,
+      entries: this.#cache.size,
+      pixelBytes: this.#cache.size * width * height * 4,
+    };
+  }
+  clearCache() {
+    this.#cache.clear();
+    this.#hits = this.#misses = 0;
   }
   timing(segmentId: string): Timing {
     const m = this.#bundle.motions.get(segmentId);
@@ -136,19 +171,31 @@ export class VideoRuntime {
     check(this.#read, "provide a raster artifact reader for pixel queries");
     // Include the declared pixel digest too: equal file references must still match each frame.
     const hash = frame.raster_sha256 + frame.pixel_sha256;
-    if (this.#cache?.hash !== hash) {
-      const pixels = loadRaster(
-        frame,
-        this.#bundle.width,
-        this.#bundle.height,
-        this.#read,
-      );
-      this.#cache = { hash, pixels };
+    const existing = this.#cache.get(hash);
+    if (existing) {
+      this.#hits++;
+      this.#cache.delete(hash);
+      this.#cache.set(hash, existing);
+      return existing;
+    }
+    this.#misses++;
+    const pixels = loadRaster(
+      frame,
+      this.#bundle.width,
+      this.#bundle.height,
+      this.#read,
+    );
+    if (this.#capacity) {
+      if (this.#cache.size >= this.#capacity) {
+        this.#cache.delete(this.#cache.keys().next().value!);
+      }
+      // Share an in-flight fetch. A late failure must not evict a newer read.
+      this.#cache.set(hash, pixels);
       pixels.catch(() => {
-        if (this.#cache?.pixels === pixels) this.#cache = undefined;
+        if (this.#cache.get(hash) === pixels) this.#cache.delete(hash);
       });
     }
-    return this.#cache.pixels;
+    return pixels;
   }
   call(q: Extract<Query, { op: "motion_value" }>): Promise<MotionResult>;
   call(q: Exclude<Query, { op: "motion_value" }>): Promise<PixelResult>;
@@ -252,7 +299,10 @@ export class VideoRuntime {
     };
   }
 }
-export async function openVideoFunctions(manifestURL: string | URL) {
+export async function openVideoFunctions(
+  manifestURL: string | URL,
+  options?: RuntimeOptions,
+) {
   async function read(url: string | URL) {
     const response = await fetch(url);
     check(response.ok && response.body, "cannot load function artifact");
@@ -262,5 +312,6 @@ export async function openVideoFunctions(manifestURL: string | URL) {
   return new VideoRuntime(
     JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),
     async (name) => (await read(new URL(name, url))).bytes,
+    options,
   );
 }

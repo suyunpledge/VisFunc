@@ -78,17 +78,19 @@ def _track(history, seed):
     return edges
 
 
-def _geometry(edges):
+def _geometry(edges, *, allow_center=False):
     sizes = edges[:, 2:] - edges[:, :2]
     change = sizes[-1] - sizes[0]
     axis = int(np.argmax(np.abs(change)))
     shift = edges[-1, :2] - edges[0, :2]
     if abs(change[axis]) >= 5:
         excursion = np.ptp(edges, axis=0)
+        moving_sides = min(excursion[axis], excursion[axis + 2]) > 4
+        center_span = np.ptp((edges[:, axis] + edges[:, axis + 2]) / 2)
         if (
             np.ptp(sizes[:, 1 - axis]) > 4
             or excursion[1 - axis] > 4
-            or min(excursion[axis], excursion[axis + 2]) > 4
+            or (moving_sides and (not allow_center or center_span > 2))
         ):
             return None
         name, values = "size", sizes[:, axis] - sizes[0, axis]
@@ -138,7 +140,7 @@ def _segment(edges, geometry, times, origin, scale):
             width_to=float(size[last, 0]),
             height_from=float(size[first, 1]),
             height_to=float(size[last, 1]),
-            anchor=("left", "top", "right", "bottom")[fixed],
+            anchor="center" if np.ptp(edges[:, fixed]) > 4 else ("left", "top", "right", "bottom")[fixed],
         )
     roi = (*edges[:, :2].min(axis=0).astype(int), *edges[:, 2:].max(axis=0).astype(int))
     samples = []
@@ -202,7 +204,7 @@ def measure_reflow(crops, times, origin, scale, focus, threshold):
         history = [_boxes(c, tone) for c in crops[:-1]] + [end_boxes]
         for seed in seeds:
             edges = _track(history, seed)
-            geometry = _geometry(edges) if edges is not None else None
+            geometry = _geometry(edges, allow_center=True) if edges is not None else None
             if geometry is None:
                 continue
             # A moving neighbour near a window must contribute evidence inside its focus.
@@ -222,6 +224,11 @@ def measure_reflow(crops, times, origin, scale, focus, threshold):
         if seg is None:
             return None
         left, top, right, bottom = seg["_roi"]
+        if seg["channels"].get("size", {}).get("anchor") == "center":
+            # Both moving sides must be within the change window. A single
+            # edge's extended context can also see a neighbouring candidate.
+            if left < x or top < y or right > r or bottom > b:
+                return None
         remainder[
             max(0, top - y - 3) : max(0, bottom - y + 3),
             max(0, left - x - 3) : max(0, right - x + 3),

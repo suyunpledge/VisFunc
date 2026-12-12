@@ -1,0 +1,500 @@
+{
+  "sha256": "6f5b670d5bbcaf8b0cb77849b2806b92d28f3c0e219f9aed642efdfe0b9c2ba8",
+  "groups": {
+    "first": {
+      "seed": 12976413,
+      "clips": 48,
+      "chromium": "158.0.8127.18",
+      "manifest": "582ed31b3ba103b346dc76e61f54c3af3d219a45e4568519d284f6871d09f85e",
+      "analyzer": {
+        "before": {
+          "hit": 0,
+          "miss": 24,
+          "fp": 0,
+          "segments": 54,
+          "all_correct": 24,
+          "fields_correct": 87,
+          "failed": {
+            "138b9ce00912": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "f991819e3163": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "44d169f8b4e9": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "7179afe80ce1": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "d049e3a2ff3d": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "8ac43ce62e3f": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "bd3df50fd41e": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "33ece7557b72": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "02e82549ab09": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "aaa9db58bca3": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "007aa4b2ce49": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "609c6c409f98": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "3073de125ab7": [
+              "kind",
+              "start_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "1f76b5947349": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "1eb235d9e32c": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "7b7c3d6552c1": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "4dc25587fe7e": [
+              "kind",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "4ef671c4b67f": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "608efd04c2a0": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "a8ca2bdc2740": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "d37252f89f67": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "210ed86bf6c6": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "c0da9694e55e": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "17b4078b53e5": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ]
+          }
+        },
+        "after": {
+          "hit": 24,
+          "miss": 0,
+          "fp": 0,
+          "segments": 48,
+          "all_correct": 47,
+          "fields_correct": 208,
+          "failed": {
+            "8ac43ce62e3f": [
+              "start_ms",
+              "duration_ms"
+            ]
+          }
+        },
+        "replay": {
+          "hit": 24,
+          "miss": 0,
+          "fp": 0,
+          "segments": 48,
+          "all_correct": 48,
+          "fields_correct": 210,
+          "failed": {}
+        }
+      }
+    },
+    "dev": {
+      "seed": 8401212,
+      "clips": 16,
+      "chromium": "158.0.8127.18",
+      "manifest": "990dabf733a8b1e03726f020bc7931fe4f9b59b114f5ba6c84b03aced9de7b6f",
+      "analyzer": {
+        "after": {
+          "hit": 8,
+          "miss": 0,
+          "fp": 0,
+          "segments": 16,
+          "all_correct": 16,
+          "fields_correct": 70,
+          "failed": {}
+        }
+      }
+    },
+    "mixed": {
+      "seed": 54133972,
+      "clips": 32,
+      "chromium": "158.0.8127.18",
+      "manifest": "897ed1031ca00dadb0c9344b801080eb8ccaccf998c2e716f38a8b9dd9c2192a",
+      "analyzer": {
+        "before": {
+          "hit": 0,
+          "miss": 16,
+          "fp": 0,
+          "segments": 36,
+          "all_correct": 15,
+          "fields_correct": 56,
+          "failed": {
+            "e5280a656110": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "437a4dceda69": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "9e4708bbfee0": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "1501b1124a8d": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "fa8541ac89b9": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "901e16893d5f": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "813d35d98b88": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "dd9c7f450baa": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "47fd67ae9a7d": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "a0252b38679a": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "fde4a93a6c3f": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "b195637d0e5f": [
+              "kind",
+              "duration_ms",
+              "coverage_from",
+              "coverage_to",
+              "front"
+            ],
+            "1e0ac95ce6ed": [
+              "duration_ms"
+            ],
+            "ea632cbe3b6c": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "ccab0af695ba": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "4b5b28c2063b": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "86230776e430": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ]
+          }
+        },
+        "after": {
+          "hit": 14,
+          "miss": 2,
+          "fp": 0,
+          "segments": 34,
+          "all_correct": 29,
+          "fields_correct": 131,
+          "failed": {
+            "1e0ac95ce6ed": [
+              "duration_ms"
+            ],
+            "4b5b28c2063b": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "86230776e430": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ]
+          }
+        },
+        "replay": {
+          "hit": 15,
+          "miss": 1,
+          "fp": 0,
+          "segments": 33,
+          "all_correct": 30,
+          "fields_correct": 135,
+          "failed": {
+            "1e0ac95ce6ed": [
+              "duration_ms"
+            ],
+            "4b5b28c2063b": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ]
+          }
+        }
+      }
+    },
+    "borders": {
+      "seed": 80341565,
+      "clips": 16,
+      "chromium": "158.0.8127.18",
+      "manifest": "7ce6eabdf847ebc011106c960fe934a1723a731c76562b978b6f61a44893fe5d",
+      "analyzer": {
+        "before": {
+          "hit": 0,
+          "miss": 8,
+          "fp": 0,
+          "segments": 20,
+          "all_correct": 7,
+          "fields_correct": 31,
+          "failed": {
+            "f131a65509a0": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "5610b0d686ce": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "d414b2a65321": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "10da3bed5b2a": [
+              "kind",
+              "start_ms",
+              "duration_ms",
+              "width_delta"
+            ],
+            "96e72556a6b4": [
+              "start_ms"
+            ],
+            "aba9ef1f309c": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "76ccd7638cb1": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "017e785442ac": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ],
+            "f4694664186b": [
+              "kind",
+              "rgb_from",
+              "rgb_to",
+              "dx",
+              "dy"
+            ]
+          }
+        },
+        "after": {
+          "hit": 8,
+          "miss": 0,
+          "fp": 0,
+          "segments": 16,
+          "all_correct": 15,
+          "fields_correct": 67,
+          "failed": {
+            "96e72556a6b4": [
+              "start_ms"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

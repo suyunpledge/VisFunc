@@ -51,6 +51,9 @@ Common options:
 | `--no-layout-edges` | Disable the default four-edge tracker to replay the older algorithm. The tracker measures panel dimensions and displaced neighbours in source pixels. |
 | `--no-oriented-boxes` | Disable independent oriented-box rotation measurements. Python: `analyze(..., oriented_boxes=False)`. |
 | `--mark-uncertain` | Hide unsupported estimates in the summary and explain the missing evidence. Off by default. [Development comparison](../../bench/results/20261127-uncertainty/report.md) |
+| `--compact-summary` | One line per segment with uncertainty markers. Omits control text, file lists, curve details and individual notes. The complete measurements remain in `spec.json`. |
+| `--no-element-evidence` | Disable additional surface tracking, fill colour, diagonal wipe and relative fade endpoint measurements. |
+| `--no-prefetch` | Disable one-frame lookahead on large videos. Python accepts `prefetch=False`. |
 | `--min-area`, `--max-segments` | ignore smaller changes; keep at most this many segments |
 | `--ambient-ms` | how long a region must keep changing to count as ambient, default 3000; 0 turns it off |
 | `--max-frames`, `--max-crop-mb` | frame limit for the selected range; crop cache limit, default 150 MB |
@@ -160,6 +163,20 @@ Fields on the channel say how that end was filled in:
 | `visible_distance_px` | the distance that was actually measured |
 
 Layer opacity is relative to the fully shown frame. An element that goes from 0 to 0.8 opacity reads as 0 to 1.
+
+### Moving fills, diagonal wipes and centred resizing
+
+For isolated rectangles on a steady background, the analyzer can measure these changes directly from decoded pixels. Fill colour and wipe detection require 7–180 frames and a complete analysis crop of at most 262,144 pixels. Ambiguous evidence falls back to the existing feature, layer and layout paths.
+
+| Observation | Measurements and queries |
+| --- | --- |
+| Moving fill changes colour | `channels.color.reference = tracked_visible_fill` stores normalized RGB triples. Query `color.r`, `color.g` and `color.b`. Position and colour have independent clocks. Material alpha is unknown. Only a Qt colour property supplies `color.a`. |
+| Diagonal reveal or cover | `clip.coverage` measures area relative to the visible endpoint. Increasing values describe a reveal. `clip.progress` tracks the boundary's travel along `front_normal` in screen coordinates, positive right and down. At 25% of the travel, only 12.5% of the area may be visible. |
+| Fixed-centre resize | `size.anchor = center` requires two moving sides, a stable centre and a connected surface. Sharing a crop stays within the existing byte reservation. Ambiguous edges retain separate measurements. |
+
+Run `motionspec analyze input.mp4 -o out --functions --compact-summary` or call `summarize(spec, compact=True)`. The short form includes visible and estimated design times, bounds, confidence and uncertainty reasons. Read the full spec for curve errors, labels and evidence references. Claims for `rgb_from` and `rgb_to` use integer triples in 0–255 with a tolerance of 16 per component. Claims for `coverage_from` and `coverage_to` use 0–1 with a tolerance of 0.10.
+
+Dense FFmpeg scans can decode the next frame while processing the current one. This applies to sources with at least 1280×720 pixels and a BGR frame size up to 32 MiB. One extra frame is independent of the crop cache. Image directories, in-memory sequences and sparse replay stay synchronous. [Paired results and limitations](../../bench/results/20261212-surface-motion/report.md)
 
 ### Easing and timing
 
