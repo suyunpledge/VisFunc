@@ -1,0 +1,13 @@
+{
+ "first_foreground_module_sha256": "08f6f35498cba6fc8c6f304b9055e4f58ca5a8fcda553609e7b1523e64d9ffe3",
+ "release_foreground_module_sha256": "f8a2fea98ac04179e2ae1d232513ddc718e66a622453c79fb86c71bbe3e61f8a",
+ "byte_identical_plans": 1,
+ "byte_identical_packets": 4,
+ "git_lf_sha256": {
+  "plan.json": "740abf512c1a10b37a1ea30e80923540d041cc65511e64846abc2c06d96ee90d",
+  "packets/v1-before.json": "a341628e9352a66787265790702be4294f8cab29f973266e6d6eb8d416ba396f",
+  "packets/v1-after.json": "a491d989c76ad724874e2021027a42dcb1c277ecb7e166eaa69261e1d63d0f2e",
+  "packets/v2-before.json": "090037a6fbb00e449b2a332396dd09283339a9414580fc885f5f8baf996ec300",
+  "packets/v2-after.json": "e7e691ddeaa66ef7cc38a59a54e9799fd9c015ad3426180d4d9b5abaa9909a3a"
+ }
+}

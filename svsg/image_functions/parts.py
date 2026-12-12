@@ -15,7 +15,9 @@ MAX_PARTS = 24
 LONG_SIDE = 320
 
 
-def _working_rgb(raster: RasterFunction, long_side: int = LONG_SIDE) -> np.ndarray:
+def _working_rgb(
+    raster: RasterFunction, long_side: int = LONG_SIDE, *, area_average: bool = False
+) -> np.ndarray:
     scale = min(1.0, long_side / max(raster.height, raster.width))
     size = (max(1, round(raster.width * scale)), max(1, round(raster.height * scale)))
     # Composite before shrinking so invisible RGB cannot create edges or texture.
@@ -24,6 +26,8 @@ def _working_rgb(raster: RasterFunction, long_side: int = LONG_SIDE) -> np.ndarr
 
         with Image.new("RGB", image.size, (127, 127, 127)) as matte, image.getchannel("A") as alpha:
             matte.paste(image, mask=alpha)
+            if area_average and size != image.size:
+                return cv2.resize(np.asarray(matte), size, interpolation=cv2.INTER_AREA)
             with matte.resize(size, Image.Resampling.BOX) as small:
                 return np.array(small)
 
@@ -115,8 +119,12 @@ def compile_parts(
     identity_motion: bool = False,
     detail_motion: bool = False,
     reappearance_motion: bool = False,
+    foreground_motion: bool = False,
+    micro_motion: bool = False,
 ) -> dict:
     """Consume ordered (source index, timestamp in ms, decoded raster) without semantic inputs."""
+    foreground_motion = foreground_motion or micro_motion
+    reappearance_motion = reappearance_motion or foreground_motion
     detail_motion = detail_motion or reappearance_motion
     identity_motion = identity_motion or detail_motion
     group_motion = group_motion or identity_motion
@@ -124,6 +132,7 @@ def compile_parts(
     grays = []
     colors = []
     fine = []
+    micro_frames = []
     size = None
     for index, t, raster in samples:
         if (
@@ -146,6 +155,12 @@ def compile_parts(
                 if max(raster.width, raster.height) <= LONG_SIDE
                 else _working_rgb(raster, LONG_SIDE * 2)
             )
+        if micro_motion:
+            micro_frames.append(
+                fine[-1]
+                if max(size) <= LONG_SIDE * 2
+                else _working_rgb(raster, LONG_SIDE * 4, area_average=True)
+            )
         if group_motion:
             colors.append(rgb)
         grays.append(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))
@@ -162,7 +177,21 @@ def compile_parts(
         from .motion_groups import measure_groups
 
         args = (colors, grays, [t for _, t in times], edges, nx, ny, MAX_PARTS)
-        if reappearance_motion:
+        if foreground_motion:
+            from .foreground_motion import foreground_groups
+
+            curves, path, shifts, groups, checks, region_rgb, islands = foreground_groups(
+                colors,
+                grays,
+                fine,
+                [t for _, t in times],
+                edges,
+                nx,
+                ny,
+                MAX_PARTS,
+                micro_frames=micro_frames or None,
+            )
+        elif reappearance_motion:
             from .reappearance import reappearance_groups
 
             curves, path, shifts, groups, checks, region_rgb = reappearance_groups(
@@ -223,7 +252,11 @@ def compile_parts(
             )
         )
     return dict(
-        version="svsg.contour-texture-motion/5"
+        version="svsg.contour-texture-motion/7"
+        if micro_motion
+        else "svsg.contour-texture-motion/6"
+        if foreground_motion
+        else "svsg.contour-texture-motion/5"
         if reappearance_motion
         else "svsg.contour-texture-motion/4"
         if detail_motion

@@ -1,0 +1,330 @@
+{
+ "mode": "foreground_motion",
+ "totals": {
+  "all": {
+   "events": 5,
+   "confirmed_eligible": 5,
+   "pool_first": 4,
+   "export_first": 0,
+   "pool_confirmed": 1,
+   "export_confirmed": 0,
+   "pool_continuous": 0,
+   "export_continuous": 0,
+   "first_acquisition_miss": 1,
+   "first_selection_loss": 4
+  },
+  "smallest": {
+   "events": 2,
+   "confirmed_eligible": 2,
+   "pool_first": 2,
+   "export_first": 0,
+   "pool_confirmed": 0,
+   "export_confirmed": 0,
+   "pool_continuous": 0,
+   "export_continuous": 0,
+   "first_acquisition_miss": 0,
+   "first_selection_loss": 2
+  }
+ },
+ "cases": {
+  "v1": {
+   "source": "f45d3823",
+   "candidate_rows": 6473,
+   "export_rows": 24,
+   "wire_parts_sha256": "9878a980fb0c4a5fc04928f5e0e572890194cdcde7e715d5c7529374e2281adf",
+   "geometry": {
+    "fragments": 24,
+    "historical_only": 1,
+    "adjacent_person_links": 30,
+    "adjacent_switches": 0,
+    "gap_person_links": 2,
+    "gap_switches": 0,
+    "checked_bridges": 8,
+    "checked_same_person": 2,
+    "checked_neither_person": 6,
+    "eligible": 47,
+    "covered": 22,
+    "events": 1,
+    "first": 0,
+    "historical_first": 0,
+    "local": 0,
+    "strict": 0,
+    "two_sided": 0
+   },
+   "events": [
+    {
+     "actor": 2005,
+     "person": 2000,
+     "last_before": 30,
+     "return": 32,
+     "area_at_640": 9.333,
+     "smallest": true,
+     "confirmed_eligible": true,
+     "pool": {
+      "first": 1,
+      "confirmed": 0,
+      "continuous": 0
+     },
+     "pool_points_at_return": 2717,
+     "selected": {
+      "first": [],
+      "confirmed": [],
+      "continuous": []
+     },
+     "selected_points_at_return": 23,
+     "nearby_pool_hits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "nearby_export_hits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "v2": {
+   "source": "c2e88575",
+   "candidate_rows": 6352,
+   "export_rows": 24,
+   "wire_parts_sha256": "0b563ee75ee9400c5288c1c93d984a47e63724de5053b131c0e24f439f676e78",
+   "geometry": {
+    "fragments": 24,
+    "historical_only": 1,
+    "adjacent_person_links": 82,
+    "adjacent_switches": 0,
+    "gap_person_links": 5,
+    "gap_switches": 0,
+    "checked_bridges": 3,
+    "checked_same_person": 3,
+    "eligible": 60,
+    "covered": 26,
+    "events": 1,
+    "first": 0,
+    "historical_first": 0,
+    "local": 0,
+    "strict": 0,
+    "two_sided": 0
+   },
+   "events": [
+    {
+     "actor": 2002,
+     "person": 2010,
+     "last_before": 249,
+     "return": 254,
+     "area_at_640": 12.153,
+     "smallest": true,
+     "confirmed_eligible": true,
+     "pool": {
+      "first": 1,
+      "confirmed": 0,
+      "continuous": 0
+     },
+     "pool_points_at_return": 2859,
+     "selected": {
+      "first": [],
+      "confirmed": [],
+      "continuous": []
+     },
+     "selected_points_at_return": 22,
+     "nearby_pool_hits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "nearby_export_hits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "v3": {
+   "source": "662a1846",
+   "candidate_rows": 7213,
+   "export_rows": 24,
+   "wire_parts_sha256": "e6103602c9287c2dcc62b3a2762c3065fca8c882f50d7d3f821b2d065f0456d0",
+   "geometry": {
+    "fragments": 24,
+    "historical_only": 3,
+    "adjacent_person_links": 7,
+    "adjacent_switches": 0,
+    "gap_person_links": 3,
+    "gap_switches": 1,
+    "checked_bridges": 1,
+    "checked_neither_person": 1,
+    "eligible": 30,
+    "covered": 8,
+    "events": 1,
+    "first": 0,
+    "historical_first": 0,
+    "local": 0,
+    "strict": 0,
+    "two_sided": 0
+   },
+   "events": [
+    {
+     "actor": 2002,
+     "person": 2003,
+     "last_before": 49,
+     "return": 51,
+     "area_at_640": 21.667,
+     "smallest": false,
+     "confirmed_eligible": true,
+     "pool": {
+      "first": 1,
+      "confirmed": 0,
+      "continuous": 0
+     },
+     "pool_points_at_return": 1572,
+     "selected": {
+      "first": [],
+      "confirmed": [],
+      "continuous": []
+     },
+     "selected_points_at_return": 11
+    }
+   ]
+  },
+  "v4": {
+   "source": "86a2b59f",
+   "candidate_rows": 7163,
+   "export_rows": 24,
+   "wire_parts_sha256": "7b8f4c1250a58ce7f50355a0703cb5b0a7085cd860ab614a424062c992b63cd5",
+   "geometry": {
+    "fragments": 24,
+    "historical_only": 2,
+    "adjacent_person_links": 32,
+    "adjacent_switches": 0,
+    "gap_person_links": 3,
+    "gap_switches": 0,
+    "checked_bridges": 5,
+    "checked_neither_person": 2,
+    "checked_one_person": 1,
+    "checked_same_person": 2,
+    "eligible": 93,
+    "covered": 24,
+    "events": 1,
+    "first": 0,
+    "historical_first": 0,
+    "local": 0,
+    "strict": 0,
+    "two_sided": 0
+   },
+   "events": [
+    {
+     "actor": 2009,
+     "person": 2010,
+     "last_before": 14,
+     "return": 17,
+     "area_at_640": 28.269,
+     "smallest": false,
+     "confirmed_eligible": true,
+     "pool": {
+      "first": 0,
+      "confirmed": 0,
+      "continuous": 0
+     },
+     "pool_points_at_return": 2447,
+     "selected": {
+      "first": [],
+      "confirmed": [],
+      "continuous": []
+     },
+     "selected_points_at_return": 20
+    }
+   ]
+  },
+  "v5": {
+   "source": "3ba93641",
+   "candidate_rows": 6894,
+   "export_rows": 24,
+   "wire_parts_sha256": "3ade02f72609ccc8132e7d8b510394c9af7509764de7d798feeb51e6165942cd",
+   "geometry": {
+    "fragments": 24,
+    "historical_only": 3,
+    "adjacent_person_links": 23,
+    "adjacent_switches": 0,
+    "gap_person_links": 2,
+    "gap_switches": 0,
+    "checked_bridges": 2,
+    "checked_same_person": 1,
+    "checked_one_person": 1,
+    "eligible": 45,
+    "covered": 14,
+    "events": 1,
+    "first": 0,
+    "historical_first": 0,
+    "local": 0,
+    "strict": 0,
+    "two_sided": 0
+   },
+   "events": [
+    {
+     "actor": 2000,
+     "person": 2004,
+     "last_before": 13,
+     "return": 17,
+     "area_at_640": 144.889,
+     "smallest": false,
+     "confirmed_eligible": true,
+     "pool": {
+      "first": 7,
+      "confirmed": 1,
+      "continuous": 0
+     },
+     "pool_points_at_return": 2933,
+     "selected": {
+      "first": [],
+      "confirmed": [],
+      "continuous": []
+     },
+     "selected_points_at_return": 19
+    }
+   ]
+  },
+  "v6": {
+   "source": "adf443e1",
+   "candidate_rows": 6657,
+   "export_rows": 24,
+   "wire_parts_sha256": "293f025fa3def342a5d370d062389aa2437d2029836a075ed0c101b5ef5566d3",
+   "geometry": {
+    "fragments": 24,
+    "historical_only": 3,
+    "gap_person_links": 2,
+    "gap_switches": 0,
+    "adjacent_person_links": 3,
+    "adjacent_switches": 0,
+    "checked_bridges": 9,
+    "checked_neither_person": 8,
+    "checked_same_person": 1,
+    "eligible": 48,
+    "covered": 3
+   },
+   "events": []
+  }
+ }
+}

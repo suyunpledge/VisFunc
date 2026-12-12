@@ -234,7 +234,7 @@ def run(out):
             old = read(path)
             if old["request_sha256"] != digest or old["model"] != MODEL:
                 raise ValueError("cached request differs from plan")
-            return
+            return old
         result = client.chat(
             p.base_url,
             p.key,
@@ -257,9 +257,24 @@ def run(out):
             ),
         )
         print(key, mode, r, result["status"], flush=True)
+        return result
 
+    def verify_budget(response):
+        if (
+            not response["ok"]
+            or response.get("served_model") != plan["model"]
+            or response["usage"].get("prompt_tokens") != plan["input_tokens"]
+        ):
+            raise ValueError("provider receipt disagrees with the requested model or input budget")
+
+    budgeted = "input_tokens" in plan
+    if budgeted and jobs:
+        # Use the first randomized trial itself to check the actual provider tokenizer.
+        verify_budget(attempt(jobs.pop(0)))
     with ThreadPoolExecutor(max_workers=3) as pool:
-        list(pool.map(attempt, jobs))
+        for response in pool.map(attempt, jobs):
+            if budgeted:
+                verify_budget(response)
 
 
 def parse(text, verbs=VERBS):

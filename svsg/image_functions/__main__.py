@@ -37,9 +37,24 @@ def main() -> None:
         action="store_true",
         help="parts: retain early returns and cross-check tracklets on both sides of a gap",
     )
+    parser.add_argument(
+        "--foreground-motion",
+        action="store_true",
+        help="parts: select foreground-supported contours and verify terminal observations",
+    )
+    parser.add_argument(
+        "--micro-motion",
+        action="store_true",
+        help="parts: also measure narrow contrast ridges and preserve supported early observations",
+    )
     args = parser.parse_args()
     if (
-        args.group_motion or args.identity_motion or args.detail_motion or args.reappearance_motion
+        args.group_motion
+        or args.identity_motion
+        or args.detail_motion
+        or args.reappearance_motion
+        or args.foreground_motion
+        or args.micro_motion
     ) and args.operation != "parts":
         parser.error("motion options require the parts operation")
     try:
@@ -66,6 +81,8 @@ def main() -> None:
                     identity_motion=args.identity_motion,
                     detail_motion=args.detail_motion,
                     reappearance_motion=args.reappearance_motion,
+                    foreground_motion=args.foreground_motion,
+                    micro_motion=args.micro_motion,
                 )
             else:
                 data = compile_parts(
@@ -74,6 +91,8 @@ def main() -> None:
                     identity_motion=args.identity_motion,
                     detail_motion=args.detail_motion,
                     reappearance_motion=args.reappearance_motion,
+                    foreground_motion=args.foreground_motion,
+                    micro_motion=args.micro_motion,
                 )
             args.output.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
         elif args.operation == "encode":

@@ -1,0 +1,412 @@
+{
+ "total": {
+  "before": {
+   "fragments": 48,
+   "historical_only": 18,
+   "adjacent_person_links": 9,
+   "adjacent_switches": 0,
+   "gap_person_links": 1,
+   "gap_switches": 0,
+   "checked_bridges": 19,
+   "checked_neither_person": 14,
+   "checked_same_person": 1,
+   "checked_one_person": 4,
+   "eligible": 28,
+   "covered": 6,
+   "events": 2,
+   "first": 0,
+   "historical_first": 0,
+   "local": 0,
+   "strict": 0,
+   "two_sided": 0,
+   "prompt_tokens": 33000,
+   "completion_tokens": 66,
+   "valid": 6,
+   "objects_tp": 0,
+   "objects_fn": 12,
+   "objects_fp": 0,
+   "grounded_tp": 0,
+   "grounded_fn": 6,
+   "grounded_fp": 0,
+   "semantic_tp": 0,
+   "semantic_fn": 6,
+   "semantic_fp": 0
+  },
+  "after": {
+   "fragments": 48,
+   "historical_only": 5,
+   "adjacent_person_links": 12,
+   "adjacent_switches": 0,
+   "gap_person_links": 1,
+   "gap_switches": 1,
+   "checked_bridges": 11,
+   "checked_neither_person": 11,
+   "eligible": 28,
+   "covered": 11,
+   "events": 2,
+   "first": 1,
+   "historical_first": 0,
+   "local": 0,
+   "strict": 0,
+   "two_sided": 0,
+   "prompt_tokens": 33000,
+   "completion_tokens": 122,
+   "format_fail": 5,
+   "objects_tp": 0,
+   "objects_fn": 12,
+   "objects_fp": 0,
+   "grounded_tp": 0,
+   "grounded_fn": 6,
+   "grounded_fp": 0,
+   "semantic_tp": 0,
+   "semantic_fn": 6,
+   "semantic_fp": 0,
+   "valid": 1
+  }
+ },
+ "cases": {
+  "v1": {
+   "before": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 8,
+     "adjacent_person_links": 8,
+     "adjacent_switches": 0,
+     "gap_person_links": 1,
+     "gap_switches": 0,
+     "checked_bridges": 9,
+     "checked_neither_person": 7,
+     "checked_same_person": 1,
+     "checked_one_person": 1,
+     "eligible": 14,
+     "covered": 6,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 24,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 6,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2005,
+      "hidden": 2000,
+      "left": 107,
+      "right": 110,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 3,
+     "adjacent_person_links": 8,
+     "adjacent_switches": 0,
+     "gap_person_links": 1,
+     "gap_switches": 1,
+     "checked_bridges": 8,
+     "checked_neither_person": 8,
+     "eligible": 14,
+     "covered": 6,
+     "events": 1,
+     "first": 1,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 70,
+     "format_fail": 3,
+     "objects_tp": 0,
+     "objects_fn": 6,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2005,
+      "hidden": 2000,
+      "left": 107,
+      "right": 110,
+      "first": [
+       0
+      ],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   }
+  },
+  "v2": {
+   "before": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 10,
+     "adjacent_person_links": 1,
+     "adjacent_switches": 0,
+     "checked_bridges": 10,
+     "checked_neither_person": 7,
+     "checked_one_person": 3,
+     "eligible": 14,
+     "covered": 0,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 42,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 6,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2001,
+      "hidden": 2000,
+      "left": 7,
+      "right": 10,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 2,
+     "adjacent_person_links": 4,
+     "adjacent_switches": 0,
+     "checked_bridges": 3,
+     "checked_neither_person": 3,
+     "eligible": 14,
+     "covered": 5,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 52,
+     "format_fail": 2,
+     "objects_tp": 0,
+     "objects_fn": 6,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0,
+     "valid": 1
+    },
+    "events": [
+     {
+      "actor": 2001,
+      "hidden": 2000,
+      "left": 7,
+      "right": 10,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   }
+  }
+ },
+ "sensitivity": {
+  "before": {
+   "boxes_alone_tp": 0,
+   "boxes_alone_fp": 0,
+   "boxes_alone_fn": 12,
+   "scene_verbs_tp": 0,
+   "scene_verbs_fn": 6,
+   "scene_verbs_fp": 0,
+   "both_valid": 1,
+   "paired_objects_tp": 0,
+   "paired_objects_fp": 0,
+   "paired_objects_fn": 2,
+   "paired_grounded_tp": 0,
+   "paired_grounded_fp": 0,
+   "paired_grounded_fn": 1
+  },
+  "after": {
+   "boxes_alone_tp": 0,
+   "boxes_alone_fp": 0,
+   "boxes_alone_fn": 12,
+   "scene_verbs_tp": 0,
+   "scene_verbs_fn": 6,
+   "scene_verbs_fp": 0,
+   "both_valid": 1,
+   "paired_objects_tp": 0,
+   "paired_objects_fp": 0,
+   "paired_objects_fn": 2,
+   "paired_grounded_tp": 0,
+   "paired_grounded_fp": 0,
+   "paired_grounded_fn": 1
+  }
+ },
+ "action_reference_sensitivity": {
+  "clear_actor": {
+   "cases": [
+    "v1",
+    "v2"
+   ],
+   "grounded_actions": {
+    "before": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 6,
+     "format_fail": 0
+    },
+    "after": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 6,
+     "format_fail": 5
+    }
+   }
+  },
+  "clear_actor_and_full_hide": {
+   "cases": [
+    "v1",
+    "v2"
+   ],
+   "grounded_actions": {
+    "before": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 6,
+     "format_fail": 0
+    },
+    "after": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 6,
+     "format_fail": 5
+    }
+   }
+  }
+ },
+ "localization_with_envelope_recovery": {
+  "totals": {
+   "before": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 12
+   },
+   "after": {
+    "format_fail": 5,
+    "recoverable_answers": 5,
+    "tp": 0,
+    "fp": 5,
+    "fn": 12
+   }
+  },
+  "recoverable_answers": [
+   {
+    "case": "v1",
+    "mode": "after",
+    "repeat": 0,
+    "objects": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "matches": []
+    }
+   },
+   {
+    "case": "v1",
+    "mode": "after",
+    "repeat": 1,
+    "objects": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "matches": []
+    }
+   },
+   {
+    "case": "v1",
+    "mode": "after",
+    "repeat": 2,
+    "objects": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "matches": []
+    }
+   },
+   {
+    "case": "v2",
+    "mode": "after",
+    "repeat": 0,
+    "objects": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "matches": []
+    }
+   },
+   {
+    "case": "v2",
+    "mode": "after",
+    "repeat": 1,
+    "objects": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "matches": []
+    }
+   }
+  ]
+ }
+}

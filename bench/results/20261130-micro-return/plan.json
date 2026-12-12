@@ -1,0 +1,785 @@
+{
+ "model": "mimo-v2.6-flash",
+ "prompt": "Read anonymous function measurements of consecutive samples. List visible people in the final sample with tight boxes [left,top,right,bottom], axes normalized independently to 0..1000. Output only JSON with objects [{\"label\":\"person\",\"box\":[...]}] and actions [{\"subject\":0,\"verb\":\"temporarily_occludes\",\"target\":1}]. Indices refer to the zero-based objects list. The only action being scored is a person completely hiding another person for at least one sampled observation before that person returns; both must be visible at the end. Return empty arrays where evidence is insufficient. Parts are local measured fragments; co_motion lists fragment indices, island_parts denotes colour-region fragments, and earlier_xy keeps missing observations null. A missing point alone does not establish an occlusion. The trailing padding field carries no information. The anchor field is the final sample and may be null. A retained earlier point does not imply the object was also seen in the final sample. poly and cell describe the last measured point. bridge_checks, when present, lists [part index, last pre-gap sample, first post-gap sample, contour distance times 100, texture distance times 100, motion error in analysis_size pixels]. Distances can exceed 100. Indices start at zero. region_rgb, when present, gives each row's last observed RGB hex colour.",
+ "verbs": {
+  "temporarily_occludes": true
+ },
+ "repeats": 3,
+ "iou": 0.5,
+ "input_tokens": 5500,
+ "tokenizer_sha256": "633518aad78f9f61bae2ae420d621215754a4424c918b052cd8c22a3b59e99d2",
+ "wrapper_tokens": 9,
+ "cases": {
+  "v1": {
+   "source": "f45d3823",
+   "frame_ids": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "image_sha256": [
+    "662461ce9fd1f9aff0fa78d76ba372a14f31128a941d4b9af9c8b2da69c9abc7",
+    "eefe620dc1d70d50064f525ed20f9271838db8700c7fe6a03086b019fecacdae",
+    "c1344c81c1458190e57be1d6a50fb071c4f149298092dfeda3edff53bf8af4a3",
+    "33dc27ba97f0f4fdd3a656517da7a52a62c7438c41706119d7fc5e3f04aa5c1e",
+    "29a89ffc2d57089d90ef1e010cfc314c70a8163c33641a3dedb9e0daac7e26a1",
+    "8c4de1297bd9fcaf57da636e1e2f39e14c811e4e64264a0c303eef087073e3e5",
+    "034bf1de4fff0fb31ae2f151f122ffe346328f8cfd365aa0f23c192a99908290",
+    "79e79222d09ad5208f2e1fc78bb1006985af5968dc70114873fdbfcce34755b7"
+   ],
+   "mask_sha256": [
+    "107f7b03b175bf9505261aa0a9a62d07d9f1dd7f1f002a33b2e0cd651497701e",
+    "6d339f08071bb7c0cb20000f03bbd26ebbd350fa0bfc8a58cf7a74396af43b52",
+    "b0d0b91cb8911201afa5690797d8722e91a8097ffe3c62e02d0546f80ec71fbf",
+    "2208447caccd2954ece46f21bec9e7e9834b91ab47e3fb6d8d176791b76fef0e",
+    "1917ad2c34bb8f9d6e5f8f60733852a529ee612d8e02e6ba0d463ba035fbd135",
+    "651fe374a0cd760de723952e1828473aafed3c936dae76bb1aef4829aec4e9f8",
+    "523cc6b2fd753f4ae0ae14eafcb0fff9b2535c4cecd93d069cc477902d53fed3",
+    "ac660d52b2dd3ce6ded5c7c5521d0ef4f4a28e9ff6e8c7b0296f6f78493d408d"
+   ],
+   "targets": [
+    {
+     "id": 2000,
+     "label": "person",
+     "bbox_px": [
+      74.47916666666667,
+      658.3333333333334,
+      83.33333333333333,
+      675.0
+     ]
+    },
+    {
+     "id": 2001,
+     "label": "person",
+     "bbox_px": [
+      138.02083333333334,
+      624.074074074074,
+      154.6875,
+      654.6296296296297
+     ]
+    },
+    {
+     "id": 2002,
+     "label": "person",
+     "bbox_px": [
+      633.8541666666666,
+      531.4814814814815,
+      671.875,
+      592.5925925925926
+     ]
+    },
+    {
+     "id": 2003,
+     "label": "person",
+     "bbox_px": [
+      769.7916666666666,
+      503.7037037037037,
+      793.2291666666666,
+      548.1481481481482
+     ]
+    },
+    {
+     "id": 2004,
+     "label": "person",
+     "bbox_px": [
+      688.5416666666666,
+      515.7407407407408,
+      730.2083333333334,
+      575.0
+     ]
+    },
+    {
+     "id": 2005,
+     "label": "person",
+     "bbox_px": [
+      60.9375,
+      617.5925925925926,
+      119.27083333333333,
+      694.4444444444445
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2005,
+     "temporarily_occludes",
+     2000
+    ]
+   ],
+   "disappearances": [
+    [
+     2005,
+     2000,
+     30,
+     32
+    ]
+   ],
+   "padding_tokens": {
+    "before": 811,
+    "after": 967
+   },
+   "packets": {
+    "before": "dc320beb1a6500d0266f1e46e36aa172d1526ca76f78fc436cda6fddbcbff713",
+    "after": "aeafab860b356ea410370453f0b3c2610de89cd41992560afaa3251a1cdf9117"
+   }
+  },
+  "v2": {
+   "source": "c2e88575",
+   "frame_ids": [
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255
+   ],
+   "image_sha256": [
+    "d4155c66a8b5112c71ffa2097b08dfe760625c06a8394c7deb4b31cc452aafe8",
+    "4c6054344a20d1aa786f28e8dd1263c0c4df11d6ff61753f6b58cebe4d924571",
+    "62ea9651f2e1f55272f7eac24fcf6b0b07849c99140977aa5901e01c49212bcc",
+    "7a045a8ede245017c551226db975bdf9997b66f1704137e97bc5c56cca23637d",
+    "a598627b70b74f8724d144d8f813c0aa4c9122621e08edfeb21bad9e9e549278",
+    "7957e6d0a44764d38d848fac70df805806f42e1ec60ba20c540ebc587908d11f",
+    "573205e30453921424e37118285b2733110a36c25fc505fa8cbaa8eaa9e34328",
+    "6e3f42a9896ec67e9c5c877e8d4cca60464f4a22eaa6a3af4567bf7d1640d4d9"
+   ],
+   "mask_sha256": [
+    "c02ed9102e97fffe5f90aed10f1ad4e76b17bdeddc6f59556874f4bb24d0a824",
+    "b4843f12864eefaa6aa1fc1f5178807ccdf9b26003697216219e1325dfbc9dd4",
+    "2101815d9b41b5ceffb82387aa4100d689fbdf96606cdf602f32f69a27c4e510",
+    "a4ab17ec2a53f4f3a55edb81b6b990239431bffb3716998379b565fada9b3ee0",
+    "e38523125c45698329dac876a77fff0a5dd41c8e11bd0d9875afb4d2d5e07cb9",
+    "c9c5a7a99ce9fd29da23413f57dc60153aeb5f67a63b0cf653b17a7fd1254055",
+    "1d9363d757c45babe0c3013ebe49382b3f63d26d9feacd94985685f8043f8283",
+    "cb124e9f21facafe27411bbb890435171d981491770c4edd9a530fec49cf1e60"
+   ],
+   "targets": [
+    {
+     "id": 2000,
+     "label": "person",
+     "bbox_px": [
+      440.1041666666667,
+      88.88888888888889,
+      803.3854166666666,
+      1000.0
+     ]
+    },
+    {
+     "id": 2002,
+     "label": "person",
+     "bbox_px": [
+      352.2135416666667,
+      92.5925925925926,
+      605.46875,
+      1000.0
+     ]
+    },
+    {
+     "id": 2003,
+     "label": "person",
+     "bbox_px": [
+      297.5260416666667,
+      213.88888888888889,
+      467.4479166666667,
+      1000.0
+     ]
+    },
+    {
+     "id": 2004,
+     "label": "person",
+     "bbox_px": [
+      32.552083333333336,
+      151.85185185185185,
+      267.578125,
+      1000.0
+     ]
+    },
+    {
+     "id": 2005,
+     "label": "person",
+     "bbox_px": [
+      247.39583333333334,
+      314.81481481481484,
+      343.75,
+      851.8518518518518
+     ]
+    },
+    {
+     "id": 2008,
+     "label": "person",
+     "bbox_px": [
+      222.00520833333334,
+      761.1111111111111,
+      231.11979166666666,
+      928.7037037037037
+     ]
+    },
+    {
+     "id": 2009,
+     "label": "person",
+     "bbox_px": [
+      694.0104166666666,
+      256.48148148148147,
+      814.453125,
+      1000.0
+     ]
+    },
+    {
+     "id": 2010,
+     "label": "person",
+     "bbox_px": [
+      373.6979166666667,
+      328.7037037037037,
+      389.9739583333333,
+      358.3333333333333
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2002,
+     "temporarily_occludes",
+     2010
+    ]
+   ],
+   "disappearances": [
+    [
+     2002,
+     2010,
+     249,
+     254
+    ]
+   ],
+   "padding_tokens": {
+    "before": 756,
+    "after": 1015
+   },
+   "packets": {
+    "before": "eb585cc10f4e6fe046c52204b355d02dd7ab79a466c8e46736e973d067f44613",
+    "after": "207bcd105f4e839c5cf49b624b5e58cb967a934021908877e6347785224abd95"
+   }
+  },
+  "v3": {
+   "source": "662a1846",
+   "frame_ids": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53
+   ],
+   "image_sha256": [
+    "150a9de0691ce385c7b278cd7e701330ecb6bc63c29cc28c706f9954383753e9",
+    "85531f543021b2fd401dc87ccc371a232a7be0d491e29ab9406daeb9ade20065",
+    "63652d9f1839653c16b5576e77a088f689f168760f632faa23f9f4870ea98a2d",
+    "7bedbff6f0947fc8721085e48d95df42b912793f24c2783e0aa98778ff0ed995",
+    "c57097f6218c14fe3d50cc3272f6f334aee00e70b56767b0465f83fd8c5710a6",
+    "05314ccb7f7b01f0f66994efb1372a40e8c37e69b1e9d42b54253b9049101c17",
+    "c90eeb967aa64485dcd70feef7060bdb85a8a75ee562dc2a2f30321443b25a7c",
+    "5d793ef005f71a183591ecee5158ddea5db23b8539a0cd8dee55dc506745bd1b"
+   ],
+   "mask_sha256": [
+    "88c38fa40e8b538b132da7755736f2584a739e55ec8bdb050162f6939b13851d",
+    "91f04b93fbdfd322f6bd545c22746ddd877c4d981507a95b8947a9f1bd80afa2",
+    "ae61ca0ac96cbb1cc261c2fcfbf5ef2870a0a7cd7786daf3cf7dbdb1086758ad",
+    "38a210e8fcce81f0ec17d7ac052b16ede58723fbbf6eee99a02f7d104f5078f6",
+    "28014fc8ea577188c825b41f51bc45cc4d87fc0c2eb06073558e74eb0b3a487b",
+    "2450e20c3b12111513dd844aba9e9b3e93c5b982132441a09d28213e7c103a2c",
+    "1d93a2339188cf95f12a3bff92e50591178eb68f80bc9792fb6a881a395b6673",
+    "208a6aa66ccc76628c2735280435e63678112d4cdc784947a8577ac2515ab604"
+   ],
+   "targets": [
+    {
+     "id": 2000,
+     "label": "person",
+     "bbox_px": [
+      188.02083333333334,
+      587.9629629629629,
+      243.75,
+      675.0
+     ]
+    },
+    {
+     "id": 2002,
+     "label": "person",
+     "bbox_px": [
+      940.625,
+      511.1111111111111,
+      1000.0,
+      810.1851851851852
+     ]
+    },
+    {
+     "id": 2003,
+     "label": "person",
+     "bbox_px": [
+      922.9166666666666,
+      688.8888888888889,
+      946.875,
+      770.3703703703703
+     ]
+    },
+    {
+     "id": 2005,
+     "label": "person",
+     "bbox_px": [
+      606.25,
+      474.0740740740741,
+      827.6041666666666,
+      924.074074074074
+     ]
+    },
+    {
+     "id": 2006,
+     "label": "person",
+     "bbox_px": [
+      21.875,
+      514.8148148148148,
+      113.54166666666667,
+      922.2222222222222
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2002,
+     "temporarily_occludes",
+     2003
+    ]
+   ],
+   "disappearances": [
+    [
+     2002,
+     2003,
+     49,
+     51
+    ]
+   ],
+   "padding_tokens": {
+    "before": 1250,
+    "after": 1360
+   },
+   "packets": {
+    "before": "063532afb0c34848a7455c428d40a5b8311b85aadd8733b54f506c99611755d8",
+    "after": "37ce9551a01c051b57d866b2ce1a7fc255d09e1dcf3aad0ae3513c3c0f9c00d8"
+   }
+  },
+  "v4": {
+   "source": "86a2b59f",
+   "frame_ids": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ],
+   "image_sha256": [
+    "252e7be61983928711df02f757b2541c60ab2200074e1ab5c08d772d34ed6be9",
+    "142b85a03eafded649f69665159a25b5efc800ed309599a81343c77ffaa31d0a",
+    "6e9bd87d8dc02a87bc58ba7557b1274cecd130ae5bde29244fdf46cf52ae8e57",
+    "5afa2c0d8bfccd8724a648e34bf45fc54dc467b3e6645a2c86cf3883dfc33308",
+    "8af266bb32e101be30342ead44ee2a863d832521979688420bdc929fbbb3bd42",
+    "274216dd1aa002a6cbc983aa9cea1fb85cdda79f5d2778da3ec68485171803e3",
+    "2695b6b23914192bbb4d68a7ecca4fbe8f3e0e3cb36893117c48e4c5011d6cc4",
+    "34a87799dd357eec1b6d98c6614478235d395c76a6bdbdf1d3fb3abd1cb901bd"
+   ],
+   "mask_sha256": [
+    "0889dd5617ce884bfdc966af8dd805f41f196efdcb5ab9dbd3939dab1ecd8008",
+    "28f7e6f2fa0aed59cadd3c1bccc65d7a78c2d084d37f7fe5406871735f2cbade",
+    "6e8feeeab7360f66b80ea09eb1c7c5662783e97d710322874ae1f67735495d45",
+    "fbe66d796bad6dc2cd2b21c7370e29393d33295752b10de2d0eb18c3e4b47a51",
+    "90e27d26d497aed0c8054e7598dee4dfbf3cdc0bb3e1a498d8f88c7dc8a6713e",
+    "4a7eabda751fe6e99749e521989659ebf7bdfbedda799824cdfd99e699d73b36",
+    "bf36156bb1ccbb5084aa6af399fa2d25737195f35b1b398b53299d4eb2e6267e",
+    "ada96c2437a3df0dd7394e64753fcf92043042f1017518a45d975e8b065307a4"
+   ],
+   "targets": [
+    {
+     "id": 2000,
+     "label": "person",
+     "bbox_px": [
+      342.1296296296296,
+      185.1851851851852,
+      447.68518518518516,
+      762.9629629629629
+     ]
+    },
+    {
+     "id": 2001,
+     "label": "person",
+     "bbox_px": [
+      796.2962962962963,
+      33.333333333333336,
+      936.1111111111111,
+      1000.0
+     ]
+    },
+    {
+     "id": 2002,
+     "label": "person",
+     "bbox_px": [
+      505.55555555555554,
+      242.59259259259258,
+      574.5370370370371,
+      591.6666666666666
+     ]
+    },
+    {
+     "id": 2003,
+     "label": "person",
+     "bbox_px": [
+      579.1666666666666,
+      328.7037037037037,
+      641.2037037037037,
+      618.5185185185185
+     ]
+    },
+    {
+     "id": 2004,
+     "label": "person",
+     "bbox_px": [
+      0.0,
+      289.81481481481484,
+      57.407407407407405,
+      848.1481481481482
+     ]
+    },
+    {
+     "id": 2005,
+     "label": "person",
+     "bbox_px": [
+      679.1666666666666,
+      284.25925925925924,
+      710.6481481481482,
+      449.0740740740741
+     ]
+    },
+    {
+     "id": 2006,
+     "label": "person",
+     "bbox_px": [
+      797.2222222222222,
+      230.55555555555554,
+      841.2037037037037,
+      433.3333333333333
+     ]
+    },
+    {
+     "id": 2008,
+     "label": "person",
+     "bbox_px": [
+      773.1481481481482,
+      278.7037037037037,
+      804.6296296296297,
+      426.85185185185185
+     ]
+    },
+    {
+     "id": 2009,
+     "label": "person",
+     "bbox_px": [
+      675.925925925926,
+      254.62962962962962,
+      769.4444444444445,
+      613.8888888888889
+     ]
+    },
+    {
+     "id": 2010,
+     "label": "person",
+     "bbox_px": [
+      736.1111111111111,
+      249.07407407407408,
+      757.4074074074074,
+      300.0
+     ]
+    },
+    {
+     "id": 2011,
+     "label": "person",
+     "bbox_px": [
+      648.6111111111111,
+      254.62962962962962,
+      683.3333333333334,
+      401.85185185185185
+     ]
+    },
+    {
+     "id": 2012,
+     "label": "person",
+     "bbox_px": [
+      643.9814814814815,
+      300.0,
+      657.8703703703703,
+      360.18518518518516
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2009,
+     "temporarily_occludes",
+     2010
+    ]
+   ],
+   "disappearances": [
+    [
+     2009,
+     2010,
+     14,
+     17
+    ]
+   ],
+   "padding_tokens": {
+    "before": 1018,
+    "after": 1189
+   },
+   "packets": {
+    "before": "93ab6e62a72b0389426f1bef02794a25a8595434ee3bd66b24264f1fb403d344",
+    "after": "4069c70d724969f5b4494b2ff5f4a3874d4ab5591ff4a1e06d0f7aae270e23fb"
+   }
+  },
+  "v5": {
+   "source": "3ba93641",
+   "frame_ids": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ],
+   "image_sha256": [
+    "f09f72aa9557e64300a68de6eefb069d4aaf9a6263b69116544eac7078149394",
+    "3fbda76f729fcf3da6646efc104ce4193f115d78301f5992076ccdec31a2107b",
+    "c0b49e923dbcbc1511855a2b83971e3be63e2e320fa311724287e0095a9662c1",
+    "e25f9bae6ffc45c98ca9879b8898257f09a0d073908c07dec6a993200e1572a0",
+    "bd0bc089c0229b705cfc14f13a862dc6cd131db17dbf9ef48ffa378077b6ed90",
+    "08289e99db51bb053c3aeaca0b5ef47955b06b3da0a88f4e22c53a0c4a2bfe71",
+    "f96397af204718dffd1f594452f03d3671951de4518ae098bf61dbb87ae6a751",
+    "3c215311241eb54a90c563572ce8287a8f08c1992d725ad8f97467df0917cba0"
+   ],
+   "mask_sha256": [
+    "797fd47954bee59a4f2c6732b4f35928757328e13a49b9751c545e238fca4c78",
+    "c11098b927b23240667369046aa6cd7d2ef17168c9f801733ba3cc398cb213bb",
+    "b7639883018deb14380f6378131ecd59c98bcad623420613653737785f32e9c0",
+    "f6ba3183eeb68def318410d64e7adc2a3b3b4fbc0c4fcdb82b9538e5938f6439",
+    "bd2b882603a87827ac87cfdffd3921ca12da13118fdfab9af6c6c083cff10e81",
+    "59959f255ef8e9aa0891b58ed08bf86e16b20105915e5f33d0c68b9eb543104e",
+    "05584e5d8dce3de393133a15f1766937e16aaa81e72ceea3c17dc059bf24c8e4",
+    "9b2c89f037b8e18fa5f6fcae42076e13f8a3feeccd7171bd3220ef474dc34182"
+   ],
+   "targets": [
+    {
+     "id": 2000,
+     "label": "person",
+     "bbox_px": [
+      528.6458333333334,
+      28.703703703703702,
+      571.3541666666666,
+      209.25925925925927
+     ]
+    },
+    {
+     "id": 2001,
+     "label": "person",
+     "bbox_px": [
+      465.1041666666667,
+      11.11111111111111,
+      486.4583333333333,
+      89.81481481481481
+     ]
+    },
+    {
+     "id": 2002,
+     "label": "person",
+     "bbox_px": [
+      441.6666666666667,
+      35.18518518518518,
+      535.4166666666666,
+      353.7037037037037
+     ]
+    },
+    {
+     "id": 2003,
+     "label": "person",
+     "bbox_px": [
+      378.6458333333333,
+      21.296296296296298,
+      437.5,
+      298.14814814814815
+     ]
+    },
+    {
+     "id": 2004,
+     "label": "person",
+     "bbox_px": [
+      569.7916666666666,
+      58.333333333333336,
+      594.7916666666666,
+      142.59259259259258
+     ]
+    },
+    {
+     "id": 2005,
+     "label": "person",
+     "bbox_px": [
+      555.2083333333334,
+      33.333333333333336,
+      568.2291666666666,
+      70.37037037037037
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2000,
+     "temporarily_occludes",
+     2004
+    ]
+   ],
+   "disappearances": [
+    [
+     2000,
+     2004,
+     13,
+     17
+    ]
+   ],
+   "padding_tokens": {
+    "before": 1070,
+    "after": 1246
+   },
+   "packets": {
+    "before": "662be915379e4916ebca5bc879404cbea4ea67cbe0678bc0939b62bd45b7c8b3",
+    "after": "97824acf850592393bf8d3130b4b2f5c24a4b7c2642679e466cb7f44a4506991"
+   }
+  },
+  "v6": {
+   "source": "adf443e1",
+   "frame_ids": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "image_sha256": [
+    "f6e26e493142988da1cb1b1ec39681aca0fa5e30c7e7372c85f1580965f5b6eb",
+    "965484ee535bcf0bde91b4e2d7cbf55d659f80eb72242eab1b8cc2363ba79d76",
+    "072e1b9a281b4ff16f756b6c9f85a1b63e9adce999f3b6850ed6323840ba07ae",
+    "3052038f93aa033e58c4cfdeef403d27cd995420827fd74309dd6c16941c8178",
+    "e704480cc6fe37468aea73141d61d83c80826829d86a4167f20072f774a6593b",
+    "4d136b6b7fdc9b977d1cdd8e156578a5a0fefc5aded254322cfedafe5845597a",
+    "a222114153ad42696a5fbfba42ee211729635372544623e2f02f40993fe2523e",
+    "ca75ceaf64ee9a1b3a504cf101e1deeab03e3209a03053e1204ba8f956407882"
+   ],
+   "mask_sha256": [
+    "ce2bc06e42f5cc7cdb5f766d7260cea4a68245cbd6da15efda07d9f8a4ceae92",
+    "4e91ce482166859addc8f6ed870565552f4bace09d1dc66c155b1da6b4a1ee3f",
+    "12c01ed3ab911cb0f50a83a15d9da372df2c04ddda708c3a0ee481b1731525a0",
+    "80a1c0fb35c0f9a69b6655c8e3cc21d1ddfaf70d5a92a9f27d40c3afcecbb1fb",
+    "c1349ad058da626ee0d8ba69b620baf040d32bbb3eab22cb04ed8bfb6e252ca1",
+    "24c9620ad259a270eda81e9a0d247911c695037d0de24729094b2ee5342801e8",
+    "e554b843ca9138d03cdbe6b7d8b3f9fec3b3cdccea2bb77f7ccc2a6e6b47bd13",
+    "73f9e8ddc379106aafb207a4e2833a5f70eba999ae20ae3963e62d751976ec91"
+   ],
+   "targets": [
+    {
+     "id": 2000,
+     "label": "person",
+     "bbox_px": [
+      411.9791666666667,
+      283.95061728395063,
+      492.1875,
+      526.7489711934156
+     ]
+    },
+    {
+     "id": 2001,
+     "label": "person",
+     "bbox_px": [
+      364.5833333333333,
+      298.3539094650206,
+      440.625,
+      548.3539094650206
+     ]
+    },
+    {
+     "id": 2002,
+     "label": "person",
+     "bbox_px": [
+      361.4583333333333,
+      253.08641975308643,
+      434.375,
+      486.6255144032922
+     ]
+    },
+    {
+     "id": 2003,
+     "label": "person",
+     "bbox_px": [
+      367.1875,
+      248.97119341563786,
+      407.8125,
+      399.1769547325103
+     ]
+    },
+    {
+     "id": 2004,
+     "label": "person",
+     "bbox_px": [
+      355.7291666666667,
+      245.88477366255145,
+      380.7291666666667,
+      396.09053497942386
+     ]
+    },
+    {
+     "id": 2005,
+     "label": "person",
+     "bbox_px": [
+      516.6666666666666,
+      328.18930041152265,
+      538.0208333333334,
+      396.09053497942386
+     ]
+    }
+   ],
+   "actions": [],
+   "disappearances": [],
+   "padding_tokens": {
+    "before": 970,
+    "after": 1179
+   },
+   "packets": {
+    "before": "ae6bc77abdab66a1628d784d77f232c59959118a1e6857acb92e42ae13c2c59c",
+    "after": "a2d6b7e6477cbd39b041fceb03f002b620c4072d2741f05829842a0f09b79f64"
+   }
+  }
+ },
+ "dataset": "ovis",
+ "sample_ms": 200,
+ "variants": [
+  "foreground_motion",
+  "micro_motion"
+ ]
+}

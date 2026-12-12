@@ -1,0 +1,230 @@
+{
+  "study_sha256": "a1ebc5e43020647843ed2e6ffb01d6a04d6808407b685a44ba5590267b161021",
+  "sources_sha256": "360d3481de6dbe38c07a4ee2fb22a57bbfe8678570462dc5db9983ab63c1b174",
+  "review_scope": "Second source-only review with original RGB at native scale, magnified local crops, all person/non-person masks in the projected footprint, source visibility, exact first-return RLE area and final identity. No analyzer results or model predictions viewed. Actions refer to the frozen OVIS gap definition; strict_action is an a priori sensitivity subset for visually clear human attribution and disappearance.",
+  "freshness": {
+    "prior_sequence_ids": 20,
+    "selected_source_ids": 6,
+    "intersection": []
+  },
+  "rebuild": {
+    "method": "bench.ovis_detail_inputs.rebuild read original pinned RGBA files and the 341962852-byte annotation JSON from the cache. In a separate directory it re-extracted RGB and independently rasterized instance RLE masks into uint16, marking overlap as ignore. All 96 derived file hashes matched sources.json and the archived input bytes.",
+    "pinned_revision": "131d2a61dfb2130d15a8f766c0b15d5090af5397",
+    "source_annotation_sha256": "86ee2d3469dcf618f9b19784bdd8837fc4ecd83c35178bdab2292d56f0f6b98f",
+    "matched_source_rgbd_sha256": 48,
+    "matched_rebuilt_rgb_sha256": 48,
+    "matched_rebuilt_mask_sha256": 48,
+    "matched_archive_members": 96,
+    "archive_name": "ovis-foreground-six-rgb-masks.zip",
+    "archive_sha256": "9c03e5e026f5c2ee88d87ca8428e585ed685076744a7ae7fa12952bd81ceddd1"
+  },
+  "counts": {
+    "e638e950": {
+      "final_annotated_people": 6,
+      "complete_internal_gaps": 1
+    },
+    "5ebef6bd": {
+      "final_annotated_people": 6,
+      "complete_internal_gaps": 1
+    },
+    "adbd400b": {
+      "final_annotated_people": 6,
+      "complete_internal_gaps": 1
+    },
+    "78a1f4b1": {
+      "final_annotated_people": 2,
+      "complete_internal_gaps": 1
+    },
+    "7b75dace": {
+      "final_annotated_people": 2,
+      "complete_internal_gaps": 1
+    },
+    "fe9706b7": {
+      "final_annotated_people": 4,
+      "complete_internal_gaps": 0
+    }
+  },
+  "area_definition": "study.json source_metadata.return_area_at_320px_long_side reflects the upstream OVIS areas field (visible bounding rectangle). Use first_return_area.rle_pixels_at_long_side_320 for segmented foreground. Fractional areas are native RLE pixel counts times (320 / max(native width, native height))^2.",
+  "gap_coverage_definition": "Fractions of the target location’s interpolated visible bounding rectangle in an annotated gap. Linear interpolation is a spatial proxy; it cannot prove the hidden position or physical causation. Values list every positive pixel contribution, not just the proposed actor.",
+  "events": [
+    {
+      "sequence": "e638e950",
+      "occluder_id": 2005,
+      "target_id": 2001,
+      "last_seen": 43,
+      "first_return": 45,
+      "identity_reference": "consistent",
+      "actor_attribution": "clear",
+      "full_hide_visual": "uncertain",
+      "strict_action": false,
+      "review": "The nearer windsurfer is identifiable. Pink pixels adjacent to the nearer legs at sample 44 have the same hue as the seated sailor. Frame compression and rig overlap prevent verifying total disappearance by eye.",
+      "first_return_area": {
+        "rle_native_pixels": 94,
+        "scoring_mask_native_pixels": 94,
+        "rle_pixels_at_long_side_320": 2.611,
+        "visible_bbox_pixels_at_long_side_320": 3.889
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 44,
+          "all_people": [
+            [
+              2005,
+              0.8857
+            ]
+          ],
+          "nonhuman_annotations": [
+            [
+              3527,
+              "Boat",
+              0.1143
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "sequence": "5ebef6bd",
+      "occluder_id": 2001,
+      "target_id": 2000,
+      "last_seen": 174,
+      "first_return": 176,
+      "identity_reference": "consistent",
+      "actor_attribution": "mixed",
+      "full_hide_visual": "uncertain",
+      "strict_action": false,
+      "review": "The source instance disappears for one sample; at the return its mask contains 80 native pixels. Multiple dancers overlap; the leading dancer and another dancer cover the inferred location, and a unique physical occluder cannot be isolated.",
+      "first_return_area": {
+        "rle_native_pixels": 80,
+        "scoring_mask_native_pixels": 80,
+        "rle_pixels_at_long_side_320": 2.222,
+        "visible_bbox_pixels_at_long_side_320": 4.0
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 175,
+          "all_people": [
+            [
+              2001,
+              0.7536
+            ],
+            [
+              2003,
+              0.2388
+            ]
+          ],
+          "nonhuman_annotations": []
+        }
+      ]
+    },
+    {
+      "sequence": "adbd400b",
+      "occluder_id": 2000,
+      "target_id": 2004,
+      "last_seen": 14,
+      "first_return": 16,
+      "identity_reference": "consistent",
+      "actor_attribution": "clear",
+      "full_hide_visual": "clear",
+      "strict_action": true,
+      "review": "A near rider passes the standing spectator. The primary rider covers most of the interpolated location; the other near rider covers only a small edge.",
+      "first_return_area": {
+        "rle_native_pixels": 10442,
+        "scoring_mask_native_pixels": 10442,
+        "rle_pixels_at_long_side_320": 290.056,
+        "visible_bbox_pixels_at_long_side_320": 496.806
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 15,
+          "all_people": [
+            [
+              2000,
+              0.9367
+            ],
+            [
+              2001,
+              0.044
+            ]
+          ],
+          "nonhuman_annotations": []
+        }
+      ]
+    },
+    {
+      "sequence": "78a1f4b1",
+      "occluder_id": 2000,
+      "target_id": 2001,
+      "last_seen": 7,
+      "first_return": 9,
+      "identity_reference": "consistent",
+      "actor_attribution": "clear",
+      "full_hide_visual": "clear",
+      "strict_action": true,
+      "review": "The pedestrian covers the passenger completely in the gap. The passenger emerges along the other side of the pedestrian.",
+      "first_return_area": {
+        "rle_native_pixels": 799,
+        "scoring_mask_native_pixels": 799,
+        "rle_pixels_at_long_side_320": 22.194,
+        "visible_bbox_pixels_at_long_side_320": 41.25
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 8,
+          "all_people": [
+            [
+              2000,
+              1.0
+            ]
+          ],
+          "nonhuman_annotations": []
+        }
+      ]
+    },
+    {
+      "sequence": "7b75dace",
+      "occluder_id": 2001,
+      "target_id": 2000,
+      "last_seen": 73,
+      "first_return": 75,
+      "identity_reference": "consistent",
+      "actor_attribution": "mixed",
+      "full_hide_visual": "clear",
+      "strict_action": false,
+      "review": "The two distant riders pass in image coordinates. The nearer rider and that rider’s motorcycle jointly cover the inferred location; a body-only causal attribution is uncertain.",
+      "first_return_area": {
+        "rle_native_pixels": 275,
+        "scoring_mask_native_pixels": 275,
+        "rle_pixels_at_long_side_320": 11.936,
+        "visible_bbox_pixels_at_long_side_320": 26.91
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 74,
+          "all_people": [
+            [
+              2001,
+              0.6389
+            ]
+          ],
+          "nonhuman_annotations": [
+            [
+              746,
+              "Motorcycle",
+              0.3108
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "negative_sequences": [
+    "fe9706b7"
+  ],
+  "negative_review": "In the racing sequence all four annotated people are present in every sampled mask while two exchange horizontal ordering. This supports a partial crossing with zero fully missing samples.",
+  "sensitivity_counts": {
+    "source_identity_events": 5,
+    "clear_occluder": 3,
+    "clear_occluder_and_clear_full_hide": 2
+  }
+}

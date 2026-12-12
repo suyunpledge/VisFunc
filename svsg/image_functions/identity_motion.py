@@ -320,9 +320,10 @@ def _foreground_groups(path, residual, camera, grays, moving, support):
     return groups
 
 
-def _identity_pool(images, grays, times, edges, nx, ny, fine=None):
+def _identity_pool(images, grays, times, edges, nx, ny, fine=None, *, camera=None):
     h, w = grays[-1].shape
-    camera = _camera(grays)
+    if camera is None:
+        camera = _camera(grays)
     moving = _foreground(images, camera)
     banks = [_islands(rgb, nx, ny) for rgb in images]
     islands, links = _island_trails(banks, times, camera, grays)

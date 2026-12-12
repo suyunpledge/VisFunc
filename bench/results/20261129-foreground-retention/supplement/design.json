@@ -1,0 +1,29 @@
+{
+ "baseline_commit": "2bff2de3b11b76788919754472258667eb23e958",
+ "baseline_parts_sha256": {
+  "v1": "33c44ebe48d2c40a6c8f0a76148e5a3b6742a45e8402ade773a554673b1d728c",
+  "v2": "91c287d782ab5f9bbda75028b652247e344c0642903172243f0f167095bfd434"
+ },
+ "study_sha256": "d987236469e14f30b4458b97c1565bf9c6ea1b846cf189d53933441b5b0606d5",
+ "sources_sha256": "d5bbb4cf9570278c07017dfef8999e7370f53af0e85d52393bc736e6f3bed418",
+ "primary_metrics": [
+  "covered / eligible",
+  "first / events",
+  "local / events",
+  "strict / events",
+  "adjacent_switches / adjacent_person_links",
+  "gap_switches / gap_person_links",
+  "object localization TP, FN, FP at IoU 0.5",
+  "grounded action TP, FN, FP"
+ ],
+ "repeats_per_clip_per_arm": 3,
+ "token_budget": 5500,
+ "anchor_count": 24,
+ "model": "mimo-v2.6-flash",
+ "temperature": 0,
+ "native_variants": [
+  "svsg.contour-texture-motion/5",
+  "svsg.contour-texture-motion/6"
+ ],
+ "model_visible_wire_version": "anonymous-contour-texture-motion/1"
+}

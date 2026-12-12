@@ -1,0 +1,26 @@
+{
+ "frozen_at_utc": "2026-11-29T17:42:11.753959+00:00",
+ "comparison": "V5 reappearance_motion versus V6 foreground_motion",
+ "method": "SHA-256 of each UTF-8 source normalized to LF; aggregate hashes compact sorted-key JSON of the files map.",
+ "python": "3.12.10",
+ "opencv": "5.0.0",
+ "numpy": "2.5.3",
+ "sha256": "9df83cd71f756a16b120472e8f0dc255cd13fb19f81085272d481e10ddb859f6",
+ "files": {
+  "svsg/image_functions/__init__.py": "0947ce6158130a22200f75085857dc3399592ec4aa5cdb96498c148967accc54",
+  "svsg/image_functions/__main__.py": "acb3fd44e14bb5954f4712f147d7bdd217f59119eabcfff512e4610dc1b3f477",
+  "svsg/image_functions/claims.py": "2496cf5f9e0eb16c6fd43e42007f1d3df21b9f8c3a334914334644217329fd72",
+  "svsg/image_functions/compiler.py": "19df09c47b55f989bee988f0e28f2616d6015b3255fe7ff9f0841a0bc67de467",
+  "svsg/image_functions/foreground_motion.py": "08f6f35498cba6fc8c6f304b9055e4f58ca5a8fcda553609e7b1523e64d9ffe3",
+  "svsg/image_functions/identity_motion.py": "5d25cd35386a1a09a8a45a4a0bc97d65efbee81fe8ef6ad4674e5df07f938073",
+  "svsg/image_functions/motion_groups.py": "f984cd893d3cd51cc8cf6cedae91277624dc4887c4278de9825881492eeab300",
+  "svsg/image_functions/outlines.py": "7993f09324cb9f166ef4bd6570fd1c2e7970f1795fa6c2407a066669d8ed6336",
+  "svsg/image_functions/parts.py": "a8062c25d6d9520fd268d2230221ae01036e4b4ca7bb6c9866589870cfa768eb",
+  "svsg/image_functions/projection.py": "271dc1afad039ddbfde43eb8475b472a86fd4b4f7bced8af16d35fa9984ad573",
+  "svsg/image_functions/raster.py": "09af972a87eea6503f9425f547d6db5e49d1fc98f2b863477f8e6eef28e484a3",
+  "svsg/image_functions/reappearance.py": "f30db0f578a054034f437fe1a534d90a0966507e96ced95d6acdbec355775490",
+  "svsg/image_functions/regions.py": "16d7d3031b8c93aca05198a30698339c0095fed9fbad69e8eb4002d2ae4fb5df",
+  "svsg/image_functions/small_motion.py": "9ceddcb60ad4ef66caf3803f4e2db4001c954b17b95349d34d9b631406269823",
+  "svsg/image_functions/spatial.py": "5d1da1c67c046558b3acd30b03310b2c07aa8b2a24a57a33295704c83c13d0e3"
+ }
+}

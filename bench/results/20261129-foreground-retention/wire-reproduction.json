@@ -1,0 +1,21 @@
+{
+ "first_foreground_module_sha256": "08f6f35498cba6fc8c6f304b9055e4f58ca5a8fcda553609e7b1523e64d9ffe3",
+ "release_foreground_module_sha256": "f8a2fea98ac04179e2ae1d232513ddc718e66a622453c79fb86c71bbe3e61f8a",
+ "byte_identical_plans": 1,
+ "byte_identical_packets": 12,
+ "git_lf_sha256": {
+  "plan.json": "f9966ca8446529705419deb8ad1e226cae5af77d97aa2a30611cc156ea491e86",
+  "packets/v1-before.json": "04b6642ff0d11b5c75b9398be0256235bec5af632a928c4be2150159f3f8ec10",
+  "packets/v1-after.json": "065e0d4e41f05366f59f2a8289aca6edeef6c37f03b1fcf269064f30049928dd",
+  "packets/v2-before.json": "ad5bbd3946ee536112d48748469da497443ee9972c6c42d5497d2d4b9672bc35",
+  "packets/v2-after.json": "62a7a2c0f2d1ae477d64761a2f498972608c67406bbeae53f556f32107ea20c4",
+  "packets/v3-before.json": "27da16d476d3a9f144a31bf35f232c30a9c5d1d743dc13094982bd09d4ddd8ff",
+  "packets/v3-after.json": "d2a437d103f6bf997fad380667eda2c9c9b4019d58a5845fd54eac5c71f7d443",
+  "packets/v4-before.json": "e1b0c7fecd77c68e495543e08f6690889b051b8f61440f9783355a935fd15827",
+  "packets/v4-after.json": "6bbb76bb18bf2906084272c34d1f403dde6eeac1a607602fa3bd843482793f11",
+  "packets/v5-before.json": "6cef7ee4537dc7615f78dc4f9f4e87c769c3a5a36cc5285a95f8317b687c1fb1",
+  "packets/v5-after.json": "a9a35203196e4dbd7c69d49dc36f38c0dd613d7ee1984c721e9f44ce9631e161",
+  "packets/v6-before.json": "3b779422f5e0a5624a51c53ba90292e243dd7ec8ba54d9426c5ed4de3b5f0657",
+  "packets/v6-after.json": "9c21024389c98d50576950aea72e6cdccf8fb588b926c02d7c7b1092d5806490"
+ }
+}

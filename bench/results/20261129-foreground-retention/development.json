@@ -1,0 +1,1548 @@
+{
+ "model_calls": 0,
+ "baseline_matched_previous_v5": true,
+ "reproduction": "python -m bench.foreground_development DATASET DATA_ROOT VARIANT OUTPUT; repeat for kitti/ovis and reappearance_motion/foreground_motion.",
+ "datasets": {
+  "kitti": {
+   "before": {
+    "source_plan": "20261129-identity-occlusion",
+    "variant": "reappearance_motion",
+    "totals": {
+     "fragments": 144,
+     "historical_only": 47,
+     "adjacent_person_links": 77,
+     "adjacent_switches": 0,
+     "checked_bridges": 48,
+     "checked_neither_person": 35,
+     "checked_one_person": 6,
+     "eligible": 329,
+     "covered": 55,
+     "events": 8,
+     "first": 1,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "no_person_includes_ignored": 18,
+     "outside_all_people": 91,
+     "same_person_repeated": 26,
+     "slots": 144,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0,
+     "gap_person_links": 7,
+     "gap_switches": 0,
+     "checked_same_person": 7,
+     "one_person_sample": 9
+    },
+    "cases": {
+     "v1": {
+      "source": "0011",
+      "parts_sha256": "2675af88c7e58031194f929b28a7eb6b83d3fc58a8a50b45a74bac790d90ce9a",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 7,
+       "adjacent_person_links": 1,
+       "adjacent_switches": 0,
+       "checked_bridges": 8,
+       "checked_neither_person": 7,
+       "checked_one_person": 1,
+       "eligible": 23,
+       "covered": 0,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "no_person_includes_ignored": 11,
+       "outside_all_people": 12,
+       "same_person_repeated": 1,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2045,
+        "hidden": 2049,
+        "left": 51,
+        "right": 53,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2049,
+        "last_before": 51,
+        "first_return": 53,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2049,
+        "first_return": 53,
+        "source_mask_pixels": 576,
+        "analysis_centres_on_person": 144
+       }
+      ]
+     },
+     "v2": {
+      "source": "0013",
+      "parts_sha256": "249e7d7789cc78d9b13bf55496d627dff5a076747c068d986893ba8beb0b45a1",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 9,
+       "adjacent_person_links": 10,
+       "adjacent_switches": 0,
+       "checked_bridges": 8,
+       "checked_one_person": 1,
+       "checked_neither_person": 7,
+       "eligible": 47,
+       "covered": 6,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "same_person_repeated": 3,
+       "outside_all_people": 20,
+       "no_person_includes_ignored": 1,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2044,
+        "hidden": 2045,
+        "left": 264,
+        "right": 266,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2045,
+        "last_before": 264,
+        "first_return": 266,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2045,
+        "first_return": 266,
+        "source_mask_pixels": 2120,
+        "analysis_centres_on_person": 582
+       }
+      ]
+     },
+     "v3": {
+      "source": "0015",
+      "parts_sha256": "e143f3915c9142b1f5ffb1e42a9d2a616352037b3b39d1b4c41efe39e590ed8f",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 8,
+       "adjacent_person_links": 7,
+       "adjacent_switches": 0,
+       "checked_bridges": 8,
+       "checked_neither_person": 8,
+       "eligible": 54,
+       "covered": 6,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 21,
+       "same_person_repeated": 2,
+       "no_person_includes_ignored": 1,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2014,
+        "hidden": 2010,
+        "left": 59,
+        "right": 61,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2010,
+        "last_before": 59,
+        "first_return": 61,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2010,
+        "first_return": 61,
+        "source_mask_pixels": 274,
+        "analysis_centres_on_person": 75
+       }
+      ]
+     },
+     "v4": {
+      "source": "0016",
+      "parts_sha256": "126a1b99a1108546c10c359f149b03fe656e330aa918142e98f9d1cd82b3e6eb",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 6,
+       "adjacent_person_links": 25,
+       "adjacent_switches": 0,
+       "gap_person_links": 5,
+       "gap_switches": 0,
+       "checked_bridges": 8,
+       "checked_same_person": 5,
+       "checked_neither_person": 2,
+       "checked_one_person": 1,
+       "eligible": 76,
+       "covered": 21,
+       "events": 2,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "same_person_repeated": 9,
+       "outside_all_people": 11,
+       "one_person_sample": 2,
+       "no_person_includes_ignored": 2,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2024,
+        "hidden": 2019,
+        "left": 44,
+        "right": 48,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       },
+       {
+        "actor": 2025,
+        "hidden": 2020,
+        "left": 46,
+        "right": 48,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2019,
+        "last_before": 44,
+        "first_return": 48,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       },
+       {
+        "person": 2020,
+        "last_before": 46,
+        "first_return": 48,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2019,
+        "first_return": 48,
+        "source_mask_pixels": 63,
+        "analysis_centres_on_person": 17
+       },
+       {
+        "person": 2020,
+        "first_return": 48,
+        "source_mask_pixels": 207,
+        "analysis_centres_on_person": 53
+       }
+      ]
+     },
+     "v5": {
+      "source": "0017",
+      "parts_sha256": "cf9ec20f2bce068bb7d729f9df31909e9d6b01657119e32519c54f437d10ed54",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 8,
+       "adjacent_person_links": 18,
+       "adjacent_switches": 0,
+       "checked_bridges": 8,
+       "checked_neither_person": 6,
+       "checked_one_person": 2,
+       "eligible": 44,
+       "covered": 8,
+       "events": 2,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 10,
+       "same_person_repeated": 6,
+       "one_person_sample": 7,
+       "no_person_includes_ignored": 1,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2000,
+        "hidden": 2007,
+        "left": 2,
+        "right": 4,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       },
+       {
+        "actor": 2000,
+        "hidden": 2008,
+        "left": 4,
+        "right": 7,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2007,
+        "last_before": 2,
+        "first_return": 4,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       },
+       {
+        "person": 2008,
+        "last_before": 4,
+        "first_return": 7,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2007,
+        "first_return": 4,
+        "source_mask_pixels": 174,
+        "analysis_centres_on_person": 53
+       },
+       {
+        "person": 2008,
+        "first_return": 7,
+        "source_mask_pixels": 221,
+        "analysis_centres_on_person": 56
+       }
+      ]
+     },
+     "v6": {
+      "source": "0019",
+      "parts_sha256": "c37e71b969414ae269e3a90f24521f0f3699264b577ff5f47557a646cdf1169e",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 9,
+       "adjacent_person_links": 16,
+       "adjacent_switches": 0,
+       "gap_person_links": 2,
+       "gap_switches": 0,
+       "checked_bridges": 8,
+       "checked_neither_person": 5,
+       "checked_same_person": 2,
+       "checked_one_person": 1,
+       "eligible": 85,
+       "covered": 14,
+       "events": 1,
+       "first": 1,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 17,
+       "no_person_includes_ignored": 2,
+       "same_person_repeated": 5,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2026,
+        "hidden": 2043,
+        "left": 228,
+        "right": 232,
+        "first": [
+         4
+        ],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2043,
+        "last_before": 228,
+        "first_return": 232,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2043,
+        "first_return": 232,
+        "source_mask_pixels": 131,
+        "analysis_centres_on_person": 39
+       }
+      ]
+     }
+    }
+   },
+   "after": {
+    "source_plan": "20261129-identity-occlusion",
+    "variant": "foreground_motion",
+    "totals": {
+     "fragments": 144,
+     "historical_only": 17,
+     "adjacent_person_links": 140,
+     "adjacent_switches": 0,
+     "gap_person_links": 11,
+     "gap_switches": 0,
+     "checked_bridges": 30,
+     "checked_neither_person": 21,
+     "eligible": 329,
+     "covered": 89,
+     "events": 8,
+     "first": 2,
+     "historical_first": 0,
+     "local": 1,
+     "strict": 1,
+     "two_sided": 0,
+     "outside_all_people": 80,
+     "same_person_repeated": 39,
+     "no_person_includes_ignored": 21,
+     "slots": 144,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0,
+     "checked_one_person": 4,
+     "checked_same_person": 5,
+     "one_person_sample": 4
+    },
+    "cases": {
+     "v1": {
+      "source": "0011",
+      "parts_sha256": "b455bca30ec54e4cd2bc6eb023270827acb5043552f2a568557fb7979019f968",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "adjacent_person_links": 3,
+       "adjacent_switches": 0,
+       "gap_person_links": 1,
+       "gap_switches": 0,
+       "checked_bridges": 5,
+       "checked_neither_person": 5,
+       "eligible": 23,
+       "covered": 5,
+       "events": 1,
+       "first": 1,
+       "historical_first": 0,
+       "local": 1,
+       "strict": 1,
+       "two_sided": 0,
+       "outside_all_people": 13,
+       "same_person_repeated": 1,
+       "no_person_includes_ignored": 10,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2045,
+        "hidden": 2049,
+        "left": 51,
+        "right": 53,
+        "first": [
+         3
+        ],
+        "historical_first": [],
+        "local": [
+         3
+        ],
+        "strict": [
+         3
+        ],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2049,
+        "last_before": 51,
+        "first_return": 53,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2049,
+        "first_return": 53,
+        "source_mask_pixels": 576,
+        "analysis_centres_on_person": 144
+       }
+      ]
+     },
+     "v2": {
+      "source": "0013",
+      "parts_sha256": "92219d985c8c82bb70007b1d5b67afdc5ba5fe6793ad9719c8216064bb899289",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "adjacent_person_links": 13,
+       "adjacent_switches": 0,
+       "checked_bridges": 6,
+       "checked_neither_person": 5,
+       "checked_one_person": 1,
+       "eligible": 47,
+       "covered": 6,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 16,
+       "no_person_includes_ignored": 4,
+       "same_person_repeated": 4,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2044,
+        "hidden": 2045,
+        "left": 264,
+        "right": 266,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2045,
+        "last_before": 264,
+        "first_return": 266,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2045,
+        "first_return": 266,
+        "source_mask_pixels": 2120,
+        "analysis_centres_on_person": 582
+       }
+      ]
+     },
+     "v3": {
+      "source": "0015",
+      "parts_sha256": "b89dce594a70c740ceefb8f5580b541ef2acd7687fe703701a72ea9c2791727d",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 2,
+       "adjacent_person_links": 11,
+       "adjacent_switches": 0,
+       "checked_bridges": 6,
+       "checked_neither_person": 6,
+       "eligible": 54,
+       "covered": 13,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 19,
+       "no_person_includes_ignored": 3,
+       "same_person_repeated": 2,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2014,
+        "hidden": 2010,
+        "left": 59,
+        "right": 61,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2010,
+        "last_before": 59,
+        "first_return": 61,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2010,
+        "first_return": 61,
+        "source_mask_pixels": 274,
+        "analysis_centres_on_person": 75
+       }
+      ]
+     },
+     "v4": {
+      "source": "0016",
+      "parts_sha256": "728d5f43804e4c693e42bd5e1749e80f3315f1eeed6cd3fa9ea135d86619262d",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "gap_person_links": 4,
+       "gap_switches": 0,
+       "adjacent_person_links": 33,
+       "adjacent_switches": 0,
+       "checked_bridges": 5,
+       "checked_one_person": 2,
+       "checked_same_person": 3,
+       "eligible": 76,
+       "covered": 28,
+       "events": 2,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 10,
+       "same_person_repeated": 10,
+       "no_person_includes_ignored": 1,
+       "one_person_sample": 3,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2024,
+        "hidden": 2019,
+        "left": 44,
+        "right": 48,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       },
+       {
+        "actor": 2025,
+        "hidden": 2020,
+        "left": 46,
+        "right": 48,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2019,
+        "last_before": 44,
+        "first_return": 48,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       },
+       {
+        "person": 2020,
+        "last_before": 46,
+        "first_return": 48,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2019,
+        "first_return": 48,
+        "source_mask_pixels": 63,
+        "analysis_centres_on_person": 17
+       },
+       {
+        "person": 2020,
+        "first_return": 48,
+        "source_mask_pixels": 207,
+        "analysis_centres_on_person": 53
+       }
+      ]
+     },
+     "v5": {
+      "source": "0017",
+      "parts_sha256": "690b690ae5d3d0019acf66dd02404d7718f3b0e1dfdaa76a2302db6d97a7e920",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "adjacent_person_links": 59,
+       "adjacent_switches": 0,
+       "gap_person_links": 3,
+       "gap_switches": 0,
+       "checked_bridges": 1,
+       "checked_neither_person": 1,
+       "eligible": 44,
+       "covered": 16,
+       "events": 2,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 7,
+       "one_person_sample": 1,
+       "same_person_repeated": 16,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2000,
+        "hidden": 2007,
+        "left": 2,
+        "right": 4,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       },
+       {
+        "actor": 2000,
+        "hidden": 2008,
+        "left": 4,
+        "right": 7,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2007,
+        "last_before": 2,
+        "first_return": 4,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       },
+       {
+        "person": 2008,
+        "last_before": 4,
+        "first_return": 7,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2007,
+        "first_return": 4,
+        "source_mask_pixels": 174,
+        "analysis_centres_on_person": 53
+       },
+       {
+        "person": 2008,
+        "first_return": 7,
+        "source_mask_pixels": 221,
+        "analysis_centres_on_person": 56
+       }
+      ]
+     },
+     "v6": {
+      "source": "0019",
+      "parts_sha256": "0fe9ed2b3fe352bcfa4962b3bad85b045b7d3d26bf55457df2771930b1b18ed7",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "adjacent_person_links": 21,
+       "adjacent_switches": 0,
+       "gap_person_links": 3,
+       "gap_switches": 0,
+       "checked_bridges": 7,
+       "checked_neither_person": 4,
+       "checked_one_person": 1,
+       "checked_same_person": 2,
+       "eligible": 85,
+       "covered": 21,
+       "events": 1,
+       "first": 1,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "same_person_repeated": 6,
+       "outside_all_people": 15,
+       "no_person_includes_ignored": 3,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2026,
+        "hidden": 2043,
+        "left": 228,
+        "right": 232,
+        "first": [
+         8
+        ],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2043,
+        "last_before": 228,
+        "first_return": 232,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2043,
+        "first_return": 232,
+        "source_mask_pixels": 131,
+        "analysis_centres_on_person": 39
+       }
+      ]
+     }
+    }
+   }
+  },
+  "ovis": {
+   "before": {
+    "source_plan": "20261129-small-reappearance",
+    "variant": "reappearance_motion",
+    "totals": {
+     "fragments": 120,
+     "historical_only": 42,
+     "adjacent_person_links": 75,
+     "adjacent_switches": 1,
+     "gap_person_links": 5,
+     "gap_switches": 2,
+     "checked_bridges": 40,
+     "checked_other_person": 2,
+     "checked_neither_person": 34,
+     "checked_one_person": 1,
+     "eligible": 222,
+     "covered": 43,
+     "events": 5,
+     "first": 1,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "multiple_people": 3,
+     "outside_all_people": 84,
+     "same_person_repeated": 27,
+     "one_person_sample": 6,
+     "slots": 120,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0,
+     "checked_same_person": 3
+    },
+    "cases": {
+     "v1": {
+      "source": "3f003746",
+      "parts_sha256": "68c448049e5edd52db0fd0662b953a16f4934ba0c61a58da42571d9637e2a49d",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 7,
+       "adjacent_person_links": 17,
+       "adjacent_switches": 0,
+       "gap_person_links": 1,
+       "gap_switches": 1,
+       "checked_bridges": 8,
+       "checked_other_person": 1,
+       "checked_neither_person": 6,
+       "checked_one_person": 1,
+       "eligible": 23,
+       "covered": 9,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "multiple_people": 2,
+       "outside_all_people": 16,
+       "same_person_repeated": 4,
+       "one_person_sample": 2,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2001,
+        "hidden": 2003,
+        "left": 6,
+        "right": 8,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2003,
+        "last_before": 6,
+        "first_return": 8,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2003,
+        "first_return": 8,
+        "source_mask_pixels": 2366,
+        "analysis_centres_on_person": 591
+       }
+      ]
+     },
+     "v2": {
+      "source": "e1c48bdd",
+      "parts_sha256": "2bd1d344a44da78e91a1ae88a890769049b4d2dcd703361639f9eb9da7705b1f",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 6,
+       "adjacent_person_links": 4,
+       "adjacent_switches": 0,
+       "gap_person_links": 1,
+       "gap_switches": 0,
+       "checked_bridges": 8,
+       "checked_neither_person": 7,
+       "checked_same_person": 1,
+       "eligible": 55,
+       "covered": 5,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 22,
+       "same_person_repeated": 2,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2006,
+        "hidden": 2005,
+        "left": 124,
+        "right": 126,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2005,
+        "last_before": 124,
+        "first_return": 126,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2005,
+        "first_return": 126,
+        "source_mask_pixels": 141,
+        "analysis_centres_on_person": 17
+       }
+      ]
+     },
+     "v3": {
+      "source": "831498e4",
+      "parts_sha256": "cd24ce888e6ba548b7b1a219d215f7c1efe24e0662b1d0cde152a2bc0437534e",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 9,
+       "adjacent_person_links": 23,
+       "adjacent_switches": 1,
+       "gap_person_links": 2,
+       "gap_switches": 1,
+       "checked_bridges": 8,
+       "checked_other_person": 1,
+       "checked_neither_person": 6,
+       "checked_same_person": 1,
+       "eligible": 86,
+       "covered": 12,
+       "events": 1,
+       "first": 1,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "multiple_people": 1,
+       "outside_all_people": 11,
+       "same_person_repeated": 10,
+       "one_person_sample": 2,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2004,
+        "hidden": 2005,
+        "left": 67,
+        "right": 70,
+        "first": [
+         13
+        ],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2005,
+        "last_before": 67,
+        "first_return": 70,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2005,
+        "first_return": 70,
+        "source_mask_pixels": 2479,
+        "analysis_centres_on_person": 270
+       }
+      ]
+     },
+     "v4": {
+      "source": "80a7cf7b",
+      "parts_sha256": "8e013d35197bd45ff8b8a0058d41f22901e538a6c0314bf99281d557a9f653ed",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 10,
+       "adjacent_person_links": 19,
+       "adjacent_switches": 0,
+       "checked_bridges": 8,
+       "checked_neither_person": 8,
+       "eligible": 36,
+       "covered": 12,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "one_person_sample": 1,
+       "outside_all_people": 17,
+       "same_person_repeated": 6,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2001,
+        "hidden": 2003,
+        "left": 25,
+        "right": 27,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2003,
+        "last_before": 25,
+        "first_return": 27,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2003,
+        "first_return": 27,
+        "source_mask_pixels": 405,
+        "analysis_centres_on_person": 46
+       }
+      ]
+     },
+     "v5": {
+      "source": "255f86ef",
+      "parts_sha256": "9cb8dd5ad572a92b97093ec32ec4c58f8e394981d9015b83e5d106cca2380ef4",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 10,
+       "adjacent_person_links": 12,
+       "adjacent_switches": 0,
+       "gap_person_links": 1,
+       "gap_switches": 0,
+       "checked_bridges": 8,
+       "checked_neither_person": 7,
+       "checked_same_person": 1,
+       "eligible": 22,
+       "covered": 5,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 18,
+       "same_person_repeated": 5,
+       "one_person_sample": 1,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2002,
+        "hidden": 2001,
+        "left": 21,
+        "right": 24,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2001,
+        "last_before": 21,
+        "first_return": 24,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2001,
+        "first_return": 24,
+        "source_mask_pixels": 343,
+        "analysis_centres_on_person": 38
+       }
+      ]
+     }
+    }
+   },
+   "after": {
+    "source_plan": "20261129-small-reappearance",
+    "variant": "foreground_motion",
+    "totals": {
+     "fragments": 120,
+     "historical_only": 14,
+     "adjacent_person_links": 166,
+     "adjacent_switches": 3,
+     "gap_person_links": 13,
+     "gap_switches": 2,
+     "eligible": 222,
+     "covered": 79,
+     "events": 5,
+     "first": 1,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "same_person_repeated": 42,
+     "outside_all_people": 68,
+     "one_person_sample": 7,
+     "multiple_people": 3,
+     "slots": 120,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0,
+     "checked_bridges": 18,
+     "checked_same_person": 4,
+     "checked_neither_person": 13,
+     "checked_other_person": 1
+    },
+    "cases": {
+     "v1": {
+      "source": "3f003746",
+      "parts_sha256": "313152ab8b36d3a276cc6b296f4a66a27e16fc8a7d9d20de2d673b1e4fd29516",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "adjacent_person_links": 41,
+       "adjacent_switches": 1,
+       "gap_person_links": 3,
+       "gap_switches": 0,
+       "eligible": 23,
+       "covered": 13,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "same_person_repeated": 9,
+       "outside_all_people": 12,
+       "one_person_sample": 2,
+       "multiple_people": 1,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2001,
+        "hidden": 2003,
+        "left": 6,
+        "right": 8,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2003,
+        "last_before": 6,
+        "first_return": 8,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2003,
+        "first_return": 8,
+        "source_mask_pixels": 2366,
+        "analysis_centres_on_person": 591
+       }
+      ]
+     },
+     "v2": {
+      "source": "e1c48bdd",
+      "parts_sha256": "c38661272ebf733397ed109989d46a809500ebf532c1531bc38dfe4e2ce3fb72",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "adjacent_person_links": 16,
+       "adjacent_switches": 0,
+       "gap_person_links": 1,
+       "gap_switches": 0,
+       "checked_bridges": 2,
+       "checked_same_person": 1,
+       "checked_neither_person": 1,
+       "eligible": 55,
+       "covered": 16,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 18,
+       "same_person_repeated": 5,
+       "one_person_sample": 1,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2006,
+        "hidden": 2005,
+        "left": 124,
+        "right": 126,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2005,
+        "last_before": 124,
+        "first_return": 126,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2005,
+        "first_return": 126,
+        "source_mask_pixels": 141,
+        "analysis_centres_on_person": 17
+       }
+      ]
+     },
+     "v3": {
+      "source": "831498e4",
+      "parts_sha256": "706002449abc4c9931f7b97b44441d4ab49eeab1c132b939377135cafdf500a5",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "adjacent_person_links": 39,
+       "adjacent_switches": 2,
+       "gap_person_links": 5,
+       "gap_switches": 2,
+       "checked_bridges": 6,
+       "checked_same_person": 2,
+       "checked_other_person": 1,
+       "checked_neither_person": 3,
+       "eligible": 86,
+       "covered": 32,
+       "events": 1,
+       "first": 1,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 13,
+       "same_person_repeated": 8,
+       "one_person_sample": 1,
+       "multiple_people": 2,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2004,
+        "hidden": 2005,
+        "left": 67,
+        "right": 70,
+        "first": [
+         5
+        ],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2005,
+        "last_before": 67,
+        "first_return": 70,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2005,
+        "first_return": 70,
+        "source_mask_pixels": 2479,
+        "analysis_centres_on_person": 270
+       }
+      ]
+     },
+     "v4": {
+      "source": "80a7cf7b",
+      "parts_sha256": "5c1bf197fd11f4d7883583395153e29fe63039c35466f48beb6e438fc0509bd2",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 3,
+       "gap_person_links": 2,
+       "gap_switches": 0,
+       "adjacent_person_links": 25,
+       "adjacent_switches": 0,
+       "checked_bridges": 8,
+       "checked_same_person": 1,
+       "checked_neither_person": 7,
+       "eligible": 36,
+       "covered": 12,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 16,
+       "same_person_repeated": 7,
+       "one_person_sample": 1,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2001,
+        "hidden": 2003,
+        "left": 25,
+        "right": 27,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2003,
+        "last_before": 25,
+        "first_return": 27,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2003,
+        "first_return": 27,
+        "source_mask_pixels": 405,
+        "analysis_centres_on_person": 46
+       }
+      ]
+     },
+     "v5": {
+      "source": "255f86ef",
+      "parts_sha256": "8d52ee629a0c2dadbe6356388db6e49b89c8db928ea1691743ef9f141cc8de6b",
+      "counts": {
+       "fragments": 24,
+       "historical_only": 2,
+       "adjacent_person_links": 45,
+       "adjacent_switches": 0,
+       "gap_person_links": 2,
+       "gap_switches": 0,
+       "checked_bridges": 2,
+       "checked_neither_person": 2,
+       "eligible": 22,
+       "covered": 6,
+       "events": 1,
+       "first": 0,
+       "historical_first": 0,
+       "local": 0,
+       "strict": 0,
+       "two_sided": 0,
+       "outside_all_people": 9,
+       "one_person_sample": 2,
+       "same_person_repeated": 13,
+       "slots": 24,
+       "same_slot_boundaries_and_final": 0,
+       "same_slot_every_return_frame": 0
+      },
+      "events": [
+       {
+        "actor": 2002,
+        "hidden": 2001,
+        "left": 21,
+        "right": 24,
+        "first": [],
+        "historical_first": [],
+        "local": [],
+        "strict": [],
+        "two_sided": []
+       }
+      ],
+      "boundary_events": [
+       {
+        "person": 2001,
+        "last_before": 21,
+        "first_return": 24,
+        "boundaries_and_final_slots": [],
+        "every_return_frame_slots": []
+       }
+      ],
+      "return_size": [
+       {
+        "person": 2001,
+        "first_return": 24,
+        "source_mask_pixels": 343,
+        "analysis_centres_on_person": 38
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "release_check": {
+  "changed_source": "svsg/image_functions/foreground_motion.py",
+  "sha256_before": "08f6f35498cba6fc8c6f304b9055e4f58ca5a8fcda553609e7b1523e64d9ffe3",
+  "sha256_after": "f8a2fea98ac04179e2ae1d232513ddc718e66a622453c79fb86c71bbe3e61f8a",
+  "all_other_encoder_sources_unchanged": true,
+  "identical_development_cases_after_type_fix": 11
+ }
+}

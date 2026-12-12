@@ -1,0 +1,19 @@
+{
+ "model": "mimo-v2.6-flash",
+ "unique_response_ids": 12,
+ "cases": 2,
+ "repeats_per_arm": 3,
+ "anchor_count": 24,
+ "request_input_tokens": 5500,
+ "provider_returned_input_tokens": 66000,
+ "request_visible_media_parts": 0,
+ "request_message_count": 1,
+ "model_visible_wire_version": "anonymous-contour-texture-motion/1",
+ "temp": 0,
+ "completion_tokens_by_arm": {
+  "before": 66,
+  "after": 122
+ },
+ "input_lock_sha256": "00f7e8e19b035330d0aed97fa8f8251f030c01e6d0e782693a38282c68a9ae85",
+ "frozen_baseline_commit": "2bff2de3b11b76788919754472258667eb23e958"
+}

@@ -1,0 +1,190 @@
+{
+ "settings": {
+  "opencv_threads": 1,
+  "opencv_version": "5.0.0",
+  "wall": "perf_counter, includes compile_parts only, excludes decoding masks/raster construction. Three modes run consecutively per clip in rotated order."
+ },
+ "cases": {
+  "kitti-v1": {
+   "detail_motion": {
+    "seconds": 2.53,
+    "sha256": "832deb044a062a7b7e1c0e6a4fd87b188223bf7ee9b05fe34e120fca987a41b2"
+   },
+   "reappearance_motion": {
+    "seconds": 6.904,
+    "sha256": "2675af88c7e58031194f929b28a7eb6b83d3fc58a8a50b45a74bac790d90ce9a"
+   },
+   "foreground_motion": {
+    "seconds": 12.238,
+    "sha256": "b455bca30ec54e4cd2bc6eb023270827acb5043552f2a568557fb7979019f968"
+   }
+  },
+  "kitti-v2": {
+   "reappearance_motion": {
+    "seconds": 7.946,
+    "sha256": "249e7d7789cc78d9b13bf55496d627dff5a076747c068d986893ba8beb0b45a1"
+   },
+   "foreground_motion": {
+    "seconds": 9.968,
+    "sha256": "92219d985c8c82bb70007b1d5b67afdc5ba5fe6793ad9719c8216064bb899289"
+   },
+   "detail_motion": {
+    "seconds": 3.04,
+    "sha256": "febd0ec3cd1e98c417a605e1d1288324fd30bfdecce47bc91c8729a833e2a398"
+   }
+  },
+  "kitti-v3": {
+   "foreground_motion": {
+    "seconds": 10.704,
+    "sha256": "b89dce594a70c740ceefb8f5580b541ef2acd7687fe703701a72ea9c2791727d"
+   },
+   "detail_motion": {
+    "seconds": 2.908,
+    "sha256": "e1ed57560fc5d241ec1294e46896309f8176ee2335387e5f9d5800a3f977cc7a"
+   },
+   "reappearance_motion": {
+    "seconds": 6.823,
+    "sha256": "e143f3915c9142b1f5ffb1e42a9d2a616352037b3b39d1b4c41efe39e590ed8f"
+   }
+  },
+  "kitti-v4": {
+   "detail_motion": {
+    "seconds": 2.899,
+    "sha256": "7e2ac04c080be2e0c98e335db49c313506bf6193f9d53ec24245919e5af1d824"
+   },
+   "reappearance_motion": {
+    "seconds": 7.453,
+    "sha256": "126a1b99a1108546c10c359f149b03fe656e330aa918142e98f9d1cd82b3e6eb"
+   },
+   "foreground_motion": {
+    "seconds": 8.379,
+    "sha256": "728d5f43804e4c693e42bd5e1749e80f3315f1eeed6cd3fa9ea135d86619262d"
+   }
+  },
+  "kitti-v5": {
+   "reappearance_motion": {
+    "seconds": 5.226,
+    "sha256": "cf9ec20f2bce068bb7d729f9df31909e9d6b01657119e32519c54f437d10ed54"
+   },
+   "foreground_motion": {
+    "seconds": 8.402,
+    "sha256": "690b690ae5d3d0019acf66dd02404d7718f3b0e1dfdaa76a2302db6d97a7e920"
+   },
+   "detail_motion": {
+    "seconds": 2.887,
+    "sha256": "763d5e8b5c731a8f3425ca1b151335efb7c8b61ec0a72956360c619a27bfafb4"
+   }
+  },
+  "kitti-v6": {
+   "foreground_motion": {
+    "seconds": 11.069,
+    "sha256": "0fe9ed2b3fe352bcfa4962b3bad85b045b7d3d26bf55457df2771930b1b18ed7"
+   },
+   "detail_motion": {
+    "seconds": 3.374,
+    "sha256": "a0d49c8eaf73ee2b242b1c892fa9551f37c0e3c1d76ee0ef7e80ec12e603c7d6"
+   },
+   "reappearance_motion": {
+    "seconds": 8.459,
+    "sha256": "c37e71b969414ae269e3a90f24521f0f3699264b577ff5f47557a646cdf1169e"
+   }
+  },
+  "ovis-v1": {
+   "detail_motion": {
+    "seconds": 3.907,
+    "sha256": "48d0a58eb3d5d1ecf43cd0cd4f880a96d52f66e3556505249badf73f53a181ab"
+   },
+   "reappearance_motion": {
+    "seconds": 8.545,
+    "sha256": "68c448049e5edd52db0fd0662b953a16f4934ba0c61a58da42571d9637e2a49d"
+   },
+   "foreground_motion": {
+    "seconds": 10.218,
+    "sha256": "313152ab8b36d3a276cc6b296f4a66a27e16fc8a7d9d20de2d673b1e4fd29516"
+   }
+  },
+  "ovis-v2": {
+   "reappearance_motion": {
+    "seconds": 9.705,
+    "sha256": "2bd1d344a44da78e91a1ae88a890769049b4d2dcd703361639f9eb9da7705b1f"
+   },
+   "foreground_motion": {
+    "seconds": 12.422,
+    "sha256": "c38661272ebf733397ed109989d46a809500ebf532c1531bc38dfe4e2ce3fb72"
+   },
+   "detail_motion": {
+    "seconds": 5.252,
+    "sha256": "75f868ffa78dac8772b4118eed8e613aa9cafe94918c21e205d458c661057e39"
+   }
+  },
+  "ovis-v3": {
+   "foreground_motion": {
+    "seconds": 11.136,
+    "sha256": "706002449abc4c9931f7b97b44441d4ab49eeab1c132b939377135cafdf500a5"
+   },
+   "detail_motion": {
+    "seconds": 4.473,
+    "sha256": "148ec8945031699d8e97acac42c8d8f853928c5ca7b4e3bfb7a5042cd19b2c01"
+   },
+   "reappearance_motion": {
+    "seconds": 7.169,
+    "sha256": "cd24ce888e6ba548b7b1a219d215f7c1efe24e0662b1d0cde152a2bc0437534e"
+   }
+  },
+  "ovis-v4": {
+   "detail_motion": {
+    "seconds": 2.211,
+    "sha256": "041e4b3d6e85ba3f7737d1530c9fea53f862a9a4ff5aa915a615a2349e80d523"
+   },
+   "reappearance_motion": {
+    "seconds": 6.629,
+    "sha256": "8e013d35197bd45ff8b8a0058d41f22901e538a6c0314bf99281d557a9f653ed"
+   },
+   "foreground_motion": {
+    "seconds": 9.915,
+    "sha256": "5c1bf197fd11f4d7883583395153e29fe63039c35466f48beb6e438fc0509bd2"
+   }
+  },
+  "ovis-v5": {
+   "reappearance_motion": {
+    "seconds": 6.452,
+    "sha256": "9cb8dd5ad572a92b97093ec32ec4c58f8e394981d9015b83e5d106cca2380ef4"
+   },
+   "foreground_motion": {
+    "seconds": 9.316,
+    "sha256": "8d52ee629a0c2dadbe6356388db6e49b89c8db928ea1691743ef9f141cc8de6b"
+   },
+   "detail_motion": {
+    "seconds": 3.201,
+    "sha256": "62f41bc4a172310571e339efc4ab9473287c65038d8eb41b453040b23cc2fa83"
+   }
+  }
+ },
+ "totals": {
+  "detail_motion": {
+   "sum_seconds": 36.682,
+   "median_seconds": 3.04,
+   "range_seconds": [
+    2.211,
+    5.252
+   ]
+  },
+  "reappearance_motion": {
+   "sum_seconds": 81.311,
+   "median_seconds": 7.169,
+   "range_seconds": [
+    5.226,
+    9.705
+   ]
+  },
+  "foreground_motion": {
+   "sum_seconds": 113.767,
+   "median_seconds": 10.218,
+   "range_seconds": [
+    8.379,
+    12.422
+   ]
+  }
+ },
+ "elapsed_seconds": 234.754
+}

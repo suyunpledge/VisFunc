@@ -1,0 +1,33 @@
+{
+ "baseline_commit": "2bff2de3b11b76788919754472258667eb23e958",
+ "baseline_parts_sha256": {
+  "v1": "1ac20758ffb400f73a9fe22571c28562d1f7278dafbd7c9e6fd77eb0d2748135",
+  "v2": "debdbbb2867d4c5aa20525e1257f252989afb67fd0c97b6747ae6ab5c0c849a3",
+  "v3": "adf7b994d5d7547463638b056756cbcc1ed7d6ae9405d562a185295b9750b27b",
+  "v4": "0d4f5fc82262ddf8feb4e18038a324f96c60ee05f90deef638439610dc27d488",
+  "v5": "ae281d935955e8a6fd5cf87912c337c070ffcafd366c31550810283727168c10",
+  "v6": "1ff0da692066f90b0eac61115fdd004b8e7a5757b078cb2af5524bd0ec6caf5b"
+ },
+ "study_sha256": "a1ebc5e43020647843ed2e6ffb01d6a04d6808407b685a44ba5590267b161021",
+ "sources_sha256": "360d3481de6dbe38c07a4ee2fb22a57bbfe8678570462dc5db9983ab63c1b174",
+ "primary_metrics": [
+  "covered / eligible",
+  "first / events",
+  "local / events",
+  "strict / events",
+  "adjacent_switches / adjacent_person_links",
+  "gap_switches / gap_person_links",
+  "object localization TP, FN, FP at IoU 0.5",
+  "grounded action TP, FN, FP"
+ ],
+ "repeats_per_clip_per_arm": 3,
+ "token_budget": 5500,
+ "anchor_count": 24,
+ "model": "mimo-v2.6-flash",
+ "temperature": 0,
+ "native_variants": [
+  "svsg.contour-texture-motion/5",
+  "svsg.contour-texture-motion/6"
+ ],
+ "model_visible_wire_version": "anonymous-contour-texture-motion/1"
+}

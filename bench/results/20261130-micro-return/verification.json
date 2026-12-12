@@ -1,0 +1,20 @@
+{
+ "model": "mimo-v2.6-flash",
+ "independent_responses": 36,
+ "cases": 6,
+ "repeats_per_arm": 3,
+ "anchor_count": 24,
+ "request_input_tokens": 5500,
+ "provider_returned_input_tokens": 198000,
+ "request_visible_media_parts": 0,
+ "request_message_count": 1,
+ "model_visible_wire_version": "anonymous-contour-texture-motion/1",
+ "temperature": 0,
+ "completion_tokens_by_arm": {
+  "before": 337,
+  "after": 501
+ },
+ "input_lock_sha256": "b6f03101cb65027dba70b3a4c8b910c618ea50ea809049bcf373e75633683633",
+ "frozen_baseline_encoder_sha256": "57dbc7d66b649eadb460d9efdfadaa60192fa442ad18cadd8bbfda798135cf22",
+ "provider_host": "token-plan-cn.xiaomimimo.com"
+}

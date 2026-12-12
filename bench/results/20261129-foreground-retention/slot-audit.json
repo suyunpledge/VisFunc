@@ -1,0 +1,389 @@
+{
+ "variants": [
+  "reappearance_motion",
+  "foreground_motion"
+ ],
+ "totals": {
+  "before": {
+   "same_person_repeated": 26,
+   "outside_all_people": 109,
+   "slots": 144,
+   "events": 5,
+   "same_slot_boundaries_and_final": 0,
+   "same_slot_every_return_frame": 0,
+   "multiple_people": 3,
+   "one_person_sample": 6
+  },
+  "after": {
+   "outside_all_people": 94,
+   "same_person_repeated": 44,
+   "slots": 144,
+   "events": 5,
+   "same_slot_boundaries_and_final": 1,
+   "same_slot_every_return_frame": 1,
+   "one_person_sample": 2,
+   "multiple_people": 4
+  }
+ },
+ "cases": {
+  "v1": {
+   "before": {
+    "counts": {
+     "same_person_repeated": 5,
+     "outside_all_people": 19,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2001,
+      "last_before": 43,
+      "first_return": 45,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     315
+    ],
+    "return_size": [
+     {
+      "person": 2001,
+      "first_return": 45,
+      "source_mask_pixels": 94,
+      "analysis_centres_on_person": 11
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "outside_all_people": 19,
+     "same_person_repeated": 5,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2001,
+      "last_before": 43,
+      "first_return": 45,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     315
+    ],
+    "return_size": [
+     {
+      "person": 2001,
+      "first_return": 45,
+      "source_mask_pixels": 94,
+      "analysis_centres_on_person": 11
+     }
+    ]
+   }
+  },
+  "v2": {
+   "before": {
+    "counts": {
+     "same_person_repeated": 11,
+     "multiple_people": 3,
+     "outside_all_people": 8,
+     "one_person_sample": 2,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2000,
+      "last_before": 174,
+      "first_return": 176,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     360
+    ],
+    "return_size": [
+     {
+      "person": 2000,
+      "first_return": 176,
+      "source_mask_pixels": 80,
+      "analysis_centres_on_person": 11
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "same_person_repeated": 15,
+     "outside_all_people": 3,
+     "one_person_sample": 2,
+     "multiple_people": 4,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2000,
+      "last_before": 174,
+      "first_return": 176,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     360
+    ],
+    "return_size": [
+     {
+      "person": 2000,
+      "first_return": 176,
+      "source_mask_pixels": 80,
+      "analysis_centres_on_person": 11
+     }
+    ]
+   }
+  },
+  "v3": {
+   "before": {
+    "counts": {
+     "outside_all_people": 22,
+     "same_person_repeated": 1,
+     "one_person_sample": 1,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2004,
+      "last_before": 14,
+      "first_return": 16,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     306
+    ],
+    "return_size": [
+     {
+      "person": 2004,
+      "first_return": 16,
+      "source_mask_pixels": 10442,
+      "analysis_centres_on_person": 1167
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "same_person_repeated": 5,
+     "outside_all_people": 19,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 1,
+     "same_slot_every_return_frame": 1
+    },
+    "events": [
+     {
+      "person": 2004,
+      "last_before": 14,
+      "first_return": 16,
+      "boundaries_and_final_slots": [
+       0,
+       11
+      ],
+      "every_return_frame_slots": [
+       0,
+       11
+      ]
+     }
+    ],
+    "analysis_size": [
+     640,
+     306
+    ],
+    "return_size": [
+     {
+      "person": 2004,
+      "first_return": 16,
+      "source_mask_pixels": 10442,
+      "analysis_centres_on_person": 1167
+     }
+    ]
+   }
+  },
+  "v4": {
+   "before": {
+    "counts": {
+     "same_person_repeated": 9,
+     "outside_all_people": 12,
+     "one_person_sample": 3,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2001,
+      "last_before": 7,
+      "first_return": 9,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     360
+    ],
+    "return_size": [
+     {
+      "person": 2001,
+      "first_return": 9,
+      "source_mask_pixels": 799,
+      "analysis_centres_on_person": 94
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "same_person_repeated": 17,
+     "outside_all_people": 7,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2001,
+      "last_before": 7,
+      "first_return": 9,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     360
+    ],
+    "return_size": [
+     {
+      "person": 2001,
+      "first_return": 9,
+      "source_mask_pixels": 799,
+      "analysis_centres_on_person": 94
+     }
+    ]
+   }
+  },
+  "v5": {
+   "before": {
+    "counts": {
+     "outside_all_people": 24,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2000,
+      "last_before": 73,
+      "first_return": 75,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     362
+    ],
+    "return_size": [
+     {
+      "person": 2000,
+      "first_return": 75,
+      "source_mask_pixels": 275,
+      "analysis_centres_on_person": 49
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "outside_all_people": 24,
+     "slots": 24,
+     "events": 1,
+     "same_slot_boundaries_and_final": 0,
+     "same_slot_every_return_frame": 0
+    },
+    "events": [
+     {
+      "person": 2000,
+      "last_before": 73,
+      "first_return": 75,
+      "boundaries_and_final_slots": [],
+      "every_return_frame_slots": []
+     }
+    ],
+    "analysis_size": [
+     640,
+     362
+    ],
+    "return_size": [
+     {
+      "person": 2000,
+      "first_return": 75,
+      "source_mask_pixels": 275,
+      "analysis_centres_on_person": 49
+     }
+    ]
+   }
+  },
+  "v6": {
+   "before": {
+    "counts": {
+     "outside_all_people": 24,
+     "slots": 24,
+     "events": 0
+    },
+    "events": [],
+    "analysis_size": [
+     640,
+     315
+    ],
+    "return_size": []
+   },
+   "after": {
+    "counts": {
+     "outside_all_people": 22,
+     "same_person_repeated": 2,
+     "slots": 24,
+     "events": 0
+    },
+    "events": [],
+    "analysis_size": [
+     640,
+     315
+    ],
+    "return_size": []
+   }
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "comparison": ["foreground_motion", "micro_motion"],
+ "selection_limit": 24,
+ "input_tokens_including_wrapper": 5500,
+ "reference": "Source instance masks are visible to the offline scorer only. Six hundred forty pixels on the long side is the common scale for size stratification, regardless of the encoder resolution.",
+ "smallest_return": "Visible mask area at the first reappearance <= 16 pixel equivalents at long side 640. Report all events and this prespecified stratum; an empty stratum has no estimated rate.",
+ "displaced_points_control": "For the smallest stratum only, translate the points at the first return by a fixed radius of about 16 pixels at long side 640, in eight evenly spaced directions. Count shifted points on the same mask. This describes local sampling density, not the identity switch rate.",
+ "first": "An actual measured point hits the returning instance in the first annotated sample after its full gap.",
+ "confirmed_return": "The same row is missing throughout the annotated gap and hits the person at the first and next sampled observations. Requires another visible sample after the first return.",
+ "continuous_reconnection": "The same row hits the original person at the last visible sample before the gap and in every sample from its first return to the final sample. All coordinates inside the gap are missing.",
+ "selection": "Count distinct reference events in the full pool and after export. Separate acquisition misses from selection losses. A separate partial trajectory that hits the first return is insufficient for reconnection.",
+ "switches": "Count adjacent and cross-gap identity switches separately, divided by links whose endpoints are both on labelled people. Report raw counts even when the number of links changes.",
+ "model": "Score boxes by one-to-one person matching at IoU >= 0.5. Score temporarily_occludes with both instance roles grounded. Count format failures separately and report the existing single-object JSON envelope sensitivity as well.",
+ "development": "The prior six foreground-retention clips and its two supplemental clips are reused as a labelled development challenge. New source recordings must not influence encoder or ranking choices."
+}

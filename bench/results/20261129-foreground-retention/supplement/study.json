@@ -1,0 +1,188 @@
+{
+ "protocol": "foreground",
+ "dataset": "ovis",
+ "sample_ms": 200,
+ "source_revision": "131d2a61dfb2130d15a8f766c0b15d5090af5397",
+ "clips": [
+  [
+   "1d7a23e0",
+   104,
+   [
+    [
+     2005,
+     2000,
+     107,
+     110
+    ]
+   ]
+  ],
+  [
+   "3b671a61",
+   4,
+   [
+    [
+     2001,
+     2000,
+     7,
+     10
+    ]
+   ]
+  ]
+ ],
+ "source_metadata": [
+  {
+   "seq": "1d7a23e0",
+   "video_id": 428,
+   "people": [
+    2541,
+    2543,
+    2545,
+    2548,
+    2550,
+    2552
+   ],
+   "names": [
+    "1d7a23e0/img_0000105.png",
+    "1d7a23e0/img_0000106.png",
+    "1d7a23e0/img_0000107.png",
+    "1d7a23e0/img_0000108.png",
+    "1d7a23e0/img_0000109.png",
+    "1d7a23e0/img_0000110.png",
+    "1d7a23e0/img_0000111.png",
+    "1d7a23e0/img_0000112.png"
+   ],
+   "return_area_at_320px_long_side": [
+    97.778
+   ],
+   "return_bbox_area_at_320px_long_side": [
+    208.44
+   ],
+   "visible_person_ids_by_frame": [
+    [
+     2000,
+     2005
+    ],
+    [
+     2000,
+     2005
+    ],
+    [
+     2000,
+     2005
+    ],
+    [
+     2000,
+     2005
+    ],
+    [
+     2005
+    ],
+    [
+     2005
+    ],
+    [
+     2000,
+     2005
+    ],
+    [
+     2000,
+     2005
+    ]
+   ],
+   "review": "Two horse riders cross in a pan. The nearer rider passes entirely across the previously visible body of the farther rider. No other person or annotated horse covers the interpolated target in either missing sample 108 or 109. Horses remain visible through the gap; the measured identities here are people."
+  },
+  {
+   "seq": "3b671a61",
+   "video_id": 180,
+   "people": [
+    1261,
+    1262,
+    1263,
+    1266
+   ],
+   "names": [
+    "3b671a61/img_0000005.png",
+    "3b671a61/img_0000006.png",
+    "3b671a61/img_0000007.png",
+    "3b671a61/img_0000008.png",
+    "3b671a61/img_0000009.png",
+    "3b671a61/img_0000010.png",
+    "3b671a61/img_0000011.png",
+    "3b671a61/img_0000012.png"
+   ],
+   "return_area_at_320px_long_side": [
+    128.611
+   ],
+   "return_bbox_area_at_320px_long_side": [
+    341.81
+   ],
+   "visible_person_ids_by_frame": [
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2001
+    ],
+    [
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ]
+   ],
+   "review": "A nearby horse handler crosses a partly visible distant person. At sample 8 the nearer shirt covers the entire projected visible target. In sample 9 the arm overlaps it along with a horse. The same person’s shoes reappear behind the horse. Only a small part of the nearer handler is visible at the final sample, but both instance masks remain nonempty."
+  }
+ ],
+ "selection": {
+  "purpose": "Independent source-confirmed actions supplement, selected before scoring. No model or analyzer outputs were consulted. Both recordings were in the current raw-annotation survey; neither appeared in a previous evaluation or in the six primary clips.",
+  "source_survey_seed": 967313,
+  "excluded_prior_and_main_sequences": [
+   "255f86ef",
+   "33f9ab47",
+   "3a739934",
+   "3ba93641",
+   "3f003746",
+   "5ebef6bd",
+   "662a1846",
+   "6e4ee861",
+   "6fcd426d",
+   "78a1f4b1",
+   "7b75dace",
+   "80a7cf7b",
+   "831498e4",
+   "86a2b59f",
+   "9e85179b",
+   "a938c6b2",
+   "a95f0aea",
+   "adbd400b",
+   "b604f2dd",
+   "c1a40349",
+   "c2e88575",
+   "e1c48bdd",
+   "e35a8262",
+   "e638e950",
+   "f45d3823",
+   "fe9706b7"
+  ],
+  "primary_study_sha256": "a1ebc5e43020647843ed2e6ffb01d6a04d6808407b685a44ba5590267b161021",
+  "inclusion": "At least one firmly attributable RGB-hidden sample fully covered by one annotated foreground person in an interpolated location checked against the magnified RGB before and after; two visible observations on each side and both people still visible in final."
+ }
+}

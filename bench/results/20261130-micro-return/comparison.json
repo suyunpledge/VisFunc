@@ -1,0 +1,720 @@
+{
+ "total": {
+  "before": {
+   "fragments": 144,
+   "historical_only": 13,
+   "adjacent_person_links": 177,
+   "adjacent_switches": 0,
+   "gap_person_links": 17,
+   "gap_switches": 1,
+   "checked_bridges": 28,
+   "checked_same_person": 9,
+   "checked_neither_person": 17,
+   "eligible": 323,
+   "covered": 97,
+   "events": 5,
+   "first": 0,
+   "historical_first": 0,
+   "local": 0,
+   "strict": 0,
+   "two_sided": 0,
+   "prompt_tokens": 99000,
+   "completion_tokens": 337,
+   "valid": 13,
+   "objects_tp": 0,
+   "objects_fn": 129,
+   "objects_fp": 6,
+   "grounded_tp": 0,
+   "grounded_fn": 15,
+   "grounded_fp": 0,
+   "semantic_tp": 0,
+   "semantic_fn": 15,
+   "semantic_fp": 0,
+   "format_fail": 5,
+   "checked_one_person": 2
+  },
+  "after": {
+   "fragments": 144,
+   "historical_only": 23,
+   "adjacent_person_links": 158,
+   "adjacent_switches": 0,
+   "gap_person_links": 15,
+   "gap_switches": 1,
+   "checked_bridges": 20,
+   "checked_same_person": 7,
+   "checked_neither_person": 12,
+   "eligible": 323,
+   "covered": 95,
+   "events": 5,
+   "first": 0,
+   "historical_first": 0,
+   "local": 0,
+   "strict": 0,
+   "two_sided": 0,
+   "prompt_tokens": 99000,
+   "completion_tokens": 501,
+   "valid": 18,
+   "objects_tp": 0,
+   "objects_fn": 129,
+   "objects_fp": 15,
+   "grounded_tp": 0,
+   "grounded_fn": 15,
+   "grounded_fp": 0,
+   "semantic_tp": 0,
+   "semantic_fn": 15,
+   "semantic_fp": 0,
+   "checked_one_person": 1
+  }
+ },
+ "cases": {
+  "v1": {
+   "before": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 1,
+     "adjacent_person_links": 30,
+     "adjacent_switches": 0,
+     "gap_person_links": 2,
+     "gap_switches": 0,
+     "checked_bridges": 8,
+     "checked_same_person": 2,
+     "checked_neither_person": 6,
+     "eligible": 47,
+     "covered": 22,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 24,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 18,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2005,
+      "hidden": 2000,
+      "left": 30,
+      "right": 32,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 4,
+     "adjacent_person_links": 33,
+     "adjacent_switches": 0,
+     "gap_person_links": 2,
+     "gap_switches": 0,
+     "checked_bridges": 5,
+     "checked_same_person": 2,
+     "checked_neither_person": 3,
+     "eligible": 47,
+     "covered": 22,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 24,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 18,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2005,
+      "hidden": 2000,
+      "left": 30,
+      "right": 32,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   }
+  },
+  "v2": {
+   "before": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 1,
+     "adjacent_person_links": 82,
+     "adjacent_switches": 0,
+     "gap_person_links": 5,
+     "gap_switches": 0,
+     "checked_bridges": 3,
+     "checked_same_person": 3,
+     "eligible": 60,
+     "covered": 26,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 26,
+     "valid": 2,
+     "objects_tp": 0,
+     "objects_fn": 24,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0,
+     "format_fail": 1
+    },
+    "events": [
+     {
+      "actor": 2002,
+      "hidden": 2010,
+      "left": 249,
+      "right": 254,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 3,
+     "adjacent_person_links": 70,
+     "adjacent_switches": 0,
+     "gap_person_links": 4,
+     "gap_switches": 0,
+     "checked_bridges": 2,
+     "checked_same_person": 2,
+     "eligible": 60,
+     "covered": 25,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 151,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 24,
+     "objects_fp": 5,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2002,
+      "hidden": 2010,
+      "left": 249,
+      "right": 254,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   }
+  },
+  "v3": {
+   "before": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 3,
+     "adjacent_person_links": 7,
+     "adjacent_switches": 0,
+     "gap_person_links": 3,
+     "gap_switches": 1,
+     "checked_bridges": 1,
+     "checked_neither_person": 1,
+     "eligible": 30,
+     "covered": 8,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 60,
+     "format_fail": 3,
+     "objects_tp": 0,
+     "objects_fn": 15,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2002,
+      "hidden": 2003,
+      "left": 49,
+      "right": 51,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 5,
+     "adjacent_person_links": 7,
+     "adjacent_switches": 0,
+     "gap_person_links": 3,
+     "gap_switches": 1,
+     "checked_bridges": 1,
+     "checked_neither_person": 1,
+     "eligible": 30,
+     "covered": 8,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 24,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 15,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2002,
+      "hidden": 2003,
+      "left": 49,
+      "right": 51,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   }
+  },
+  "v4": {
+   "before": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 2,
+     "adjacent_person_links": 32,
+     "adjacent_switches": 0,
+     "gap_person_links": 3,
+     "gap_switches": 0,
+     "checked_bridges": 5,
+     "checked_neither_person": 2,
+     "checked_one_person": 1,
+     "checked_same_person": 2,
+     "eligible": 93,
+     "covered": 24,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 42,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 36,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2009,
+      "hidden": 2010,
+      "left": 14,
+      "right": 17,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 4,
+     "adjacent_person_links": 30,
+     "adjacent_switches": 0,
+     "gap_person_links": 3,
+     "gap_switches": 0,
+     "checked_bridges": 4,
+     "checked_neither_person": 1,
+     "checked_one_person": 1,
+     "checked_same_person": 2,
+     "eligible": 93,
+     "covered": 23,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 24,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 36,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2009,
+      "hidden": 2010,
+      "left": 14,
+      "right": 17,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   }
+  },
+  "v5": {
+   "before": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 3,
+     "adjacent_person_links": 23,
+     "adjacent_switches": 0,
+     "gap_person_links": 2,
+     "gap_switches": 0,
+     "checked_bridges": 2,
+     "checked_same_person": 1,
+     "checked_one_person": 1,
+     "eligible": 45,
+     "covered": 14,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 159,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 18,
+     "objects_fp": 6,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2000,
+      "hidden": 2004,
+      "left": 13,
+      "right": 17,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   },
+   "after": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 4,
+     "adjacent_person_links": 15,
+     "adjacent_switches": 0,
+     "gap_person_links": 2,
+     "gap_switches": 0,
+     "checked_bridges": 1,
+     "checked_same_person": 1,
+     "eligible": 45,
+     "covered": 13,
+     "events": 1,
+     "first": 0,
+     "historical_first": 0,
+     "local": 0,
+     "strict": 0,
+     "two_sided": 0,
+     "prompt_tokens": 16500,
+     "completion_tokens": 114,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 18,
+     "objects_fp": 4,
+     "grounded_tp": 0,
+     "grounded_fn": 3,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 3,
+     "semantic_fp": 0
+    },
+    "events": [
+     {
+      "actor": 2000,
+      "hidden": 2004,
+      "left": 13,
+      "right": 17,
+      "first": [],
+      "historical_first": [],
+      "local": [],
+      "strict": [],
+      "two_sided": []
+     }
+    ]
+   }
+  },
+  "v6": {
+   "before": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 3,
+     "gap_person_links": 2,
+     "gap_switches": 0,
+     "adjacent_person_links": 3,
+     "adjacent_switches": 0,
+     "checked_bridges": 9,
+     "checked_neither_person": 8,
+     "checked_same_person": 1,
+     "eligible": 48,
+     "covered": 3,
+     "prompt_tokens": 16500,
+     "completion_tokens": 26,
+     "valid": 2,
+     "objects_tp": 0,
+     "objects_fn": 18,
+     "objects_fp": 0,
+     "grounded_tp": 0,
+     "grounded_fn": 0,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 0,
+     "semantic_fp": 0,
+     "format_fail": 1
+    },
+    "events": []
+   },
+   "after": {
+    "counts": {
+     "fragments": 24,
+     "historical_only": 3,
+     "gap_person_links": 1,
+     "gap_switches": 0,
+     "adjacent_person_links": 3,
+     "adjacent_switches": 0,
+     "checked_bridges": 7,
+     "checked_neither_person": 7,
+     "eligible": 48,
+     "covered": 4,
+     "prompt_tokens": 16500,
+     "completion_tokens": 164,
+     "valid": 3,
+     "objects_tp": 0,
+     "objects_fn": 18,
+     "objects_fp": 6,
+     "grounded_tp": 0,
+     "grounded_fn": 0,
+     "grounded_fp": 0,
+     "semantic_tp": 0,
+     "semantic_fn": 0,
+     "semantic_fp": 0
+    },
+    "events": []
+   }
+  }
+ },
+ "sensitivity": {
+  "before": {
+   "both_valid": 13,
+   "paired_objects_tp": 0,
+   "paired_objects_fp": 6,
+   "paired_objects_fn": 100,
+   "paired_grounded_tp": 0,
+   "paired_grounded_fp": 0,
+   "paired_grounded_fn": 11,
+   "boxes_alone_tp": 0,
+   "boxes_alone_fp": 6,
+   "boxes_alone_fn": 129,
+   "scene_verbs_tp": 0,
+   "scene_verbs_fn": 15,
+   "scene_verbs_fp": 0
+  },
+  "after": {
+   "both_valid": 13,
+   "paired_objects_tp": 0,
+   "paired_objects_fp": 13,
+   "paired_objects_fn": 100,
+   "paired_grounded_tp": 0,
+   "paired_grounded_fp": 0,
+   "paired_grounded_fn": 11,
+   "boxes_alone_tp": 0,
+   "boxes_alone_fp": 15,
+   "boxes_alone_fn": 129,
+   "scene_verbs_tp": 0,
+   "scene_verbs_fn": 15,
+   "scene_verbs_fp": 0
+  }
+ },
+ "action_reference_sensitivity": {
+  "clear_actor": {
+   "cases": [
+    "v1",
+    "v2",
+    "v5",
+    "v6"
+   ],
+   "grounded_actions": {
+    "before": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 9,
+     "format_fail": 2
+    },
+    "after": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 9,
+     "format_fail": 0
+    }
+   }
+  },
+  "clear_actor_and_full_hide": {
+   "cases": [
+    "v1",
+    "v2",
+    "v5",
+    "v6"
+   ],
+   "grounded_actions": {
+    "before": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 9,
+     "format_fail": 2
+    },
+    "after": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 9,
+     "format_fail": 0
+    }
+   }
+  }
+ },
+ "localization_with_envelope_recovery": {
+  "totals": {
+   "before": {
+    "tp": 0,
+    "fp": 8,
+    "fn": 129,
+    "format_fail": 5,
+    "unrecoverable_answers": 3,
+    "recoverable_answers": 2
+   },
+   "after": {
+    "tp": 0,
+    "fp": 15,
+    "fn": 129
+   }
+  },
+  "recoverable_answers": [
+   {
+    "case": "v3",
+    "mode": "before",
+    "repeat": 0,
+    "objects": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 5,
+     "precision": 0.0,
+     "recall": 0.0,
+     "matches": []
+    }
+   },
+   {
+    "case": "v3",
+    "mode": "before",
+    "repeat": 2,
+    "objects": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 5,
+     "precision": 0.0,
+     "recall": 0.0,
+     "matches": []
+    }
+   }
+  ]
+ }
+}

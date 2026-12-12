@@ -1,0 +1,270 @@
+{
+ "e638e950": {
+  "v6": {
+   "eligible": 43,
+   "adjacent_person_links": 31,
+   "adjacent_switches": 0,
+   "gap_person_links": 1,
+   "gap_switches": 0,
+   "covered": 15,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7_pool_v6_ranking": {
+   "eligible": 43,
+   "adjacent_person_links": 31,
+   "adjacent_switches": 0,
+   "gap_person_links": 1,
+   "gap_switches": 0,
+   "covered": 15,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7": {
+   "eligible": 43,
+   "adjacent_person_links": 24,
+   "adjacent_switches": 0,
+   "gap_person_links": 1,
+   "gap_switches": 0,
+   "covered": 15,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  }
+ },
+ "5ebef6bd": {
+  "v6": {
+   "eligible": 47,
+   "adjacent_person_links": 64,
+   "adjacent_switches": 2,
+   "gap_person_links": 8,
+   "gap_switches": 2,
+   "covered": 29,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7_pool_v6_ranking": {
+   "eligible": 47,
+   "adjacent_person_links": 62,
+   "adjacent_switches": 2,
+   "gap_person_links": 7,
+   "gap_switches": 1,
+   "covered": 29,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7": {
+   "eligible": 47,
+   "adjacent_person_links": 58,
+   "adjacent_switches": 1,
+   "gap_person_links": 5,
+   "gap_switches": 1,
+   "covered": 29,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  }
+ },
+ "adbd400b": {
+  "v6": {
+   "eligible": 42,
+   "adjacent_person_links": 15,
+   "adjacent_switches": 0,
+   "gap_person_links": 4,
+   "gap_switches": 0,
+   "covered": 21,
+   "first": 1,
+   "confirmed": 1,
+   "continuous": 1,
+   "events": 1
+  },
+  "v7_pool_v6_ranking": {
+   "eligible": 42,
+   "adjacent_person_links": 15,
+   "adjacent_switches": 0,
+   "gap_person_links": 4,
+   "gap_switches": 0,
+   "covered": 21,
+   "first": 1,
+   "confirmed": 1,
+   "continuous": 1,
+   "events": 1
+  },
+  "v7": {
+   "eligible": 42,
+   "adjacent_person_links": 15,
+   "adjacent_switches": 0,
+   "gap_person_links": 4,
+   "gap_switches": 0,
+   "covered": 21,
+   "first": 1,
+   "confirmed": 1,
+   "continuous": 1,
+   "events": 1
+  }
+ },
+ "78a1f4b1": {
+  "v6": {
+   "eligible": 15,
+   "adjacent_person_links": 67,
+   "adjacent_switches": 0,
+   "gap_person_links": 9,
+   "gap_switches": 0,
+   "covered": 8,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7_pool_v6_ranking": {
+   "eligible": 15,
+   "adjacent_person_links": 67,
+   "adjacent_switches": 0,
+   "gap_person_links": 9,
+   "gap_switches": 0,
+   "covered": 8,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7": {
+   "eligible": 15,
+   "adjacent_person_links": 52,
+   "adjacent_switches": 0,
+   "gap_person_links": 8,
+   "gap_switches": 0,
+   "covered": 8,
+   "first": 1,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  }
+ },
+ "7b75dace": {
+  "v6": {
+   "eligible": 15,
+   "covered": 0,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7_pool_v6_ranking": {
+   "eligible": 15,
+   "covered": 0,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7": {
+   "eligible": 15,
+   "covered": 0,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  }
+ },
+ "fe9706b7": {
+  "v6": {
+   "eligible": 32,
+   "adjacent_person_links": 8,
+   "adjacent_switches": 0,
+   "covered": 8
+  },
+  "v7_pool_v6_ranking": {
+   "eligible": 32,
+   "adjacent_person_links": 1,
+   "adjacent_switches": 0,
+   "covered": 0
+  },
+  "v7": {
+   "eligible": 32,
+   "adjacent_person_links": 7,
+   "adjacent_switches": 0,
+   "covered": 8
+  }
+ },
+ "1d7a23e0": {
+  "v6": {
+   "eligible": 14,
+   "adjacent_person_links": 8,
+   "adjacent_switches": 0,
+   "gap_person_links": 1,
+   "gap_switches": 1,
+   "covered": 6,
+   "first": 1,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7_pool_v6_ranking": {
+   "eligible": 14,
+   "adjacent_person_links": 8,
+   "adjacent_switches": 0,
+   "gap_person_links": 1,
+   "gap_switches": 1,
+   "covered": 6,
+   "first": 1,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7": {
+   "eligible": 14,
+   "adjacent_person_links": 8,
+   "adjacent_switches": 0,
+   "gap_person_links": 1,
+   "gap_switches": 1,
+   "covered": 6,
+   "first": 1,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  }
+ },
+ "3b671a61": {
+  "v6": {
+   "eligible": 14,
+   "adjacent_person_links": 4,
+   "adjacent_switches": 0,
+   "covered": 5,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7_pool_v6_ranking": {
+   "eligible": 14,
+   "adjacent_person_links": 4,
+   "adjacent_switches": 0,
+   "covered": 5,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  },
+  "v7": {
+   "eligible": 14,
+   "adjacent_person_links": 4,
+   "adjacent_switches": 0,
+   "covered": 5,
+   "first": 0,
+   "confirmed": 0,
+   "continuous": 0,
+   "events": 1
+  }
+ }
+}

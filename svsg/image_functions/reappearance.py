@@ -518,11 +518,10 @@ def _terminal_groups(paths, images, grays, camera, ratio):
     ]
 
 
-def reappearance_groups(images, grays, fine, times, nx, ny, limit):
+def _region_tracklets(images, grays, fine, times, nx, ny, camera):
     h, w = grays[-1].shape
     fh, fw = fine[-1].shape[:2]
     ratio = np.array([fw / w, fh / h])
-    camera = _camera(grays)
     novelty, error, flows, affine = _motion_maps(images, grays, camera)
     lift = np.diag([*ratio, 1.0])
     lift[:2, 2] = (ratio - 1) / 2
@@ -537,7 +536,11 @@ def reappearance_groups(images, grays, fine, times, nx, ny, limit):
         stable.append(bank.points @ inverse[:2, :2].T + inverse[:2, 2])
     labs = [cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB) for rgb in fine]
     tracks = list(_join(_tracklets(banks, flows, ratio), banks, stable, affine, times, labs))
-    selected = _choose(tracks, banks, stable, limit, nx, ny, (fh, fw))
+    return tracks, banks, stable
+
+
+def _export_regions(selected, banks, nx, ny, shape):
+    fh, fw = shape
     paths = np.full((len(banks), len(selected), 2), np.nan, np.float32)
     curves = []
     checks = []
@@ -554,6 +557,17 @@ def reappearance_groups(images, grays, fine, times, nx, ny, limit):
         # [part, last pre-gap sample, first post-gap sample, shape and texture
         # distances times 100 (not probabilities), motion residual in analysis pixels].
         checks.extend([[i, *e] for e in tr.checks])
+    return curves, paths, checks, colors
+
+
+def reappearance_groups(images, grays, fine, times, nx, ny, limit):
+    h, w = grays[-1].shape
+    fh, fw = fine[-1].shape[:2]
+    ratio = np.array([fw / w, fh / h])
+    camera = _camera(grays)
+    tracks, banks, stable = _region_tracklets(images, grays, fine, times, nx, ny, camera)
+    selected = _choose(tracks, banks, stable, limit, nx, ny, (fh, fw))
+    curves, paths, checks, colors = _export_regions(selected, banks, nx, ny, (fh, fw))
     center = np.array([w / 2, h / 2])
     shifts = np.array(
         [

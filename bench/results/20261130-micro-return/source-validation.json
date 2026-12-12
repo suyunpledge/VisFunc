@@ -1,0 +1,335 @@
+{
+  "study_sha256": "308e5a3eec3cb7b3963d709422fc51a98473e98fa52a325fb434cd4f3c96d67c",
+  "sources_sha256": "7225761f6e126143034feb210db063450e06f50800f6b7c6fc19ca46ae90d7ee",
+  "review_scope": "Pre-evaluation source review of magnified original RGB, validated RLE gaps, on-target and neighboring person/nonhuman masks. Identity gaps and strict person-only actor attribution are scored separately. Complete invisibility is assessed at sampled times only.",
+  "freshness": {
+    "prior_ovis_evaluated_ids": [
+      "1d7a23e0",
+      "255f86ef",
+      "33f9ab47",
+      "3a739934",
+      "3b671a61",
+      "3f003746",
+      "5ebef6bd",
+      "6e4ee861",
+      "78a1f4b1",
+      "7b75dace",
+      "80a7cf7b",
+      "831498e4",
+      "a95f0aea",
+      "adbd400b",
+      "b604f2dd",
+      "e1c48bdd",
+      "e35a8262",
+      "e638e950",
+      "fe9706b7"
+    ],
+    "excluded_prior_evaluated_count": 19,
+    "prior_rgb_candidate_only_disjoint_windows": {
+      "c2e88575": [
+        40,
+        47
+      ],
+      "662a1846": [
+        19,
+        26
+      ],
+      "3ba93641": [
+        19,
+        26
+      ]
+    },
+    "prior_annotation_candidate_only": {
+      "f45d3823": 35,
+      "86a2b59f": 6,
+      "adf443e1": 3
+    },
+    "selection_basis": "Screened original person visibility gaps and frame geometry, sorted by original RLE area at first return. Required two observations on both sides, target visible through the end, a second person covering the interpolated gap location, and no additional unscored internal gap for final subjects. Reviewed native RGB, projected gap crops, original person and nonhuman instance RLEs. Took both smallest qualifying source recordings, the next two smallest different recordings, an unambiguous cyclist/stationary-person crossing, and continuously visible crew on a sailboat. Other source-only RGB candidates reviewed and omitted for clip diversity: bcb6e338 and 9e85179b. No model output or tracker result used. Prior-candidate disclosures above are by source recording; three different windows of these recordings had cached RGB, but none of the six source IDs occurs in any prior frozen evaluation."
+  },
+  "counts": {
+    "f45d3823": {
+      "final_annotated_people": 6,
+      "complete_internal_gaps": 1
+    },
+    "c2e88575": {
+      "final_annotated_people": 8,
+      "complete_internal_gaps": 1
+    },
+    "662a1846": {
+      "final_annotated_people": 5,
+      "complete_internal_gaps": 1
+    },
+    "86a2b59f": {
+      "final_annotated_people": 12,
+      "complete_internal_gaps": 1
+    },
+    "3ba93641": {
+      "final_annotated_people": 6,
+      "complete_internal_gaps": 1
+    },
+    "adf443e1": {
+      "final_annotated_people": 6,
+      "complete_internal_gaps": 0
+    }
+  },
+  "events": [
+    {
+      "sequence": "f45d3823",
+      "occluder_id": 2005,
+      "target_id": 2000,
+      "last_seen": 30,
+      "first_return": 32,
+      "identity_reference": "consistent",
+      "actor_attribution": "clear",
+      "full_hide_visual": "clear",
+      "strict_action": true,
+      "review": "A nearer seated sailor passes the distant sailor. The far sailor is visible to one side before the gap and a tiny part emerges on the opposite side. The near person alone covers the projected region at the missing sample.",
+      "first_return_area": {
+        "rle_native_pixels": 84,
+        "scoring_mask_native_pixels": 84,
+        "rle_pixels_at_long_side_320": 2.3333,
+        "rle_pixels_at_long_side_640": 9.3333,
+        "visible_bbox_pixels_at_long_side_320": 3.6111
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 31,
+          "all_people": [
+            [
+              2005,
+              1.0
+            ]
+          ],
+          "nonhuman_annotations": []
+        }
+      ]
+    },
+    {
+      "sequence": "c2e88575",
+      "occluder_id": 2002,
+      "target_id": 2010,
+      "last_seen": 249,
+      "first_return": 254,
+      "identity_reference": "consistent",
+      "actor_attribution": "clear",
+      "full_hide_visual": "clear",
+      "strict_action": true,
+      "review": "The near burgundy shoulder crosses and covers the visible part of a distant face for four annotated samples. The same face returns alongside the shoulder. One near person occupies virtually all of the projected location in the first two missing samples.",
+      "first_return_area": {
+        "rle_native_pixels": 70,
+        "scoring_mask_native_pixels": 70,
+        "rle_pixels_at_long_side_320": 3.0382,
+        "rle_pixels_at_long_side_640": 12.1528,
+        "visible_bbox_pixels_at_long_side_320": 11.5451
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 250,
+          "all_people": [
+            [
+              2002,
+              0.9979
+            ]
+          ],
+          "nonhuman_annotations": []
+        },
+        {
+          "frame": 251,
+          "all_people": [
+            [
+              2002,
+              1.0
+            ]
+          ],
+          "nonhuman_annotations": []
+        },
+        {
+          "frame": 252,
+          "all_people": [
+            [
+              2002,
+              0.8487
+            ]
+          ],
+          "nonhuman_annotations": []
+        },
+        {
+          "frame": 253,
+          "all_people": [
+            [
+              2002,
+              0.57
+            ]
+          ],
+          "nonhuman_annotations": []
+        }
+      ]
+    },
+    {
+      "sequence": "662a1846",
+      "occluder_id": 2002,
+      "target_id": 2003,
+      "last_seen": 49,
+      "first_return": 51,
+      "identity_reference": "consistent",
+      "actor_attribution": "mixed",
+      "full_hide_visual": "clear",
+      "strict_action": false,
+      "review": "A near rider and horse pass in front of a spectator in the stands. Both rider and horse cover part of the projected location at the gap; a person-only causal claim is uncertain.",
+      "first_return_area": {
+        "rle_native_pixels": 195,
+        "scoring_mask_native_pixels": 195,
+        "rle_pixels_at_long_side_320": 5.4167,
+        "rle_pixels_at_long_side_640": 21.6667,
+        "visible_bbox_pixels_at_long_side_320": 10.5556
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 50,
+          "all_people": [
+            [
+              2002,
+              0.7
+            ]
+          ],
+          "nonhuman_annotations": [
+            [
+              1213,
+              "Horse",
+              0.3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "sequence": "86a2b59f",
+      "occluder_id": 2009,
+      "target_id": 2010,
+      "last_seen": 14,
+      "first_return": 17,
+      "identity_reference": "consistent",
+      "actor_attribution": "mixed",
+      "full_hide_visual": "clear",
+      "strict_action": false,
+      "review": "A masked woman passes in front of the smaller person. Another nearby person overlaps the projected location in the gap. Both are visible in RGB, so assigning the entire disappearance to the woman alone is uncertain.",
+      "first_return_area": {
+        "rle_native_pixels": 322,
+        "scoring_mask_native_pixels": 322,
+        "rle_pixels_at_long_side_320": 7.0672,
+        "rle_pixels_at_long_side_640": 28.2689,
+        "visible_bbox_pixels_at_long_side_320": 35.0727
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 15,
+          "all_people": [
+            [
+              2009,
+              0.6733
+            ],
+            [
+              2005,
+              0.2593
+            ]
+          ],
+          "nonhuman_annotations": []
+        },
+        {
+          "frame": 16,
+          "all_people": [
+            [
+              2009,
+              0.9377
+            ],
+            [
+              2005,
+              0.0039
+            ]
+          ],
+          "nonhuman_annotations": []
+        }
+      ]
+    },
+    {
+      "sequence": "3ba93641",
+      "occluder_id": 2000,
+      "target_id": 2004,
+      "last_seen": 13,
+      "first_return": 17,
+      "identity_reference": "consistent",
+      "actor_attribution": "clear",
+      "full_hide_visual": "clear",
+      "strict_action": true,
+      "review": "A striped-shirt cyclist crosses in front of the person in the doorway. The cyclist covers the projected target during the central missing sample; the same person appears from the other side.",
+      "first_return_area": {
+        "rle_native_pixels": 1304,
+        "scoring_mask_native_pixels": 1304,
+        "rle_pixels_at_long_side_320": 36.2222,
+        "rle_pixels_at_long_side_640": 144.8889,
+        "visible_bbox_pixels_at_long_side_320": 99.6667
+      },
+      "gap_location_coverage": [
+        {
+          "frame": 14,
+          "all_people": [
+            [
+              2000,
+              0.7851
+            ]
+          ],
+          "nonhuman_annotations": [
+            [
+              1102,
+              "Bicycle",
+              0.0155
+            ]
+          ]
+        },
+        {
+          "frame": 15,
+          "all_people": [
+            [
+              2000,
+              0.9683
+            ]
+          ],
+          "nonhuman_annotations": []
+        },
+        {
+          "frame": 16,
+          "all_people": [
+            [
+              2000,
+              0.772
+            ]
+          ],
+          "nonhuman_annotations": [
+            [
+              1102,
+              "Bicycle",
+              0.0172
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "negative_sequences": [
+    "adf443e1"
+  ],
+  "negative_review": "Two crew members on the side of a moving sailboat trade horizontal order in the image while partly overlapping. All six people retain a nonempty mask at each sample.",
+  "sensitivity_counts": {
+    "source_identity_events": 5,
+    "clear_occluder": 3,
+    "clear_occluder_and_clear_full_hide": 3
+  },
+  "area_definition": "Native source person RLE foreground pixel count scaled by (640 / native long side)^2, before resolving annotation overlaps. Scoring_mask_native_pixels is after removing overlaps.",
+  "raster": {
+    "format": "pinned upstream RGBA with depth channel discarded; all human RLEs rasterized using sorted source IDs and overlap value 10000",
+    "source_revision": "131d2a61dfb2130d15a8f766c0b15d5090af5397",
+    "source_annotation_sha256": "86ee2d3469dcf618f9b19784bdd8837fc4ecd83c35178bdab2292d56f0f6b98f",
+    "archive_name": "ovis-micro-six-rgb-masks.zip",
+    "archive_sha256": "cb85036d94989e7deec9dd59be62c0a282b3c3b457621c711dd645b1de2c3205"
+  }
+}

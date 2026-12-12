@@ -63,6 +63,10 @@ python -m svsg.image_functions parts video/functions.json parts.json --last-fram
 
 实验选项 `--reappearance-motion` 允许导出在末帧前已经消失的短轨迹，并用缺口两侧多个采样的轮廓、纹理和运动复核身份。在 6 段新 OVIS 视频的 8 次完全遮挡中，V4 和 V5 均保留 1 次重现首帧观测，能持续接回原人到末帧的由 1/8 降至 0/8。模型只读参数时，69 次人物定位机会分别命中 2 次和 0 次。[解读历史轨迹](../docs/video-functions.md) · [配对盲测与原始答卷](../bench/results/20261129-reappearance-retention/report.md)
 
+实验选项 `--foreground-motion` 根据对齐后的背景色差、重现首帧和末帧轨迹分配 24 个锚点。6 段新的 OVIS 主测录像中，前景覆盖从 28/194 提高到 81/194 个可见人物帧，5 次遮挡有 1 次从遮挡前最后可见帧正确跟到末帧。另 2 段补充录像只留下 1 次重现首帧，额外出现 1 次跨缺口串人。MiMo 只读参数时，两版都未给出正确的人物框或遮挡动作。[用法与逐事件盲测](../bench/results/20261129-foreground-retention/report.md)
+
+实验选项 `--micro-motion` 先在更高分辨率测量细小局部特征，再选 24 个锚点。在另外 6 段 OVIS 录像上，完整池的重现首帧命中从 4/5 增到 5/5，两版导出后都降到 0/5。MiMo 只读参数，三次重复均漏掉全部 43 个末帧人物。[同池排序对照与盲测结果](../bench/results/20261130-micro-return/report.md)
+
 ## 问答与核对
 
 `/v1/analyze-image` 按以下顺序处理一次提问：

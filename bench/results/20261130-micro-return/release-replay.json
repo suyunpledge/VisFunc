@@ -1,0 +1,15 @@
+{
+ "frozen_module_sha256": "02e831a18c05444aa41acffbbfa8251ab0dade1c56cd9f16c69aaf13af502449",
+ "release_module_sha256": "c853836127106f9cb20b2b8e510af6e62f44811d0cc26fa7f26e6be6abc9b7be",
+ "common_python_ast_sha256": "6e4bfc63f18b8a400140458e17e1af165a9038f625d86700f7cfc5b40f7efd27",
+ "changed_source_files": [
+  "svsg/image_functions/micro_motion.py"
+ ],
+ "source_difference": "Two OpenCV type-stub suppressions, explanatory comment and line wrapping; identical executable Python syntax tree.",
+ "checked_development_wire_hashes": 16,
+ "exact_heldout_wire_replays": 12,
+ "release_v7_replays_identical": 6,
+ "distinct_provider_response_ids": 36,
+ "tokens_per_request": 5500,
+ "trials_with_one_text_message_and_no_media": 36
+}

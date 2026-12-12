@@ -1,0 +1,78 @@
+{
+ "v1": {
+  "source": "e638e950",
+  "pool_size": 6995,
+  "samples_before_last_shot": 0,
+  "events": [
+   {
+    "person": 2001,
+    "first_return": 45,
+    "first": 0,
+    "both_boundaries": 0,
+    "continuous": 0
+   }
+  ]
+ },
+ "v2": {
+  "source": "5ebef6bd",
+  "pool_size": 5125,
+  "samples_before_last_shot": 0,
+  "events": [
+   {
+    "person": 2000,
+    "first_return": 176,
+    "first": 0,
+    "both_boundaries": 0,
+    "continuous": 0
+   }
+  ]
+ },
+ "v3": {
+  "source": "adbd400b",
+  "pool_size": 7608,
+  "samples_before_last_shot": 0,
+  "events": [
+   {
+    "person": 2004,
+    "first_return": 16,
+    "first": 33,
+    "both_boundaries": 2,
+    "continuous": 2
+   }
+  ]
+ },
+ "v4": {
+  "source": "78a1f4b1",
+  "pool_size": 5969,
+  "samples_before_last_shot": 0,
+  "events": [
+   {
+    "person": 2001,
+    "first_return": 9,
+    "first": 1,
+    "both_boundaries": 0,
+    "continuous": 0
+   }
+  ]
+ },
+ "v5": {
+  "source": "7b75dace",
+  "pool_size": 6768,
+  "samples_before_last_shot": 0,
+  "events": [
+   {
+    "person": 2000,
+    "first_return": 75,
+    "first": 2,
+    "both_boundaries": 0,
+    "continuous": 0
+   }
+  ]
+ },
+ "v6": {
+  "source": "fe9706b7",
+  "pool_size": 7326,
+  "samples_before_last_shot": 0,
+  "events": []
+ }
+}

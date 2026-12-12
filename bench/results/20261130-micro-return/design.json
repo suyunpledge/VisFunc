@@ -1,0 +1,24 @@
+{
+ "baseline_encoder_sha256": "57dbc7d66b649eadb460d9efdfadaa60192fa442ad18cadd8bbfda798135cf22",
+ "baseline_parts_sha256": {
+  "v1": "9878a980fb0c4a5fc04928f5e0e572890194cdcde7e715d5c7529374e2281adf",
+  "v2": "0b563ee75ee9400c5288c1c93d984a47e63724de5053b131c0e24f439f676e78",
+  "v3": "e6103602c9287c2dcc62b3a2762c3065fca8c882f50d7d3f821b2d065f0456d0",
+  "v4": "7b8f4c1250a58ce7f50355a0703cb5b0a7085cd860ab614a424062c992b63cd5",
+  "v5": "3ade02f72609ccc8132e7d8b510394c9af7509764de7d798feeb51e6165942cd",
+  "v6": "293f025fa3def342a5d370d062389aa2437d2029836a075ed0c101b5ef5566d3"
+ },
+ "study_sha256": "308e5a3eec3cb7b3963d709422fc51a98473e98fa52a325fb434cd4f3c96d67c",
+ "sources_sha256": "7225761f6e126143034feb210db063450e06f50800f6b7c6fc19ca46ae90d7ee",
+ "analysis_plan_sha256": "f9c43ebaaaea55add898d055713e2ffbf26ef5dba60e3bfa48d4c1be2f8e6df6",
+ "repeats_per_clip_per_arm": 3,
+ "token_budget": 5500,
+ "anchor_count": 24,
+ "model": "mimo-v2.6-flash",
+ "temperature": 0,
+ "native_variants": [
+  "svsg.contour-texture-motion/6",
+  "svsg.contour-texture-motion/7"
+ ],
+ "model_visible_wire_version": "anonymous-contour-texture-motion/1"
+}

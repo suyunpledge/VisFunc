@@ -1,0 +1,102 @@
+{
+ "study_sha256": "d987236469e14f30b4458b97c1565bf9c6ea1b846cf189d53933441b5b0606d5",
+ "sources_sha256": "d5bbb4cf9570278c07017dfef8999e7370f53af0e85d52393bc736e6f3bed418",
+ "events": [
+  {
+   "sequence": "1d7a23e0",
+   "occluder_id": 2005,
+   "target_id": 2000,
+   "last_seen": 107,
+   "first_return": 110,
+   "identity_reference": "consistent",
+   "actor_attribution": "clear",
+   "full_hide_visual": "clear",
+   "strict_action": true,
+   "review": "Two horse riders cross in a pan. The nearer rider passes entirely across the previously visible body of the farther rider. No other person or annotated horse covers the interpolated target in either missing sample 108 or 109. Horses remain visible through the gap; the measured identities here are people.",
+   "first_return_area": {
+    "rle_native_pixels": 880,
+    "rle_pixels_at_long_side_320": 97.778
+   },
+   "gap_location_coverage": [
+    {
+     "frame": 108,
+     "all_people": [
+      [
+       2005,
+       1.0
+      ]
+     ],
+     "nonhuman_annotations": []
+    },
+    {
+     "frame": 109,
+     "all_people": [
+      [
+       2005,
+       1.0
+      ]
+     ],
+     "nonhuman_annotations": []
+    }
+   ]
+  },
+  {
+   "sequence": "3b671a61",
+   "occluder_id": 2001,
+   "target_id": 2000,
+   "last_seen": 7,
+   "first_return": 10,
+   "identity_reference": "consistent",
+   "actor_attribution": "clear",
+   "full_hide_visual": "clear",
+   "strict_action": true,
+   "review": "A nearby horse handler crosses a partly visible distant person. At sample 8 the nearer shirt covers the entire projected visible target. In sample 9 the arm overlaps it along with a horse. The same person’s shoes reappear behind the horse. Only a small part of the nearer handler is visible at the final sample, but both instance masks remain nonempty.",
+   "first_return_area": {
+    "rle_native_pixels": 4630,
+    "rle_pixels_at_long_side_320": 128.611
+   },
+   "gap_location_coverage": [
+    {
+     "frame": 8,
+     "all_people": [
+      [
+       2001,
+       1.0
+      ]
+     ],
+     "nonhuman_annotations": []
+    },
+    {
+     "frame": 9,
+     "all_people": [
+      [
+       2001,
+       0.8097
+      ]
+     ],
+     "nonhuman_annotations": [
+      [
+       1259,
+       "Horse",
+       0.1879
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "negative_sequences": [],
+ "rebuild": {
+  "verified_source_rgbd": 16,
+  "matching_reextracted_rgb_frames": 16,
+  "matching_redecoded_person_masks": 16,
+  "matching_archive_members": 32,
+  "archive_name": "ovis-foreground-supplement-two-rgb-masks.zip",
+  "archive_sha256": "3293776e655365e48687a78b28c8cff18bb385878330d374ac02b47597e61e31"
+ },
+ "freshness": {
+  "used_in_main_study": false,
+  "used_in_prior_ovis_trials": false,
+  "excluded_sequence_count": 26
+ }
+}

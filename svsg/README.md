@@ -69,6 +69,10 @@ The experimental `--detail-motion` option adds fine-scale colour and texture mea
 
 The experimental `--reappearance-motion` mode retains short tracks even when a fragment disappears before the last frame. V5 compares shape, texture and motion across multiple observations on both sides of a gap. On six new OVIS clips, V4 and V5 both retained the first return in 1 of 8 events. Tracks that retained the same person through the final sample fell from 1/8 to 0/8. Models given only the measurements produced 2/69 correct person boxes with V4 and 0/69 with V5. [Working with missing samples](../docs/video-functions.md) · [Paired trial and raw answers](../bench/results/20261129-reappearance-retention/report.md)
 
+The experimental `--foreground-motion` option allocates 24 anchors using registered background colour differences, newly observed regions and tracks visible at the end of the window. On six new OVIS clips, foreground coverage rose from 28/194 to 81/194 eligible person-frames. One of five occluded people was tracked from the last pre-gap frame through every returning frame. On two additional clips, one return was observed, neither identity was recovered, and one gap link switched people. MiMo localized no people and identified no occlusion actions from either version's parameters. [Per-event results and blind responses](../bench/results/20261129-foreground-retention/report.md)
+
+`--micro-motion` measures small local features at higher resolution before selecting the 24 anchors. On six further OVIS recordings, the full pool hit all five first returns, up from four. Both versions lost all five at export and MiMo missed all 43 people in each of three text-only trials. [Development ablation and held-out results](../bench/results/20261130-micro-return/report.md)
+
 ## Question answering and claim checking
 
 `/v1/analyze-image` handles a question in this order:

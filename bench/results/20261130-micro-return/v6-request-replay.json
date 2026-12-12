@@ -1,0 +1,36 @@
+{
+ "baseline_encoder_sha256": "57dbc7d66b649eadb460d9efdfadaa60192fa442ad18cadd8bbfda798135cf22",
+ "prompt_sha256": "5319b833242d6c2be7582c4c29261a4decb75867c7eeb1ff944eba79d12725e6",
+ "cases": {
+  "v1": {
+   "prompt_tokens": 5500,
+   "unpadded_tokens": 4689,
+   "packet_sha256": "dc320beb1a6500d0266f1e46e36aa172d1526ca76f78fc436cda6fddbcbff713"
+  },
+  "v2": {
+   "prompt_tokens": 5500,
+   "unpadded_tokens": 4744,
+   "packet_sha256": "eb585cc10f4e6fe046c52204b355d02dd7ab79a466c8e46736e973d067f44613"
+  },
+  "v3": {
+   "prompt_tokens": 5500,
+   "unpadded_tokens": 4250,
+   "packet_sha256": "063532afb0c34848a7455c428d40a5b8311b85aadd8733b54f506c99611755d8"
+  },
+  "v4": {
+   "prompt_tokens": 5500,
+   "unpadded_tokens": 4482,
+   "packet_sha256": "93ab6e62a72b0389426f1bef02794a25a8595434ee3bd66b24264f1fb403d344"
+  },
+  "v5": {
+   "prompt_tokens": 5500,
+   "unpadded_tokens": 4430,
+   "packet_sha256": "662be915379e4916ebca5bc879404cbea4ea67cbe0678bc0939b62bd45b7c8b3"
+  },
+  "v6": {
+   "prompt_tokens": 5500,
+   "unpadded_tokens": 4530,
+   "packet_sha256": "ae6bc77abdab66a1628d784d77f232c59959118a1e6857acb92e42ae13c2c59c"
+  }
+ }
+}

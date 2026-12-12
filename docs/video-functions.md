@@ -232,6 +232,26 @@ for part in packet["parts"]:
 
 `bridge_checks` 的每行记录片段索引、缺口前后两个采样序号、轮廓距离、纹理距离和运动误差。采样序号从 0 起，在 `samples` 中查源帧号。前两项距离是加权距离乘以 100，可能超过 100。运动误差以 `analysis_size` 坐标系的像素计。通过复核表示局部测量相容；确认人物身份需要另有证据。Agent 若要作用于当前桌面，应重新定位当前窗口上的控件。过去某帧的归一化位置只用于回看那一帧。
 
+### 在 24 个名额内优先导出前景
+
+对已有证据包运行下面的命令可生成实验协议 `svsg.contour-texture-motion/6`。Python 的同一入口是 `compile_parts(samples, foreground_motion=True)`。
+
+```sh
+python -m svsg.image_functions parts video/functions.json foreground.json --foreground-motion --last-frames 8
+```
+
+导出器将其他采样帧按估计的相机运动对齐，测量局部轮廓与对齐背景的颜色差异。轨迹在多个时刻重复观察到的区域和末帧位置，都会影响 24 个名额的分配。如果窗口中确认发生了切镜，导出最后一个镜头的轨迹，更早的坐标留空。用前一节的代码即可读取每条轨迹的实测坐标。核对遮挡接回时，先找到重现首帧落在目标上的片段索引，再沿同一索引检查遮挡前和末帧的坐标。若首帧和末帧由不同索引命中，只能确认这两个时刻各有观测。[开发集、独立盲测与逐事件复核](../bench/results/20261129-foreground-retention/report.md)
+
+### 测量很小的重现点
+
+`--micro-motion` 使用实验协议 `svsg.contour-texture-motion/7`，也可调用 `compile_parts(samples, micro_motion=True)`。当输入分辨率允许时，编译器在长边 1280 像素的图上，从亮度和颜色中寻找多个尺度的局部极值，再把观测投影到长边最多 640 像素的分析坐标系。每个窗口最多 12 帧，导出至多 24 行。用现有证据包处理最后 8 个采样的命令如下。
+
+```sh
+python -m svsg.image_functions parts video/functions.json micro.json --micro-motion --last-frames 8
+```
+
+每个新点从第一次实测的位置开始。后续坐标需要相邻帧间的双向光流和颜色复核。排序参考相机对齐后的局部变化、相邻位置的支持和已有轨迹的覆盖。局部色块离开后回到原位也能产生重现证据。要判断遮挡者和被遮挡者，仍需核对身份与动作证据。连续缺失多帧时，新增的局部颜色复核无法单独确认遮挡前的身份。[开发集与新录像的独立盲测](../bench/results/20261130-micro-return/report.md)
+
 ## 接入现有识别流程
 
 ```python

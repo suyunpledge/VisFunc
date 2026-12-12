@@ -1,0 +1,176 @@
+{
+ "model": "mimo-v2.6-flash",
+ "prompt": "Read anonymous function measurements of consecutive samples. List visible people in the final sample with tight boxes [left,top,right,bottom], axes normalized independently to 0..1000. Output only JSON with objects [{\"label\":\"person\",\"box\":[...]}] and actions [{\"subject\":0,\"verb\":\"temporarily_occludes\",\"target\":1}]. Indices refer to the zero-based objects list. The only action being scored is a person completely hiding another person for at least one sampled observation before that person returns; both must be visible at the end. Return empty arrays where evidence is insufficient. Parts are local measured fragments; co_motion lists fragment indices, island_parts denotes colour-region fragments, and earlier_xy keeps missing observations null. A missing point alone does not establish an occlusion. The trailing padding field carries no information. The anchor field is the final sample and may be null. A retained earlier point does not imply the object was also seen in the final sample. poly and cell describe the last measured point. bridge_checks, when present, lists [part index, last pre-gap sample, first post-gap sample, contour distance times 100, texture distance times 100, motion error in analysis_size pixels]. Distances can exceed 100. Indices start at zero. region_rgb, when present, gives each row's last observed RGB hex colour.",
+ "verbs": {
+  "temporarily_occludes": true
+ },
+ "repeats": 3,
+ "iou": 0.5,
+ "input_tokens": 5500,
+ "tokenizer_sha256": "633518aad78f9f61bae2ae420d621215754a4424c918b052cd8c22a3b59e99d2",
+ "wrapper_tokens": 9,
+ "cases": {
+  "v1": {
+   "source": "1d7a23e0",
+   "frame_ids": [
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111
+   ],
+   "image_sha256": [
+    "50b9239c291d547e779a13c084a6871e2bce05fd7da914690725052cfbcbcdad",
+    "20136922aac1e375a8134bb9d03363f2476b3b4c0dd8843ea8a51f71d191d25b",
+    "6a66678abee92eb50526fe60a7801188e31376b04e92acbf0a1353f55474c754",
+    "5885d622494ee073119c408172a14e9efc4eee53f492146ff04a414ea71d1ec6",
+    "1ca8fdf250f8845fb7a53e040de23627124912f19776831249f5bcef3d4b05ec",
+    "c4c808f4c5c41488688f312514082ea0a72d4c099bf29db0b93f22f45a8811c4",
+    "d987d225c0d56e5a071abaf2dc5f00105793c6d3bb4646d2015c776f7acc435f",
+    "626f2d441b5b401e601d468924f290822f7236a783f72dea193969bc0f992cbf"
+   ],
+   "mask_sha256": [
+    "8112ba88d422a3a21af89b2c3277adc7bd3de85236771b856911d45c8df6af3c",
+    "638ebd0f3e487255517e6a31db733ebc16a936e4307915207d377976d5f56092",
+    "6e294c7a48965142e0643c672cb5f12d5f12f669e8b17f757bd5ca342f6af1e6",
+    "cb238d79bdd0ed29054f63e8fdbcdf212bb7c997fc9c6ebb898b2efa96227933",
+    "272f3886ed4ebcb1e810ff899fcb292d76d87c476f73d10bfb85653df4bc5bcb",
+    "02bf969fb333ee86948cabe9b0e12fb72d62950ec99a5acd3b6892d4aa7773bb",
+    "f646a0027a19646e96d0f7b7ddcf0eac13bcc34d4dddded653deabe1f0303593",
+    "10d896a84bac038ab8264c85b01e3cfbd8169c03940c74260bd61acab7b14c6f"
+   ],
+   "targets": [
+    {
+     "id": 2000,
+     "label": "person",
+     "bbox_px": [
+      342.7083333333333,
+      139.83050847457628,
+      383.3333333333333,
+      260.59322033898303
+     ]
+    },
+    {
+     "id": 2005,
+     "label": "person",
+     "bbox_px": [
+      180.20833333333334,
+      42.3728813559322,
+      381.25,
+      627.1186440677966
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2005,
+     "temporarily_occludes",
+     2000
+    ]
+   ],
+   "disappearances": [
+    [
+     2005,
+     2000,
+     107,
+     110
+    ]
+   ],
+   "padding_tokens": {
+    "before": 1152,
+    "after": 984
+   },
+   "packets": {
+    "before": "a41975b1ca1108b35fb48346395147ab9fa6962482c3ed3fd4e2f5db41ec3f41",
+    "after": "67695f8c45dca30535c2adebab5d12f0ed9dbae512e8e7de75aa0d3f9329cf05"
+   }
+  },
+  "v2": {
+   "source": "3b671a61",
+   "frame_ids": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "image_sha256": [
+    "906434eaf256b5bf6541b399e0006655d18330a560f47334cbe3b22f033b0742",
+    "3f5c3893ccadd50c03e1cd4d4543dd75e5a615559da4be5cc79929b08f5762c1",
+    "5f4804873a5f1427bb91ec0f857ca5767448da82728b611291a536ead774dd36",
+    "154b32519a0b413ff4c7e4d55011eac3c43374be91da8329bfee7c0536bb00f1",
+    "7577610255c384870cff6813c0361ceacc0013d4874819b080e43cb2f7b02438",
+    "f3dfffab7837be93707135ae4b4ab91615299a8bf95e0740b6094a7f4dced966",
+    "2e9b1ba361137654c8731275fb16d72fbeb7ef0c5d68f7ee5d7a5df2c3f963d2",
+    "7902f2fb358ea762584b174d90e9a89aecb096a4a6aec79a5291271b571e474a"
+   ],
+   "mask_sha256": [
+    "13a5a69d8840313b03826f4f2565a3b1225b12173ed600b2dcfc9b1e9f18ea02",
+    "c34c8a21f7eb1d5f9a16947e8b83ba1c1e8e0f1ff4d75e3459c2afdcac3f2763",
+    "431111a7ae3c1730675bf89cff25ed9671f14f829ca187c5c3f528b92c3eb412",
+    "e51afb1e1f7b4dffc881e674301d975f90adc2852db5f822764cf223c4c94b75",
+    "6374bdac7fa16115da2d002c25e5e38a81b01aa01b80b8d0286130127c8aeb69",
+    "d10eb597b30e6249f239004889ae48a51e0ab2d622b3018b4414beda2d226814",
+    "1c17042b007c0f6c4b75b5e53a3cfeb6621c54b0b1d0debefb37faa28410f9b7",
+    "825364cb345bc0f2a71636f5efcc72223fc4864d68e37383bc0d75b67f791498"
+   ],
+   "targets": [
+    {
+     "id": 2000,
+     "label": "person",
+     "bbox_px": [
+      447.22222222222223,
+      429.1666666666667,
+      559.2592592592592,
+      490.1041666666667
+     ]
+    },
+    {
+     "id": 2001,
+     "label": "person",
+     "bbox_px": [
+      0.0,
+      417.7083333333333,
+      252.77777777777777,
+      461.9791666666667
+     ]
+    }
+   ],
+   "actions": [
+    [
+     2001,
+     "temporarily_occludes",
+     2000
+    ]
+   ],
+   "disappearances": [
+    [
+     2001,
+     2000,
+     7,
+     10
+    ]
+   ],
+   "padding_tokens": {
+    "before": 981,
+    "after": 776
+   },
+   "packets": {
+    "before": "be5953db442fcd4bc0a662fffa2400dc240d0201940f5611cde1a2058ea343e1",
+    "after": "1554262d321b0aad5123e9f502a5673e547d3c9917e67e95781eeb3741558baa"
+   }
+  }
+ },
+ "dataset": "ovis",
+ "sample_ms": 200,
+ "variants": [
+  "reappearance_motion",
+  "foreground_motion"
+ ]
+}

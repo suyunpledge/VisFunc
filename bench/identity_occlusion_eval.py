@@ -32,6 +32,30 @@ PROMPT = (
     "A missing anchor alone cannot establish an occlusion. Include only supported actions."
 )
 BUDGET = 5500
+FOREGROUND_VARIANTS = ["reappearance_motion", "foreground_motion"]
+MICRO_VARIANTS = ["foreground_motion", "micro_motion"]
+PAIRED_PROTOCOLS = {
+    "foreground": (FOREGROUND_VARIANTS, (5, 6)),
+    "micro": (MICRO_VARIANTS, (6, 7)),
+}
+FOREGROUND_WIRE_VERSION = "anonymous-contour-texture-motion/1"
+FOREGROUND_FIELDS = (
+    "version",
+    "bridge_checks",
+    "region_rgb",
+    "co_motion",
+    "island_parts",
+    "source_size",
+    "analysis_size",
+    "samples",
+    "xy_scale",
+    "grid",
+    "texture_fields",
+    "texture_cells",
+    "common_step_xy",
+    "parts",
+    "part_columns",
+)
 DETAIL_PROMPT = (
     "Read anonymous function measurements of consecutive samples. List visible people in the "
     "final sample with tight boxes [left,top,right,bottom], axes normalized independently to "
@@ -70,6 +94,18 @@ def local_budget(tokenizer_file):
     return tokenizer, offsets.pop()
 
 
+def foreground_wire(compact, native_revision):
+    """Keep the complete common layout while hiding which encoder supplied the rows."""
+    if compact["version"] != f"svsg.contour-texture-motion/{native_revision}":
+        raise ValueError("unexpected native measurement version")
+    if set(compact) != set(FOREGROUND_FIELDS):
+        raise ValueError("measurement fields differ from the paired foreground protocol")
+    return {
+        key: FOREGROUND_WIRE_VERSION if key == "version" else compact[key]
+        for key in FOREGROUND_FIELDS
+    }
+
+
 def prepare(data, out, tokenizer_file, *, detail_study=None):
     from pedestrian_clips import geometry_summary
 
@@ -78,7 +114,9 @@ def prepare(data, out, tokenizer_file, *, detail_study=None):
     tokenizer, overhead = local_budget(tokenizer_file)
     folder = detail_study["dataset"] if detail_study else "kitti"
     sample_ms = detail_study["sample_ms"] if detail_study else 100
-    reappearance = detail_study is not None and detail_study.get("protocol") == "reappearance"
+    protocol = detail_study.get("protocol") if detail_study else None
+    paired = PAIRED_PROTOCOLS.get(protocol)
+    reappearance = paired is not None or protocol == "reappearance"
     prompt = DETAIL_PROMPT if detail_study else PROMPT
     if reappearance:
         prompt += (
@@ -107,9 +145,13 @@ def prepare(data, out, tokenizer_file, *, detail_study=None):
         plan.update(
             dataset=folder,
             sample_ms=sample_ms,
-            variants=["detail_motion", "reappearance_motion"]
-            if reappearance
-            else ["identity_motion", "detail_motion"],
+            variants=paired[0]
+            if paired
+            else (
+                ["detail_motion", "reappearance_motion"]
+                if reappearance
+                else ["identity_motion", "detail_motion"]
+            ),
         )
     for n, (seq, start, events) in enumerate(detail_study["clips"] if detail_study else CLIPS, 1):
         key = f"v{n}"
@@ -133,10 +175,8 @@ def prepare(data, out, tokenizer_file, *, detail_study=None):
         pads = {}
         for mode in ("before", "after"):
             if reappearance:
-                flags = (
-                    {"detail_motion": True} if mode == "before" else {"reappearance_motion": True}
-                )
-                parts = base.compile_parts(samples, **flags)
+                variant = plan["variants"][0 if mode == "before" else 1]
+                parts = base.compile_parts(samples, **{variant: True})
             else:
                 parts = base.compile_parts(
                     samples,
@@ -144,7 +184,10 @@ def prepare(data, out, tokenizer_file, *, detail_study=None):
                     identity_motion=bool(detail_study) or mode == "after",
                     detail_motion=bool(detail_study) and mode == "after",
                 )
-            packet = dict(kind="sequence", geometry=geom, parts=groups.compact(parts), padding=".")
+            measured = groups.compact(parts)
+            if paired:
+                measured = foreground_wire(measured, paired[1][0 if mode == "before" else 1])
+            packet = dict(kind="sequence", geometry=geom, parts=measured, padding=".")
 
             def count_tokens(measurements):
                 return overhead + len(
@@ -291,7 +334,8 @@ def inspect_candidate_pool(data, out):
 
 
 def score(data, out):
-    if "reappearance_motion" in base.read(out / "plan.json").get("variants", ()):
+    variants = base.read(out / "plan.json").get("variants", ())
+    if variants == MICRO_VARIANTS or "reappearance_motion" in variants:
         from bench.reappearance_eval import score as score_reappearance
 
         return score_reappearance(data, out)
@@ -374,7 +418,7 @@ def score(data, out):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("phase", choices=["prepare", "run", "score", "inspect-pool"])
+    cli.add_argument("phase", choices=["prepare", "verify-inputs", "run", "score", "inspect-pool"])
     cli.add_argument("out", type=Path)
     cli.add_argument("--data", type=Path)
     cli.add_argument("--tokenizer", type=Path)
@@ -389,15 +433,28 @@ if __name__ == "__main__":
             args.tokenizer,
             detail_study=base.read(args.detail_study) if args.detail_study else None,
         )
-    elif args.phase == "run":
-        base.run(args.out)
+    elif args.phase in ("verify-inputs", "run"):
+        variants = base.read(args.out / "plan.json").get("variants", [])
+        paired = variants in (FOREGROUND_VARIANTS, MICRO_VARIANTS)
+        if args.phase == "verify-inputs" or paired:
+            from bench.reappearance_eval import check_foreground_lock, verify_inputs
+
+            if not args.tokenizer:
+                cli.error("input verification requires --tokenizer")
+            verify_inputs(args.out, args.tokenizer)
+            if args.phase == "run" and paired:
+                check_foreground_lock(args.out, before_calls=True)
+        if args.phase == "run":
+            base.run(args.out)
     else:
         if not args.data:
             cli.error("score requires --data")
         if args.phase == "inspect-pool":
             plan = base.read(args.out / "plan.json")
-            if "reappearance_motion" in plan.get("variants", ()):
-                cli.error("V5 exported-fragment audits are included in score")
+            if plan.get("variants") == MICRO_VARIANTS or "reappearance_motion" in plan.get(
+                "variants", ()
+            ):
+                cli.error("exported-fragment audits are included in score")
             elif "detail_motion" in plan.get("variants", ()):
                 from bench.detail_anchor_audit import audit
 

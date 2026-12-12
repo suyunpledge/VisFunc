@@ -1,0 +1,30 @@
+{
+ "v1": {
+  "source": "1d7a23e0",
+  "pool_size": 5508,
+  "samples_before_last_shot": 0,
+  "events": [
+   {
+    "person": 2000,
+    "first_return": 110,
+    "first": 2,
+    "both_boundaries": 0,
+    "continuous": 0
+   }
+  ]
+ },
+ "v2": {
+  "source": "3b671a61",
+  "pool_size": 7758,
+  "samples_before_last_shot": 0,
+  "events": [
+   {
+    "person": 2000,
+    "first_return": 10,
+    "first": 4,
+    "both_boundaries": 0,
+    "continuous": 0
+   }
+  ]
+ }
+}

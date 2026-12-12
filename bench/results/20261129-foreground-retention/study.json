@@ -1,0 +1,600 @@
+{
+ "protocol": "foreground",
+ "dataset": "ovis",
+ "sample_ms": 200,
+ "source_revision": "131d2a61dfb2130d15a8f766c0b15d5090af5397",
+ "clips": [
+  [
+   "e638e950",
+   42,
+   [
+    [
+     2005,
+     2001,
+     43,
+     45
+    ]
+   ]
+  ],
+  [
+   "5ebef6bd",
+   170,
+   [
+    [
+     2001,
+     2000,
+     174,
+     176
+    ]
+   ]
+  ],
+  [
+   "adbd400b",
+   10,
+   [
+    [
+     2000,
+     2004,
+     14,
+     16
+    ]
+   ]
+  ],
+  [
+   "78a1f4b1",
+   3,
+   [
+    [
+     2000,
+     2001,
+     7,
+     9
+    ]
+   ]
+  ],
+  [
+   "7b75dace",
+   69,
+   [
+    [
+     2001,
+     2000,
+     73,
+     75
+    ]
+   ]
+  ],
+  [
+   "fe9706b7",
+   6,
+   []
+  ]
+ ],
+ "source_metadata": [
+  {
+   "seq": "e638e950",
+   "video_id": 595,
+   "people": [
+    3516,
+    3518,
+    3520,
+    3523,
+    3524,
+    3526
+   ],
+   "names": [
+    "e638e950/img_0000043.png",
+    "e638e950/img_0000044.png",
+    "e638e950/img_0000045.png",
+    "e638e950/img_0000046.png",
+    "e638e950/img_0000047.png",
+    "e638e950/img_0000048.png",
+    "e638e950/img_0000049.png",
+    "e638e950/img_0000050.png"
+   ],
+   "return_area_at_320px_long_side": [
+    3.89
+   ],
+   "review": "Nearer windsurfer passes in front of a seated sailor. The board and rig travel with the occluder.",
+   "visible_person_ids_by_frame": [
+    [
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ]
+   ],
+   "occluder_mask_coverage_min": [
+    0.886
+   ]
+  },
+  {
+   "seq": "5ebef6bd",
+   "video_id": 10,
+   "people": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+   ],
+   "names": [
+    "5ebef6bd/img_0000171.png",
+    "5ebef6bd/img_0000172.png",
+    "5ebef6bd/img_0000173.png",
+    "5ebef6bd/img_0000174.png",
+    "5ebef6bd/img_0000175.png",
+    "5ebef6bd/img_0000176.png",
+    "5ebef6bd/img_0000177.png",
+    "5ebef6bd/img_0000178.png"
+   ],
+   "return_area_at_320px_long_side": [
+    4.0
+   ],
+   "review": "A studio dancer crosses in front of another dancer. Several dancers overlap. Only a tiny part of the rear dancer is segmented at the return.",
+   "visible_person_ids_by_frame": [
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ]
+   ],
+   "occluder_mask_coverage_min": [
+    0.754
+   ]
+  },
+  {
+   "seq": "adbd400b",
+   "video_id": 123,
+   "people": [
+    851,
+    853,
+    855,
+    857,
+    858,
+    859,
+    860,
+    861
+   ],
+   "names": [
+    "adbd400b/img_0000011.png",
+    "adbd400b/img_0000012.png",
+    "adbd400b/img_0000013.png",
+    "adbd400b/img_0000014.png",
+    "adbd400b/img_0000015.png",
+    "adbd400b/img_0000016.png",
+    "adbd400b/img_0000017.png",
+    "adbd400b/img_0000018.png"
+   ],
+   "return_area_at_320px_long_side": [
+    496.81
+   ],
+   "review": "A near motorcyclist crosses a distant standing spectator. The pan first brings that spectator into view; the scored gap occurs later, inside the frame.",
+   "visible_person_ids_by_frame": [
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004,
+     2005
+    ]
+   ],
+   "occluder_mask_coverage_min": [
+    0.937
+   ]
+  },
+  {
+   "seq": "78a1f4b1",
+   "video_id": 165,
+   "people": [
+    1186,
+    1187
+   ],
+   "names": [
+    "78a1f4b1/img_0000004.png",
+    "78a1f4b1/img_0000005.png",
+    "78a1f4b1/img_0000006.png",
+    "78a1f4b1/img_0000007.png",
+    "78a1f4b1/img_0000008.png",
+    "78a1f4b1/img_0000009.png",
+    "78a1f4b1/img_0000010.png",
+    "78a1f4b1/img_0000011.png"
+   ],
+   "return_area_at_320px_long_side": [
+    41.25
+   ],
+   "review": "A pedestrian along the bank passes in front of a person seen through a boat window. The distant person has little independent motion.",
+   "visible_person_ids_by_frame": [
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ]
+   ],
+   "occluder_mask_coverage_min": [
+    1.0
+   ]
+  },
+  {
+   "seq": "7b75dace",
+   "video_id": 109,
+   "people": [
+    744,
+    745
+   ],
+   "names": [
+    "7b75dace/img_0000070.png",
+    "7b75dace/img_0000071.png",
+    "7b75dace/img_0000072.png",
+    "7b75dace/img_0000073.png",
+    "7b75dace/img_0000074.png",
+    "7b75dace/img_0000075.png",
+    "7b75dace/img_0000076.png",
+    "7b75dace/img_0000077.png"
+   ],
+   "return_area_at_320px_long_side": [
+    26.91
+   ],
+   "review": "Two distant motorcyclists cross in a moving-camera view and both are visible again after the one-sample gap.",
+   "visible_person_ids_by_frame": [
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2001
+    ],
+    [
+     2000,
+     2001
+    ],
+    [
+     2000,
+     2001
+    ]
+   ],
+   "occluder_mask_coverage_min": [
+    0.639
+   ]
+  },
+  {
+   "seq": "fe9706b7",
+   "video_id": 422,
+   "people": [
+    2494,
+    2496,
+    2498,
+    2500,
+    2503
+   ],
+   "names": [
+    "fe9706b7/img_0000007.png",
+    "fe9706b7/img_0000008.png",
+    "fe9706b7/img_0000009.png",
+    "fe9706b7/img_0000010.png",
+    "fe9706b7/img_0000011.png",
+    "fe9706b7/img_0000012.png",
+    "fe9706b7/img_0000013.png",
+    "fe9706b7/img_0000014.png"
+   ],
+   "return_area_at_320px_long_side": [],
+   "review": "Four racing riders remain annotated through all eight frames. Two exchange horizontal ordering with a substantial partial overlap.",
+   "visible_person_ids_by_frame": [
+    [
+     2000,
+     2001,
+     2002,
+     2003
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003
+    ],
+    [
+     2000,
+     2001,
+     2002,
+     2003
+    ]
+   ],
+   "occluder_mask_coverage_min": [],
+   "partial_crossing": {
+    "pair": [
+     2000,
+     2002
+    ],
+    "max_body_box_overlap": 0.625
+   }
+  }
+ ],
+ "selection": {
+  "seed": 967313,
+  "prior_ovis_sequence_ids_excluded": [
+   "255f86ef",
+   "33f9ab47",
+   "3a739934",
+   "3ba93641",
+   "3f003746",
+   "662a1846",
+   "6e4ee861",
+   "6fcd426d",
+   "80a7cf7b",
+   "831498e4",
+   "86a2b59f",
+   "9e85179b",
+   "a938c6b2",
+   "a95f0aea",
+   "b604f2dd",
+   "c1a40349",
+   "c2e88575",
+   "e1c48bdd",
+   "e35a8262",
+   "f45d3823"
+  ],
+  "upstream": "https://huggingface.co/datasets/QuanzhuNiu/OVIS_RGBD",
+  "prior_ovis_trials": [
+   "20261129-small-reappearance",
+   "20261129-reappearance-retention"
+  ],
+  "selection_basis": "Screened OVIS train person instance annotations in a fixed shuffled sequence order; excluded the union of prior published OVIS recordings and archived shortlists, negative candidates and prior frame-cache directories. Screened all remaining qualifying clips before selecting for diversity of camera/object motion and group size. Inspected RGB and instance masks only. Eight consecutive annotated samples. All internal visibility gaps for all final visible people were checked. All five full gaps have at least two observations on both sides, all five people stay visible through the end. One explicitly verified partial crossing.",
+  "initial_annotation_candidates_ordered": [
+   "6acd353f",
+   "3b671a61",
+   "6075d6b0",
+   "e638e950",
+   "78a1f4b1",
+   "1d7a23e0",
+   "5ebef6bd",
+   "adbd400b",
+   "7b75dace",
+   "9061dac9"
+  ],
+  "additional_rgb_reviewed": [
+   "9061dac9",
+   "6acd353f",
+   "6075d6b0"
+  ],
+  "review_decisions": {
+   "9061dac9": "Excluded because sails made human attribution ambiguous.",
+   "6acd353f": "Excluded because the nearer motorcycle carries two riders, and attribution to an individual rider is ambiguous.",
+   "6075d6b0": "Clear crossing but another two-rider moving-camera scene was already included."
+  }
+ }
+}
