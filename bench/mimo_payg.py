@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
+import secrets
 import sqlite3
 import threading
 import time
 import urllib.error
 import urllib.request
+from contextlib import closing
 from decimal import Decimal
 from pathlib import Path
 
@@ -68,7 +71,7 @@ class Meter:
         self._session = dict(sent=0, reused=0, prompt=0, cached=0, output=0, nanoyuan=0)
         if self.limit <= 0:
             raise ValueError("positive CNY budget required")
-        with self.db() as db:
+        with closing(self.db()) as db, db:
             db.execute(
                 "create table if not exists attempts("
                 "task text primary key, digest text, amount integer, receipt text)"
@@ -82,10 +85,26 @@ class Meter:
         with self._lock:
             return self._session.copy()
 
+    def bind_slots(self, keys):
+        """A slot label alone must not authorize cross-account receipt reuse."""
+        with closing(self.db()) as db, db:
+            db.execute("begin immediate")
+            db.execute(
+                "create table if not exists accounts (slot text primary key,salt blob,tag blob)"
+            )
+            for slot, key in keys.items():
+                saved = db.execute("select salt,tag from accounts where slot=?", (slot,)).fetchone()
+                salt = saved[0] if saved else secrets.token_bytes(32)
+                tag = hmac.digest(key.encode(), salt + slot.encode(), "sha256")
+                if not saved:
+                    db.execute("insert into accounts values(?,?,?)", (slot, salt, tag))
+                elif not hmac.compare_digest(tag, saved[1]):
+                    raise ValueError("credential assignment differs from the saved ledger")
+
     def reserve(self, task, digest, model):
         _, miss, out = RATES[model]
         worst = RESERVED_INPUT * miss + MAX_OUTPUT * out
-        with self.db() as db:
+        with closing(self.db()) as db, db:
             db.execute("begin immediate")
             prior = db.execute(
                 "select digest,receipt from attempts where task=?", (task,)
@@ -102,13 +121,17 @@ class Meter:
 
     def settle(self, task, row):
         # Retain the full reservation if the provider did not return trustworthy usage.
-        with self.db() as db:
+        with closing(self.db()) as db, db:
             db.execute(
                 "update attempts set amount=coalesce(?,amount), receipt=? where task=?",
                 (row.get("nanoyuan"), json.dumps(row, allow_nan=False), task),
             )
 
     def call(self, task, model, key, content):
+        return self.call_with_source(task, model, key, content)[0]
+
+    def call_with_source(self, task, model, key, content):
+        """Return (receipt, sent_now). Replaying a receipt never refreshes remote history."""
         if not key or model not in RATES:
             raise ValueError("missing credential or unsupported model")
         # This adapter is for short text and the fixture's seven small local frames.
@@ -123,8 +146,9 @@ class Meter:
         if saved is not None:
             with self._lock:
                 self._session["reused"] += 1
-            return saved
+            return saved, False
         row = {"digest": digest, "model": model, "status": 0, "answer": None}
+        row["sent_at"] = int(time.time())
         start = time.perf_counter()
         try:
             request = urllib.request.Request(
@@ -161,4 +185,4 @@ class Meter:
             if "nanoyuan" in row:
                 for field in ("prompt", "cached", "output", "nanoyuan"):
                     self._session[field] += row[field]
-        return row
+        return row, True

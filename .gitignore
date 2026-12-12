@@ -25,6 +25,8 @@ online.sqlite
 online.sqlite-*
 usage.sqlite
 usage.sqlite-*
+mimo-layout.sqlite
+mimo-layout.sqlite-*
 
 # 模型权重
 *.pt

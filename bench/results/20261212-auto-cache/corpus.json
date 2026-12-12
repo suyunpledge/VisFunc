@@ -1,0 +1,33 @@
+{
+  "archive": "surface-auto-20261212.zip",
+  "sha256": "dd8d33d307bbd66cbd513c075ecd89758482f9c28877f6cd49112f86df5ef838",
+  "groups": {
+    "new": {
+      "seed": 49061373,
+      "chromium": "158.0.8127.18",
+      "count": 16,
+      "manifest": "2c16027f69863b901863d8e0a80fba070cd3cd8813a958f04c65ca1b3da83b70",
+      "measurements": "eb39fd7fb16adfb4d3a2906f5e79f1ecc0be97c280a5b9f694a48800d29047d6"
+    },
+    "process": {
+      "seed": 30668187,
+      "chromium": "158.0.8127.18",
+      "count": 32,
+      "manifest": "d4a1206fdc311e5e507907df1776eb16081604111dcd7ed071bfcb3dc5284872",
+      "measurements": "cf2f790c01166f9a32051ce9d7dafa83bd417e005da443d49e5e0f5649733359"
+    }
+  },
+  "prior": {
+    "surface-20261212.zip": "6f5b670d5bbcaf8b0cb77849b2806b92d28f3c0e219f9aed642efdfe0b9c2ba8",
+    "surface-cache-20261212.zip": "14128fe5f5871c86aa4e876c095fa3e26cfb45da18df0aa9f317251ec776b0a3"
+  },
+  "prior_clips": 128,
+  "duplicate_files": 0,
+  "single": {
+    "seed": 64810991,
+    "chromium": "158.0.8127.18",
+    "count": 16,
+    "manifest": "30fa67f82e0ad5442cceb753c91e424afbc0ad1d3be77f368d46c363391b6e97",
+    "measurements": "03466dad16fa6d1abab1af99fa36981fe13e0d047a78b42e1f9bc21bbf18f21e"
+  }
+}

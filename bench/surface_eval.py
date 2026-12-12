@@ -146,17 +146,22 @@ def _number(v):
     return type(v) in (int, float) and -1e7 < v < 1e7
 
 
+def valid_format(answer):
+    """Check the response contract without consulting a clip or its ground truth."""
+    return (
+        isinstance(answer, dict)
+        and answer.get("kind") in KINDS
+        and "start_ms" in answer
+        and "duration_ms" in answer
+    )
+
+
 def score(case, answer):
     """Count unparseable responses as misses, separate from valid wrong answers."""
     c = case["design"]
     family = c["family"]
     want = family if family in TARGETS else "other"
-    bad = (
-        not isinstance(answer, dict)
-        or answer.get("kind") not in KINDS
-        or "start_ms" not in answer
-        or "duration_ms" not in answer
-    )
+    bad = not valid_format(answer)
     if bad:
         answer = {}
     kind = answer.get("kind")

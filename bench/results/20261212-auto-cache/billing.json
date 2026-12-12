@@ -1,0 +1,79 @@
+{
+  "currency": "CNY",
+  "date": "2026-12-12",
+  "provider_billing_date": "2026-12-13",
+  "mode": "online pay-as-you-go",
+  "ceiling_cny": "2.50",
+  "http_200": 1504,
+  "totals": {
+    "prompt": 1478132,
+    "cached": 496000,
+    "output": 74572,
+    "nanoyuan": 2256609600
+  },
+  "by_slot_model": [
+    {
+      "slot": "A",
+      "model": "mimo-v2.6-flash",
+      "prompt": 369560,
+      "cached": 118656,
+      "output": 18770,
+      "nanoyuan": 290817120,
+      "calls": 376,
+      "daily_tokens_match": false,
+      "daily_delta_cny": null,
+      "daily_tariff_consistent": true
+    },
+    {
+      "slot": "A",
+      "model": "mimo-v2.6-pro",
+      "prompt": 369506,
+      "cached": 124288,
+      "output": 18040,
+      "nanoyuan": 847001200,
+      "calls": 376,
+      "daily_tokens_match": true,
+      "daily_delta_cny": "0.847002",
+      "daily_tariff_consistent": true
+    },
+    {
+      "slot": "B",
+      "model": "mimo-v2.6-flash",
+      "prompt": 369506,
+      "cached": 122624,
+      "output": 19440,
+      "nanoyuan": 288214480,
+      "calls": 376,
+      "daily_tokens_match": true,
+      "daily_delta_cny": "0.288215",
+      "daily_tariff_consistent": true
+    },
+    {
+      "slot": "B",
+      "model": "mimo-v2.6-pro",
+      "prompt": 369560,
+      "cached": 130432,
+      "output": 18322,
+      "nanoyuan": 830576800,
+      "calls": 376,
+      "daily_tokens_match": false,
+      "daily_delta_cny": null,
+      "daily_tariff_consistent": true
+    }
+  ],
+  "plans_sha256": {
+    "new": "7150c015f73b95bd29b94eb86d5dce45964dbf3a4d94ef03da6b57981b45aa91",
+    "repeat": "09503b9c0aa9ce53f83a8ed519bfe0b70544668a02dc091aca62985646bbd4b6",
+    "exact": "d3a4cac3a0b577467ed5b31c41def2e54430d3336a7e3229570f2bf7a03639d6",
+    "guard": "7726918d7202e5930062d5bfbd660436311edebd0be1d66056a01b567c47260e"
+  },
+  "local_replay": {
+    "sent": 0,
+    "reused": 1504,
+    "prompt": 0,
+    "cached": 0,
+    "output": 0,
+    "nanoyuan": 0
+  },
+  "basis": "Per-call usage and published online tariff. Daily deltas omitted where concurrent traffic was present."
+}

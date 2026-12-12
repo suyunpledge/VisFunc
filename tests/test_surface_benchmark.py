@@ -328,3 +328,170 @@ def test_cache_trials_reproduce_costs_prefix_bytes_and_scores(tmp_path):
         assert aggregate(rows) == json.loads((data / group / "scores.json").read_bytes())
     assert dict(total) == bill["totals"]
     assert total["nanoyuan"] <= 1_800_000_000
+
+
+def test_auto_cache_comparison_reproduces_both_routes_and_actual_bill(tmp_path):
+    from surface_auto import PRIME, cohort, exact_estimates, single_counts
+    from surface_auto import aggregate as auto_scores
+    from surface_cache import counts
+
+    bench = Path(__file__).resolve().parents[1] / "bench"
+    folder = bench / "results/20261212-auto-cache"
+    corpus = json.loads((folder / "corpus.json").read_bytes())
+    bill = json.loads((folder / "billing.json").read_bytes())
+    archive = bench / "corpus" / corpus["archive"]
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == corpus["sha256"]
+    previous_ids, previous_digests = set(), set()
+    for filename, digest in corpus["prior"].items():
+        old = bench / "corpus" / filename
+        assert hashlib.sha256(old.read_bytes()).hexdigest() == digest
+        with zipfile.ZipFile(old) as z:
+            for n in z.namelist():
+                if n.endswith("/manifest.json"):
+                    for c in json.loads(z.read(n))["rows"]:
+                        previous_ids.add(c["id"])
+                        previous_digests.add(c["sha256"])
+    assert len(previous_ids) == corpus["prior_clips"] == 128
+    with (folder / "trials.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    remaining = {(r["phase"], r["id"], r["model"], r["arm"], r["layout"]): r for r in rows}
+    assert len(rows) == len(remaining) == 1216
+    assert {int(r["seq"]) for r in rows} == set(range(1, 1217))
+    observed = Counter()
+    with zipfile.ZipFile(archive) as z:
+        for group, meta in corpus["groups"].items():
+            phase = "new" if group == "new" else "repeat"
+            frozen = (folder / f"{phase}-plan.json").read_bytes()
+            assert hashlib.sha256(frozen).hexdigest() == bill["plans_sha256"][phase]
+            choices = json.loads(frozen)
+            manifest = z.read(group + "/chrome-holdout/manifest.json")
+            measurements = z.read(group + "/after-chrome.json")
+            assert hashlib.sha256(manifest).hexdigest() == meta["manifest"]
+            assert hashlib.sha256(measurements).hexdigest() == meta["measurements"]
+            cases = json.loads(manifest)["rows"]
+            assert len(cases) == meta["count"]
+            inputs = json.loads(measurements)
+            for case in cases:
+                name = case["id"]
+                assert name not in previous_ids and case["sha256"] not in previous_digests
+                previous_ids.add(name)
+                previous_digests.add(case["sha256"])
+                video = z.read(f"{group}/chrome-holdout/{name}.mp4")
+                assert hashlib.sha256(video).hexdigest() == case["sha256"] == inputs[name]["sha256"]
+                media = None
+                if os.getenv("VISFUNC_VERIFY_PNG") == "1":
+                    movie = tmp_path / "auto.mp4"
+                    movie.write_bytes(video)
+                    media = images(movie, case["frames"])
+                snapshots = dict(after=inputs[name]["summary"], compact=inputs[name]["compact"])
+                prior = "none" if phase == "new" else cohort(case)
+                for m, model in enumerate((FLASH, PRO)):
+                    slot = "AB"[(case["repeat"] + m) % 2]
+                    for arm in CACHE_ARMS:
+                        task = f"{name}/{model}/{slot}/{arm}"
+                        decision = choices.pop(task)
+                        candidates = [(phase, "prefix"), (phase, "legacy")]
+                        if phase == "repeat" and arm in PRIME:
+                            candidates.append(("prime", prior))
+                        for batch, layout in candidates:
+                            row = remaining.pop((batch, name, model, arm, layout))
+                            assert (row["slot"], row["prior"]) == (slot, prior)
+                            if batch != "prime":
+                                assert row["planned"] == decision["layout"]
+                                assert row["reason"] == decision["reason"]
+                                if row["planned"] == layout:
+                                    assert row["digest"] == decision["digest"]
+                            row.update(_audit_trial(case, row, snapshots, media, layout=layout))
+                            row["elapsed_ms"] = int(row["elapsed_ms"])
+                            observed.update({k: row[k] for k in bill["totals"]})
+            assert not choices
+    assert not remaining
+    assert len(previous_ids) == 176
+    with (folder / "single.csv").open(encoding="utf-8", newline="") as f:
+        singles = list(csv.DictReader(f))
+    assert len(singles) == 288
+    guard_file = (folder / "guard-plan.json").read_bytes()
+    assert hashlib.sha256(guard_file).hexdigest() == bill["plans_sha256"]["guard"]
+    guard = json.loads(guard_file)
+    assert Counter(v[1] for v in guard.values()) == dict(
+        format_failure=1, cold_twice=1, recent_media=14
+    )
+    assert len(rows) + len(singles) == bill["http_200"]
+    with zipfile.ZipFile(archive) as z:
+        manifest = z.read("single/chrome-holdout/manifest.json")
+        measures = z.read("single/after-chrome.json")
+        assert hashlib.sha256(manifest).hexdigest() == corpus["single"]["manifest"]
+        assert hashlib.sha256(measures).hexdigest() == corpus["single"]["measurements"]
+        inputs = json.loads(measures)
+        for case in json.loads(manifest)["rows"]:
+            name = case["id"]
+            assert name not in previous_ids and case["sha256"] not in previous_digests
+            previous_ids.add(name)
+            previous_digests.add(case["sha256"])
+            video = z.read(f"single/chrome-holdout/{name}.mp4")
+            assert hashlib.sha256(video).hexdigest() == case["sha256"] == inputs[name]["sha256"]
+            media = None
+            if os.getenv("VISFUNC_VERIFY_PNG") == "1":
+                movie = tmp_path / "only.mp4"
+                movie.write_bytes(video)
+                media = images(movie, case["frames"])
+            snapshots = dict(after=inputs[name]["summary"], compact=inputs[name]["compact"])
+            subset = [r for r in singles if r["id"] == name]
+            assert len(subset) in (16, 20)
+            assert len({(r["phase"], r["model"], r["arm"]) for r in subset}) == len(subset)
+            for r in subset:
+                assert r["slot"] == "AB"[(case["repeat"] + (r["model"] == PRO)) % 2]
+                legacy = r["phase"] in ("single_seed", "single_old") and r["arm"] in (
+                    "frames",
+                    "frames_after",
+                )
+                if r["phase"] == "single_guard":
+                    task = "/".join(r[k] for k in ("id", "model", "slot", "arm"))
+                    earlier = [
+                        s
+                        for s in subset
+                        if s["arm"] == r["arm"]
+                        and s["model"] == r["model"]
+                        and s["phase"] in ("single_seed", "single_old")
+                    ]
+                    assert len(earlier) == 2
+                    bad = any(
+                        str(s["format_fail"]) == "True" and s["phase"] == "single_old"
+                        for s in earlier
+                    )
+                    cold = all(int(s["cached"]) * 2 < int(s["prompt"]) for s in earlier)
+                    reason = "format_failure" if bad else ("cold_twice" if cold else "recent_media")
+                    assert guard[task] == [r["layout"], reason]
+                    legacy = not (bad or cold)
+                assert r["layout"] == ("legacy" if legacy else "prefix")
+                r.update(_audit_trial(case, r, snapshots, media, layout=r["layout"]))
+                r["elapsed_ms"] = int(r["elapsed_ms"])
+                observed.update({k: r[k] for k in bill["totals"]})
+    assert len(previous_ids) == 192
+    exact = (folder / "exact-plan.json").read_bytes()
+    assert hashlib.sha256(exact).hexdigest() == bill["plans_sha256"]["exact"]
+    split = json.loads(exact)
+    assert split["paired_trial"] == bill["plans_sha256"]["repeat"]
+    assert len(split["fit"]) == 12 and len(split["held_out"]) == 20
+    assert len(split["routes"]) == 320
+    for r in rows:
+        if r["phase"] == "repeat":
+            key = "/".join(r[k] for k in ("id", "model", "slot", "arm"))
+            match = r["prior"] == "legacy" and r["arm"] in ("frames", "frames_after")
+            assert split["routes"][key]["layout"] == ("legacy" if match else "prefix")
+    recomputed = auto_scores(rows)
+    recomputed["exact"] = exact_estimates(rows, split)
+    recomputed["single"] = single_counts(singles)
+    recomputed["physical_calls"] = counts(rows + singles)
+    assert recomputed == json.loads((folder / "scores.json").read_bytes())
+    assert dict(observed) == bill["totals"]
+    assert observed["nanoyuan"] <= 2_500_000_000
+    assert bill["local_replay"] == dict(
+        sent=0, reused=len(rows) + len(singles), prompt=0, cached=0, output=0, nanoyuan=0
+    )
+    for entry in bill["by_slot_model"]:
+        subset = [
+            r for r in rows + singles if r["model"] == entry["model"] and r["slot"] == entry["slot"]
+        ]
+        assert len(subset) == entry["calls"]
+        assert all(sum(r[k] for r in subset) == entry[k] for k in observed)
