@@ -62,7 +62,7 @@ Seed Pro 的前两列各含一次传输失败，完整可用的 clip_b 三列分
 9. Forge 多配置匹配显式报歧义，通过 --providers 精确指定槽；记录 slot、endpoint、requested model。
 10. 修正中文快速开始上传字段及默认 detector 说明。
 
-验证：全量 287 项通过；最后格式/输入边界调整后，相关 58 项再次通过。Ruff 对新增模块及 SVSG 改动通过。现有第三方 Starlette/AnyIO 弃用警告 1 条。未提交 Git，保留 Claude 先前改动。
+验证：全量 287 项通过；最后格式/输入边界调整后，相关 58 项再次通过。Ruff 对新增模块及 SVSG 改动通过。现有第三方 Starlette/AnyIO 弃用警告 1 条。未提交 Git。
 
 ## 统计范围与成本
 

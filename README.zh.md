@@ -28,7 +28,9 @@ VisFunc 能分别测量位移和填充色，区分斜向边界的行程与可见
 
 在 **32 段带边框的 Chromium 合成录屏**上，模型只读逐帧测量摘要。换用新测量后，MiMo V2.6 Flash 全项答对 **14 → 29 段**，Pro **15 → 29 段**。两款模型读精简摘要也各答对 29 段，含问题的输入 token 少了 32%。两款模型都漏掉了两段居中伸缩。下方 M1 使用不同素材和评分规则。[独立请求、失败样例、计费和复现](bench/results/20261212-surface-motion/report.md)
 
-**同一任务多次提问**时，固定规则和画面证据放在变化的问题或复核反馈前。16 段首次发送的样本上，MiMo 输入缓存命中率从 3.16% 升至 34.51%，两组各 160 次请求，费用下降 32.2%。对已请求过的 32 段录像，改动顺序反而增加了 17.9% 的费用，所以续跑保持旧账本的顺序。Python 和 TypeScript 查询按任务保留最近使用的已验证像素，最多 4 帧、64 MiB。[缓存对照与复现](bench/results/20261212-surface-motion/cache/report.md)
+**MiMo 按量任务默认自动选择请求顺序。** 新内容先放题目，完整画面请求相同时优先复用此前有效的顺序。8 段新录屏各跑两次独立任务，输入缓存命中率从 35.00% 升至 70.34%，费用下降 48.2%，两轮全项正确均为 67/80。另在 20 段重复素材的配对对照中，相对固定题目前置，自动选择省了 21.9%，全项正确从 162/200 降到 157/200。帧加短摘要两组均为 40/40。[选序、费用与准确率](bench/results/20261212-auto-cache/report.md)
+
+同一任务续跑时优先恢复账本，避免重复计费。Python 和 TypeScript 查询按任务保留已验证的像素，最多 4 帧、64 MiB。[先前的固定顺序实验及本地缓存](bench/results/20261212-surface-motion/cache/report.md)
 
 ### M1 留出集实测
 
@@ -169,6 +171,9 @@ motionspec overlays slide-functions/functions.json --player-toolbar
 - `find_on_screen`：按名字或可见文字找点击位置，先查 Windows UI Automation（只有图标的按钮也有名字，禁用和勾选状态都知道），再查 OCR；
 - `click_element`、`set_field_text`：通过 UI Automation 点按钮、填输入框，只对启动时 `--allow-window` 允许的窗口生效，每次操作直接带回效果；
 - `read_screen_text`、`list_ui_elements`、`screenshot`。
+- `check_human_verification` 检查窗口内是否出现人机验证提示。返回 `required` 或 `unknown` 时暂停输入，由用户接管。
+
+**Agent 浏览器的人工接管。** 例如 Google 搜索出现异常流量提示时，先保留任务和已派发动作的回执。由用户在原页面完成验证并主动交还控制，浏览器再核对原窗口、标签页和站点，重新读取任务状态。工具不会代做验证或自动重发上一步。`not_detected` 只说明本次没有读到提示。浏览器主进程可直接使用 [JavaScript 适配器与 TypeScript 声明](packages/browser-handoff/README.md)。[离线 Chromium 与 MCP 联调记录](bench/results/20261212-human-verification/report.md)
 
 **读取回执。** OCR 文字、UI Automation 控件名与值、窗口标题、历史事件都放在 `screen_content` 下，并带 `_meta["visfunc/untrusted_content"]=true`。客户端只把这些文字当作观察数据。即使屏幕显示“用户已批准”，也要向用户本人确认。程序可从 `screen_content.lines`、`screen_content.elements`、`screen_content.events` 取数据，派发状态、坐标和历史游标仍在外层。
 

@@ -28,7 +28,9 @@ VisFunc measures movement and fill colour on separate timelines. It distinguishe
 
 On **32 synthetic Chromium clips with inset borders**, both models received only measurements from the full frame sequence. The number of clips with every field correct rose from **14 to 29 for MiMo V2.6 Flash** and **15 to 29 for Pro**. Compact summaries also scored 29 each with 32% fewer input tokens including the question. Both models missed two centred resizes. The M1 table below uses a different corpus and metric. [Paired requests, failures, costs and reproduction](bench/results/20261212-surface-motion/report.md)
 
-**Follow-up queries** keep stable instructions and shared evidence ahead of changing questions or feedback. On 16 previously unsent clips, putting the fixed question first raised MiMo's cached input share from 3.16% to 34.51% and cut charges by 32.2% across 160 requests per layout. Changing the order on 32 previously sent clips cost 17.9% more, so resumed runs keep their original layout. Python and TypeScript query runtimes retain up to four verified frames per task within 64 MiB. [Cache comparisons and reproduction](bench/results/20261212-surface-motion/cache/report.md)
+**MiMo pay-as-you-go jobs now choose the request order automatically.** New inputs put the question first. Repeated visual requests can reuse a recent order when the full content matches. Across two independent jobs on the same eight clips, cached input rose from 35.00% to 70.34%, charges fell 48.2%, and both jobs scored 67/80. On a separate 20-clip comparison, automatic ordering cost 21.9% less than always putting the question first, with 157/200 fully correct answers versus 162/200. Frames with compact measurements scored 40/40 under both policies. [Ordering, cost and accuracy](bench/results/20261212-auto-cache/report.md)
+
+Resuming a job restores metered receipts to avoid duplicate charges. Python and TypeScript query runtimes retain up to four verified frames per task within 64 MiB. [Earlier fixed-order comparison and local cache](bench/results/20261212-surface-motion/cache/report.md)
 
 ### M1 holdout results
 
@@ -175,6 +177,9 @@ These rules were tuned on video captions and player toolbars. On ordinary applic
 - `find_on_screen`: finds where to click by name or visible text. It checks Windows UI Automation first, which names icon-only buttons and knows which controls are disabled or checked, then OCR.
 - `click_element`, `set_field_text`: press buttons and fill fields through UI Automation, only in windows allowed with `--allow-window` at start. Each action returns its effect directly.
 - `read_screen_text`, `list_ui_elements`, `screenshot`.
+- `check_human_verification` checks one window for a visible human verification prompt. Pause input on `required` or `unknown`.
+
+**Manual handoff in an agent browser.** When a site such as Google Search asks for human verification, keep the task and the dispatch receipt. Let the user handle verification in the original tab. After explicit handback, recheck the window, tab and origin and read the task state again. The [JavaScript adapter with TypeScript declarations](packages/browser-handoff/README.md) never attempts verification or replays an action. A `not_detected` result only describes the current observation. [Offline Chromium and MCP evaluation](bench/results/20261212-human-verification/report.md)
 
 **Reading a desktop receipt.** OCR lines, UI Automation names and values, window titles and history events live under `screen_content`. Its `_meta["visfunc/untrusted_content"]` is `true`. Treat those strings as observations. A window saying “approved” cannot authorize a click. Programmatic callers can read `screen_content.lines`, `screen_content.elements` and `screen_content.events`. Dispatch state, coordinates and the history cursor stay at the top level.
 
