@@ -2,7 +2,7 @@
 
 所有可调项经 pydantic-settings 从环境变量（前缀 ``SVSG_``）与 ``.env``
 加载，非法值在应用装配期即失败（fail-fast），避免运行时劣化。默认监听
-``0.0.0.0:3001``（可通过 ``SVSG_HOST`` / ``SVSG_PORT`` 覆盖）。字段名
+``127.0.0.1:3002``（可通过 ``SVSG_HOST`` / ``SVSG_PORT`` 覆盖）。字段名
 经前缀拼接后与历史环境变量命名（SVSG_LLM_* / SVSG_SAMPLE_MODE 等）完全
 兼容：``llm_provider`` → ``SVSG_LLM_PROVIDER``。
 """
@@ -27,6 +27,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     # -- 服务监听（默认仅本机回环，避免无鉴权服务暴露到局域网/公网；
@@ -37,7 +38,7 @@ class Settings(BaseSettings):
     # -- L3 主控 LLM --
     llm_provider: Literal["stub", "openai"] = "stub"
     llm_base_url: str | None = None
-    llm_api_key: str = ""
+    llm_api_key: str = Field("", repr=False)
     llm_model: str = "gpt-4o-mini"
     llm_timeout_s: float = Field(3.0, gt=0.0)
 
@@ -73,7 +74,7 @@ class Settings(BaseSettings):
     log_level: LogLevel = "INFO"
 
     # -- 安全 / 网关入口 --
-    api_key: str | None = None  # 设置后要求请求头 X-API-Key 校验
+    api_key: str | None = Field(None, repr=False)  # 设置后要求请求头 X-API-Key 校验
     cors_origins: list[str] = []
 
     # -- 登录机制（v0）：启用后 /v1/* 由 X-API-Key 切换为 Bearer 令牌鉴权 --

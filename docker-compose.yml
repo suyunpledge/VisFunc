@@ -3,7 +3,11 @@ services:
     build: .
     image: svsg:5.2.1
     ports:
-      - "3002:3002"
+      - "127.0.0.1:${SVSG_PORT:-3002}:3002"
+    environment:
+      SVSG_HOST: "0.0.0.0"
+      SVSG_PORT: "3002"
     env_file:
-      - .env
+      - path: .env
+        required: false
     restart: unless-stopped

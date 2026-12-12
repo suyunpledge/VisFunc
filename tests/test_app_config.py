@@ -179,3 +179,25 @@ def test_analyze_image_rejects_oversized_upload():
         data={"query": "q"},
     )
     assert resp.status_code == 413
+
+
+def test_settings_hide_credentials_in_diagnostics():
+    secret = "private-test-placeholder"
+    keys = dict.fromkeys(("api_key", "llm_api_key", "l15_api_key", "vision_api_key"), secret)
+    settings = Settings(_env_file=None, **keys)
+    assert secret not in repr(settings)
+    assert secret not in str(settings)
+    with pytest.raises(ValidationError) as exc:
+        Settings(_env_file=None, llm_provider="openai", llm_base_url="", **keys)
+    assert secret not in str(exc.value)
+
+
+def test_unexpected_non_ascii_key_gets_an_http_refusal():
+    with _client(settings=Settings(api_key="example", _env_file=None)) as client:
+        bad = client.post(
+            "/v1/analyze-image",
+            files={"file": ("demo.png", _png_bytes(), "image/png")},
+            data={"query": "q"},
+            headers=[(b"X-API-Key", b"wrong-\xff")],
+        )
+    assert bad.status_code == 401

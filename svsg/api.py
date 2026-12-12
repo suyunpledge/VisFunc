@@ -73,6 +73,12 @@ MAX_QUERY_BYTES = 4096
 EvidenceMode = Literal["submitted_ir", "image", "demo", "functions"]
 ImageCompiler = L1Compiler | FunctionImageCompiler
 
+# Build schema validators once. They hold no request data.
+_LABELS = TypeAdapter(Labels)
+_FRAME: TypeAdapter[FrameReference | None] = TypeAdapter(FrameReference | None)
+_RegionList = list[tuple[int, int, int, int]] | None
+_REGIONS: TypeAdapter[_RegionList] = TypeAdapter(_RegionList)
+
 
 class AnalyzeRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=2000)
@@ -212,7 +218,7 @@ def _api_key_dependency(settings: Settings):
             return
         provided = request.headers.get("X-API-Key")
         # 恒时比较:消除逐字符匹配的时序侧信道
-        if not provided or not hmac.compare_digest(provided, settings.api_key):
+        if not provided or not hmac.compare_digest(provided.encode(), settings.api_key.encode()):
             raise HTTPException(status_code=401, detail="无效或缺失的 API Key")
 
     return require_api_key
@@ -359,10 +365,8 @@ def create_app(
         if len(labels.encode()) + len(frame.encode()) > MAX_QUERY_BYTES:
             raise HTTPException(status_code=413, detail="识别参数过长")
         try:
-            scope = TypeAdapter(Labels).validate_json(labels)
-            reference: FrameReference | None = TypeAdapter(FrameReference | None).validate_json(
-                frame
-            )
+            scope = _LABELS.validate_json(labels)
+            reference = _FRAME.validate_json(frame)
         except ValidationError as exc:
             raise HTTPException(status_code=422, detail="无效的识别类别或帧元数据") from exc
         data, _, _ = await _read_image(file)
@@ -385,9 +389,7 @@ def create_app(
         if len(regions.encode()) > MAX_QUERY_BYTES:
             raise HTTPException(status_code=413, detail="区域参数过长")
         try:
-            boxes: list[tuple[int, int, int, int]] | None = TypeAdapter(
-                list[tuple[int, int, int, int]] | None
-            ).validate_json(regions)
+            boxes = _REGIONS.validate_json(regions)
         except ValidationError as exc:
             raise HTTPException(status_code=422, detail="无效的区域参数") from exc
         data, _, _ = await _read_image(file)

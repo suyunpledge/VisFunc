@@ -1,12 +1,5 @@
-.git
-.venv
-.idea
-.vscode
-__pycache__
-*.py[cod]
-.pytest_cache
-.mypy_cache
-.ruff_cache
-tests
-.env
-traces.jsonl
+# Keep local evidence, builds, models and configuration outside the image context.
+**
+!pyproject.toml
+!svsg/**/*.py
+!svsg/py.typed
