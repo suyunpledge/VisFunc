@@ -7,7 +7,8 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
-from .identity_motion import _camera, _foreground, _foreground_groups
+from .identity_motion import _camera, _foreground, _foreground_groups, _foreground_support
+from .small_motion import _fine_points
 
 
 @dataclass
@@ -90,6 +91,54 @@ def _motion_maps(images, grays, camera):
     return novelty, back_error, flows, affine
 
 
+def _color_masks(codes):
+    """Visit quantized colours in numeric order, within their exact support bounds."""
+    h, w = codes.shape
+    counts = np.bincount(codes.ravel())
+    # A component with fewer than five support pixels cannot pass _components.
+    colors = np.flatnonzero(counts >= 5)
+    if len(colors) < 12:
+        for code in colors:
+            yield (codes == code).astype(np.uint8), 0, 0
+        return
+    # Stable grouping keeps each colour's pixels in row order. Min/max column
+    # reductions and the first/last row give the bounds without per-colour scans.
+    order = codes.argsort(axis=None, kind="stable")
+    stops = counts.cumsum()
+    starts = stops - counts
+    columns = order % w
+    live = np.flatnonzero(counts)
+    xmin = np.minimum.reduceat(columns, starts[live])
+    xmax = np.maximum.reduceat(columns, starts[live])
+    for k in np.flatnonzero(counts[live] >= 5):
+        code = live[k]
+        x0 = int(xmin[k])
+        y0 = int(order[starts[code]] // w)
+        y1 = int(order[stops[code] - 1] // w) + 1
+        crop = codes[y0:y1, x0 : xmax[k] + 1]
+        yield (crop == code).astype(np.uint8), x0, y0
+
+
+def _components(mask, max_area, *, origin=(0, 0), max_extent=None):
+    """Return global support pixels for each accepted component, preserving holes."""
+    outlines, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    ox, oy = origin
+    for contour in outlines:
+        if not 4 <= cv2.contourArea(contour) <= max_area:
+            continue
+        x, y, bw, bh = cv2.boundingRect(contour)
+        if max_extent is not None and (min(bw, bh) < 2 or max(bw, bh) > max_extent):
+            continue
+        sub = np.zeros((bh, bw), np.uint8)
+        cv2.drawContours(sub, [contour], -1, 1, -1, offset=(-x, -y))
+        yy, xx = np.nonzero(sub & mask[y : y + bh, x : x + bw])
+        if len(xx) < 5:
+            continue
+        pixels = np.column_stack((xx + x + ox, yy + y + oy)).astype(np.int32)
+        u, v = np.rint(pixels.mean(axis=0)).astype(int)
+        yield pixels, x + ox, y + oy, bw, bh, u, v
+
+
 def _regions(rgb, novelty, error, nx, ny):
     """Extract stable connected intensity/colour regions with an interior anchor on every sample."""
     h, w = rgb.shape[:2]
@@ -108,7 +157,7 @@ def _regions(rgb, novelty, error, nx, ny):
     found = []
     if min(h, w) >= 12:
         mser = cv2.MSER.create(6, 5, max(6, min(12000, h * w // 6)), 0.35, 0.10)
-        for layer, channel in enumerate(ch):
+        for channel in ch:
             regions, boxes = mser.detectRegions(channel)
             for region, (x, y, bw, bh) in zip(regions, boxes, strict=True):
                 pixels = np.asarray(region, dtype=np.int32)
@@ -121,52 +170,25 @@ def _regions(rgb, novelty, error, nx, ny):
                     + min(2, contrast[v, u] / 20)
                     + 0.15 * min(4, len(pixels) / (bw * bh) * 4)
                 )
-                found.append((priority, pixels, x, y, bw, bh, layer))
+                found.append((priority, pixels, x, y, bw, bh, u, v))
     # Connected quantized colours also cover flat patches for which a scale-stable
     # extremum does not exist. Keep the actual support pixels rather than a rectangle.
     L, A, B = cv2.GaussianBlur(lab, (3, 3), 0).astype(np.int32).transpose(2, 0, 1)
     codes = (L // 40 * 24 + A // 12) * 24 + B // 12
-    for code in np.unique(codes):
-        mask = (codes == code).astype(np.uint8)
-        outlines, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        for contour in outlines:
-            area = cv2.contourArea(contour)
-            if not 4 <= area <= min(11000, h * w * 0.14):
-                continue
-            x, y, bw, bh = cv2.boundingRect(contour)
-            if min(bw, bh) < 2 or max(bw, bh) > max(h, w) * 0.6:
-                continue
-            sub = np.zeros((bh, bw), np.uint8)
-            cv2.drawContours(sub, [contour - np.array([x, y], np.int32)], -1, 1, -1)
-            yy, xx = np.nonzero(sub & mask[y : y + bh, x : x + bw])
-            if len(xx) < 5:
-                continue
-            pixels = np.c_[xx + x, yy + y].astype(np.int32)
-            u, v = np.rint(pixels.mean(axis=0)).astype(int)
+    for mask, x0, y0 in _color_masks(codes):
+        components = _components(
+            mask, min(11000, h * w * 0.14), origin=(x0, y0), max_extent=max(h, w) * 0.6
+        )
+        for pixels, x, y, bw, bh, u, v in components:
             priority = float(novelty[v, u] + min(2, contrast[v, u] / 20) + 0.4)
-            found.append((priority, pixels, x, y, bw, bh, 3))
+            found.append((priority, pixels, x, y, bw, bh, u, v))
     # The preceding image can fail to explain tiny newly visible patches whose
     # brightness/color are not stable extrema. Trace the connected disocclusion residual.
     for level in (0.8, 1.8):
         changed = ((error > level) & (novelty > 0.6)).astype(np.uint8)
-        outlines, _ = cv2.findContours(changed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        for contour in outlines:
-            area = cv2.contourArea(contour)
-            if not 4 <= area <= 1600:
-                continue
-            x, y, bw, bh = cv2.boundingRect(contour)
-            sub = np.zeros((bh, bw), np.uint8)
-            cv2.drawContours(sub, [contour - np.array([x, y], np.int32)], -1, 1, -1)
-            yy, xx = np.nonzero(sub & changed[y : y + bh, x : x + bw])
-            if len(xx) < 5:
-                continue
-            pixels = np.c_[xx + x, yy + y].astype(np.int32)
-            u, v = np.rint(pixels.mean(axis=0)).astype(int)
-            found.append(
-                (float(novelty[v, u] + min(2, contrast[v, u] / 20) + 1), pixels, x, y, bw, bh, 4)
-            )
-    from .small_motion import _fine_points
-
+        for pixels, x, y, bw, bh, u, v in _components(changed, 1600):
+            priority = float(novelty[v, u] + min(2, contrast[v, u] / 20) + 1)
+            found.append((priority, pixels, x, y, bw, bh, u, v))
     extra = _fine_points(rgb, gray, novelty + error, nx, ny)
     for u, v in extra.astype(int):
         x, y = u - 3, v - 3
@@ -178,7 +200,8 @@ def _regions(rgb, novelty, error, nx, ny):
             continue
         pixels = np.c_[xx + x, yy + y].astype(np.int32)
         priority = float(novelty[v, u] + 0.65 * min(3, error[v, u]) + min(2, contrast[v, u] / 20))
-        found.append((priority, pixels, x, y, 7, 7, 5))
+        cx, cy = np.rint(pixels.mean(axis=0)).astype(int)
+        found.append((priority, pixels, x, y, 7, 7, cx, cy))
     rows = []
     shape = []
     texture = []
@@ -187,8 +210,7 @@ def _regions(rgb, novelty, error, nx, ny):
     births = []
     count: dict[tuple[int, int], int] = {}
     occupied = np.zeros((h, w), np.uint8)
-    for _priority, pixels, x, y, bw, bh, _ in sorted(found, key=lambda row: -row[0]):
-        cx, cy = np.rint(pixels.mean(axis=0)).astype(int)
+    for _priority, pixels, x, y, bw, bh, cx, cy in sorted(found, key=lambda row: -row[0]):
         tile = (min(2 * nx - 1, cx * 2 * nx // w), min(2 * ny - 1, cy * 2 * ny // h))
         if occupied[cy, cx] or count.get(tile, 0) >= 5:
             continue
@@ -237,18 +259,64 @@ def _regions(rgb, novelty, error, nx, ny):
     )
 
 
-def _errors(shape_a, shape_b, tex_a, tex_b):
-    delta = np.abs(shape_a[:, None] - shape_b[None, :])
+def _appearance_errors(shape_a, shape_b, tex_a, tex_b):
+    delta = np.abs(shape_a - shape_b)
     shape = (
-        0.27 * delta[:, :, 0]
-        + 0.33 * delta[:, :, 1]
-        + 0.7 * delta[:, :, 2]
-        + 0.55 * delta[:, :, 3:].sum(axis=2)
+        0.27 * delta[..., 0]
+        + 0.33 * delta[..., 1]
+        + 0.7 * delta[..., 2]
+        + 0.55 * delta[..., 3:].sum(axis=-1)
     )
-    delta = np.abs(tex_a[:, None] - tex_b[None, :])
-    texture = (delta[:, :, :3] * [1 / 43, 1 / 16, 1 / 16]).sum(axis=2)
-    texture += 0.9 * delta[:, :, 3:7].sum(axis=2) + delta[:, :, 7] / 40
+    delta = np.abs(tex_a - tex_b)
+    texture = (delta[..., :3] * [1 / 43, 1 / 16, 1 / 16]).sum(axis=-1)
+    texture += 0.9 * delta[..., 3:7].sum(axis=-1) + delta[..., 7] / 40
     return shape, texture
+
+
+def _errors(shape_a, shape_b, tex_a, tex_b):
+    return _appearance_errors(shape_a[:, None], shape_b[None, :], tex_a[:, None], tex_b[None, :])
+
+
+def _predict(points, flow, ratio):
+    coarse = np.rint((points + 0.5) / ratio - 0.5).astype(int)
+    return (
+        points
+        + flow[
+            coarse[:, 1].clip(0, flow.shape[0] - 1),
+            coarse[:, 0].clip(0, flow.shape[1] - 1),
+        ]
+        * ratio
+    )
+
+
+def _adjacent_cost(a: FrameRegions, b: FrameRegions, forward, reverse, ratio):
+    """Keep the full competition matrix but measure appearance only for reachable pairs."""
+    predicted_b = _predict(a.points, forward, ratio)
+    predicted_a = _predict(b.points, reverse, ratio)
+    cost = np.full((len(a.points), len(b.points)), np.inf)
+    max_distance = 22.0
+    # If the mean of two lengths is <= 22, each component of each vector is <= 44.
+    # Limit temporary storage even on frames with many similar or overlapping regions.
+    for start in range(0, len(a.points), 64):
+        block = predicted_b[start : start + 64]
+        near = np.abs(block[:, None, 0] - b.points[:, 0]) <= 2 * max_distance
+        near &= np.abs(block[:, None, 1] - b.points[:, 1]) <= 2 * max_distance
+        i, j = np.nonzero(near)
+        if not len(i):
+            continue
+        i += start
+        left = np.linalg.norm(predicted_b[i] - b.points[j], axis=1)
+        right = np.linalg.norm(a.points[i] - predicted_a[j], axis=1)
+        distance = (left + right) / 2
+        eligible = distance <= max_distance
+        i, j, distance = i[eligible], j[eligible], distance[eligible]
+        contour, texture = _appearance_errors(a.shape[i], b.shape[j], a.texture[i], b.texture[j])
+        valid = (texture <= 2.6) & (contour <= 1.5)
+        # Dense flow can map a newly visible patch onto its former occluder.
+        valid &= (b.back_error[j] <= 4.5) | ((distance <= 2.5) & (texture <= 0.7))
+        values = contour + texture + distance / 9
+        cost[i[valid], j[valid]] = values[valid]
+    return cost
 
 
 def _mutual(cost, cap, margin):
@@ -274,26 +342,7 @@ def _tracklets(banks, flows, ratio):
             a = banks[t - 1]
             forward, reverse = flows[t - 1]
 
-            def predict(points, flow):
-                coarse = np.rint((points + 0.5) / ratio - 0.5).astype(int)
-                return (
-                    points
-                    + flow[
-                        coarse[:, 1].clip(0, flow.shape[0] - 1),
-                        coarse[:, 0].clip(0, flow.shape[1] - 1),
-                    ]
-                    * ratio
-                )
-
-            left = np.linalg.norm(predict(a.points, forward)[:, None] - b.points[None, :], axis=2)
-            right = np.linalg.norm(a.points[:, None] - predict(b.points, reverse)[None, :], axis=2)
-            distance = (left + right) / 2
-            contour, texture = _errors(a.shape, b.shape, a.texture, b.texture)
-            cost = contour + texture + distance / 9
-            cost[(distance > 22) | (texture > 2.6) | (contour > 1.5)] = np.inf
-            # At a true disocclusion the preceding dense correspondence maps the new
-            # patch onto the occluder. Similar local clothing alone cannot rescue it.
-            cost[(b.back_error[None, :] > 4.5) & ((distance > 2.5) | (texture > 0.7))] = np.inf
+            cost = _adjacent_cost(a, b, forward, reverse, ratio)
             for i, j in _mutual(cost, 3.3, 0.25):
                 chosen[j] = previous[i]
         current = []
@@ -331,13 +380,22 @@ def _join(tracks, banks, stabilized, affine, times, labs):
             ends.setdefault(hi, []).append(k)
             starts.setdefault(lo, []).append(k)
     proposals = []
+    right_summaries = {}
     for end, left in ends.items():
+        eligible = [
+            start
+            for start in range(end + 2, min(len(banks), end + 6))
+            if start in starts and times[start] - times[end] <= 1500
+        ]
+        if not eligible:
+            continue
         a, ta, pa, va = _summaries(tracks, left, banks, stabilized, times, True)
-        for start in range(end + 2, min(len(banks), end + 6)):
-            if start not in starts or times[start] - times[end] > 1500:
-                continue
+        ai = [tracks[k].observations[-1][1] for k in left]
+        for start in eligible:
             right = starts[start]
-            b, tb, pb, vb = _summaries(tracks, right, banks, stabilized, times, False)
+            if start not in right_summaries:
+                right_summaries[start] = _summaries(tracks, right, banks, stabilized, times, False)
+            b, tb, pb, vb = right_summaries[start]
             dt = times[start] - times[end]
             err_a = np.linalg.norm((pa + va * dt)[:, None] - pb[None, :], axis=2)
             err_b = np.linalg.norm(pa[:, None] - (pb - vb * dt)[None, :], axis=2)
@@ -345,7 +403,6 @@ def _join(tracks, banks, stabilized, affine, times, labs):
             contour, texture = _errors(a, b, ta, tb)
             # Also compare both actual endpoint observations; an unstable segment must not
             # pass solely because two multi-frame averages happen to coincide.
-            ai = [tracks[k].observations[-1][1] for k in left]
             bi = [tracks[k].observations[0][1] for k in right]
             edge_shape, edge_texture = _errors(
                 banks[end].shape[ai],
@@ -493,7 +550,7 @@ def _choose(tracks, banks, stable, limit, nx, ny, shape):
     return [tracks[i] for i in selected]
 
 
-def _terminal_groups(paths, images, grays, camera, ratio):
+def _terminal_groups(paths, images, grays, camera, ratio, *, moving=None):
     # V4's grouping assumes a shared measured endpoint. Partial tracks still retain
     # temporal evidence but cannot provide that terminal spatial relationship.
     terminal = np.flatnonzero(np.isfinite(paths[-1, :, 0]))
@@ -504,17 +561,12 @@ def _terminal_groups(paths, images, grays, camera, ratio):
     for t, m in enumerate(camera):
         if m is not None:
             residual[t] = sub[t + 1] - (sub[t] @ m[:, :2].T + m[:, 2])
-    moving = _foreground(images, camera)
-    support = []
-    for points in sub.transpose(1, 0, 2):
-        votes = []
-        for sample in np.flatnonzero(np.isfinite(points[:, 0])):
-            x, y = np.rint(points[sample]).astype(int)
-            votes.append(moving[sample][max(0, y - 2) : y + 3, max(0, x - 2) : x + 3].mean())
-        support.append(np.mean(votes))
+    if moving is None:
+        moving = _foreground(images, camera)
+    support = _foreground_support(sub, moving)
     return [
         [int(terminal[k]) for k in g]
-        for g in _foreground_groups(sub, residual, camera, grays, moving, np.asarray(support))
+        for g in _foreground_groups(sub, residual, camera, grays, moving, support)
     ]
 
 

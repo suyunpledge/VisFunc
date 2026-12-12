@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import NamedTuple
 
 import cv2
 import numpy as np
 
 from .motion_groups import _repair_trails, co_motion_groups, local_curves
-from .parts import _trail
+from .optical_flow import track_backwards
+from .small_motion import export_order, fine_trails
 
 
 @dataclass
@@ -83,7 +85,7 @@ def _camera(grays):
         mat = None
         corners = cv2.goodFeaturesToTrack(b, 150, 0.015, 6) if min(b.shape) >= 8 else None
         if corners is not None and len(corners) >= 8:
-            path = _trail([a, b], corners[:, 0])
+            path = track_backwards([a, b], corners[:, 0])
             valid = np.isfinite(path[0, :, 0])
             if valid.sum() >= 8:
                 left, right = [np.ascontiguousarray(coords[valid]) for coords in path]
@@ -116,6 +118,28 @@ def _foreground(images, camera):
             moving = cv2.morphologyEx(moving, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
             maps[dst] = np.maximum(maps[dst], moving)
     return maps
+
+
+def _foreground_support(path, moving):
+    """Mean of observed 5x5 neighbourhood densities, clipped to each frame."""
+    samples = np.full(path.shape[:2], np.nan)
+    for t, mask in enumerate(moving):
+        ids = np.flatnonzero(np.isfinite(path[t, :, 0]))
+        if not len(ids):
+            continue
+        h, w = mask.shape
+        x, y = np.rint(path[t, ids]).astype(int).T
+        left, right = np.maximum(0, x - 2), np.minimum(w, x + 3)
+        top, bottom = np.maximum(0, y - 2), np.minimum(h, y + 3)
+        integral = cv2.integral(mask)
+        count = (
+            integral[bottom, right]
+            - integral[top, right]
+            - integral[bottom, left]
+            + integral[top, left]
+        )
+        samples[t, ids] = count / ((bottom - top) * (right - left))
+    return np.nanmean(samples, axis=0)
 
 
 def _reciprocal(earlier, later, gap, dt, camera):
@@ -162,7 +186,7 @@ def _verify_adjacent(lookup, earlier, later, a, b):
     if not len(indices) or min(a.shape) < 8:
         return
     points = later.features[indices, 8:10].copy()
-    checked = _trail([a, b], points)[0]
+    checked = track_backwards([a, b], points)[0]
     for q, j in enumerate(indices):
         k = lookup[j]
         polygon = earlier.curves[k][2].astype(np.float32)
@@ -320,6 +344,22 @@ def _foreground_groups(path, residual, camera, grays, moving, support):
     return groups
 
 
+class IdentityPool(NamedTuple):
+    """Unranked track evidence. The tuple order is also used by historical audit scripts."""
+
+    curves: list
+    path: np.ndarray
+    common: np.ndarray
+    residual: np.ndarray
+    camera: list
+    moving: list
+    support: list[float]
+    rank: list[float]
+    cutoff: int
+    novelty: np.ndarray | None
+    legacy_count: int
+
+
 def _identity_pool(images, grays, times, edges, nx, ny, fine=None, *, camera=None):
     h, w = grays[-1].shape
     if camera is None:
@@ -337,8 +377,6 @@ def _identity_pool(images, grays, times, edges, nx, ny, fine=None, *, camera=Non
     legacy_count = len(curves)
     novelty = None
     if fine is not None:
-        from .small_motion import fine_trails
-
         extra, trails, novelty = fine_trails(fine, (h, w), camera, times, nx, ny)
         curves.extend(extra)
         path = np.concatenate([path, trails], axis=1)
@@ -349,24 +387,16 @@ def _identity_pool(images, grays, times, edges, nx, ny, fine=None, *, camera=Non
         if m is not None:
             residual[i] = path[i + 1] - (path[i] @ m[:, :2].T + m[:, 2])
             common[i] = m[:, :2] @ center + m[:, 2] - center
-    support = []
+    support = _foreground_support(path, moving).tolist()
     rank = []
-    for k in range(len(curves)):
+    speeds = np.linalg.norm(residual, axis=2)
+    for k, density in enumerate(support):
         observed = np.flatnonzero(np.isfinite(path[:, k, 0]))
-        moving_samples = []
-        for frame in observed:
-            x, y = np.rint(path[frame, k]).astype(int)
-            moving_samples.append(
-                moving[frame][max(0, y - 2) : y + 3, max(0, x - 2) : x + 3].mean()
-            )
-        density = float(np.mean(moving_samples))
-        support.append(density)
-        speeds = np.linalg.norm(residual[:, k], axis=1)
-        speeds = speeds[np.isfinite(speeds)]
-        velocity = min(12, float(np.median(speeds))) if len(speeds) else 0.0
+        measured = speeds[np.isfinite(speeds[:, k]), k]
+        velocity = min(12, float(np.median(measured))) if len(measured) else 0.0
         gap_bonus = 4 if k < cutoff and (np.diff(observed) > 1).any() else 0
         rank.append((density * (1.5 + velocity) + gap_bonus) * min(1, len(observed) / 3))
-    return (
+    return IdentityPool(
         curves,
         path,
         common,
@@ -400,21 +430,31 @@ def _legacy_order(curves, path, rank, limit):
 
 def identity_groups(images, grays, times, edges, nx, ny, limit, *, fine=None):
     pool = _identity_pool(images, grays, times, edges, nx, ny, fine)
-    curves, path, common, residual, camera, moving, support, rank, cutoff, novelty, _ = pool
-    if novelty is None:
-        chosen = _legacy_order(curves, path, rank, limit)
+    if pool.novelty is None:
+        chosen = _legacy_order(pool.curves, pool.path, pool.rank, limit)
     else:
-        from .small_motion import export_order
-
-        chosen = export_order(curves, path, residual, support, novelty, grays[-1].shape, limit)
-    path = path[:, chosen]
+        chosen = export_order(
+            pool.curves,
+            pool.path,
+            pool.residual,
+            pool.support,
+            pool.novelty,
+            grays[-1].shape,
+            limit,
+        )
+    path = pool.path[:, chosen]
     groups = _foreground_groups(
-        path, residual[:, chosen], camera, grays, moving, np.asarray(support)[chosen]
+        path,
+        pool.residual[:, chosen],
+        pool.camera,
+        grays,
+        pool.moving,
+        np.asarray(pool.support)[chosen],
     )
     return (
-        [curves[k] for k in chosen],
+        [pool.curves[k] for k in chosen],
         path,
-        common,
+        pool.common,
         groups,
-        [i for i, k in enumerate(chosen) if k < cutoff],
+        [i for i, k in enumerate(chosen) if k < pool.cutoff],
     )

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
+from .anchor_selection import allocate_foreground
+
 
 @dataclass
 class ReturnEvidence:
@@ -207,11 +209,9 @@ def _covering_row(path, visible, duration, k, candidates):
 
 def select_returns(path, maps, limit, verified, shape, prior, evidence):
     """Protect incumbent histories and reserve a few distinct measured onsets."""
-    from .foreground_motion import _allocate_foreground
-
     count = evidence.original
     original = path[:, :count]
-    baseline = _allocate_foreground(original, maps, limit, verified, shape, prior)
+    baseline = allocate_foreground(original, maps, limit, verified, shape, prior)
     if limit < 6 or len(path) < 2 or not np.any(evidence.score):
         return baseline
     reserve = min((limit + 4) // 5, len(path) - 1)

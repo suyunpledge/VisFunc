@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 
 from .motion_groups import _repair_trails
+from .optical_flow import track_backwards
 
 
 def _novelty(images, camera, ratio):
@@ -36,7 +37,8 @@ def _fine_points(image, gray, novelty, nx, ny):
     h, w = gray.shape
     corner = cv2.cornerMinEigenVal(gray, 3)
     color = image.astype(np.float32)
-    contrast = np.linalg.norm(cv2.blur(color, (3, 3)) - cv2.blur(color, (11, 11)), axis=2)
+    smoothed = cv2.blur(color, (3, 3))
+    contrast = np.linalg.norm(smoothed - cv2.blur(color, (11, 11)), axis=2)
     salience = (
         (novelty + 3) * (np.minimum(contrast, 80) + 8) * (1 + 16 * np.sqrt(np.maximum(corner, 0)))
     )
@@ -47,7 +49,7 @@ def _fine_points(image, gray, novelty, nx, ny):
     peaks[:, :5] = peaks[:, -5:] = False
     # Edges often belong to the nearer occluder. Also measure a compact colour interior
     # per subtile, even when its texture is too weak to supply a corner by itself.
-    variation = cv2.blur(np.linalg.norm(color - cv2.blur(color, (3, 3)), axis=2), (3, 3))
+    variation = cv2.blur(np.linalg.norm(color - smoothed, axis=2), (3, 3))
     interior = (cv2.blur(novelty, (3, 3)) + 4) * (contrast + 6) / (variation + 4)
     interior[(contrast <= 3) & (novelty <= 5)] = 0
     interior[:5] = interior[-5:] = 0
@@ -139,8 +141,6 @@ def _extend_micro(images, path, camera, ratio):
 
 
 def fine_trails(images, coarse_shape, camera, times, nx, ny):
-    from .parts import _trail
-
     h, w = images[-1].shape[:2]
     ratio = np.array([w, h]) / coarse_shape[::-1]
     grays = [cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY) for rgb in images]
@@ -166,7 +166,7 @@ def fine_trails(images, coarse_shape, camera, times, nx, ny):
         seeds = _fine_points(images[start], grays[start], signal, nx, ny)
         if not len(seeds):
             continue
-        forward = _trail(grays[start:][::-1], seeds)[::-1]
+        forward = track_backwards(grays[start:][::-1], seeds)[::-1]
         active = np.flatnonzero(np.isfinite(forward[-1, :, 0]))
         if not len(active):
             continue
@@ -212,12 +212,30 @@ def fine_trails(images, coarse_shape, camera, times, nx, ny):
     return curves, ((path + 0.5) / ratio - 0.5).astype(np.float32), novelty
 
 
+def _neighbour_motion(points, vectors):
+    """Subtract the componentwise median of the local annulus in bounded row blocks."""
+    adjusted = vectors.copy()
+    for start in range(0, len(points), 128):
+        block = points[start : start + 128]
+        dx = block[:, None, 0] - points[:, 0]
+        dy = block[:, None, 1] - points[:, 1]
+        d2 = dx * dx + dy * dy
+        ring = (d2 > 8**2) & (d2 < 38**2)
+        counts = ring.sum(axis=1)
+        # Equal-length rows can share a median reduction without padded values.
+        for n in np.unique(counts[counts >= 4]):
+            rows = np.flatnonzero(counts == n)
+            neighbours = np.nonzero(ring[rows])[1].reshape(len(rows), n)
+            adjusted[start + rows] -= np.median(vectors[neighbours], axis=1)
+    return np.minimum(5, np.linalg.norm(adjusted, axis=1))
+
+
 def export_order(curves, path, residual, support, novelty, shape, limit):
     """Reserve capacity for verified gaps, then continuous tracks and newly visible detail."""
     h, w = shape
-    counts = np.isfinite(path[:, :, 0]).sum(axis=0)
     temporal = np.isfinite(path[:, :, 0])
-    gaps = np.array([np.any(np.diff(np.flatnonzero(row)) > 1) for row in temporal.T], bool)
+    counts = temporal.sum(axis=0)
+    gaps = (temporal[1:] & ~temporal[:-1] & np.logical_or.accumulate(temporal[:-1])).any(axis=0)
     fh, fw = novelty.shape
     u, v = np.rint((path[-1] + 0.5) * [fw / w, fh / h] - 0.5).astype(int).T
     salience = np.minimum(3, novelty[v.clip(0, fh - 1), u.clip(0, fw - 1)] / 18)
@@ -227,13 +245,7 @@ def export_order(curves, path, residual, support, novelty, shape, limit):
         valid = np.flatnonzero(np.isfinite(step[:, 0]))
         if not len(valid):
             continue
-        pts = path[i, valid]
-        for j, k in enumerate(valid):
-            delta = pts - pts[j]
-            d2 = np.einsum("ij,ij->i", delta, delta)
-            ring = (d2 > 8**2) & (d2 < 38**2)
-            local = np.median(step[valid[ring]], axis=0) if ring.sum() >= 4 else 0.0
-            motion[k] += min(5, np.linalg.norm(step[k] - local))
+        motion[valid] += _neighbour_motion(path[i, valid], step[valid])
     motion /= np.maximum(1, np.isfinite(residual[:, :, 0]).sum(axis=0))
     base = salience + np.array(support) + motion
     continuity = np.minimum(counts, 6) / 6

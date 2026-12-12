@@ -5,6 +5,8 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
+from .optical_flow import track_backwards
+
 PATCH = 5
 MAX_GAP = 2
 
@@ -147,14 +149,12 @@ def _repair_trails(images, grays, points, times):
 
 
 def _common_steps(grays):
-    from .parts import _trail
-
     steps = np.full((len(grays) - 1, 2), np.nan)
     for i, (a, b) in enumerate(zip(grays[:-1], grays[1:], strict=True)):
         features = cv2.goodFeaturesToTrack(b, 120, 0.02, 7)
         if features is None:
             continue
-        points = _trail([a, b], features[:, 0])
+        points = track_backwards([a, b], features[:, 0])
         shifts = points[1] - points[0]
         valid = np.isfinite(shifts[:, 0])
         if valid.sum() >= 8:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Iterable
 from pathlib import Path
 
 from .raster import RasterFunction
@@ -68,32 +69,26 @@ def main() -> None:
 
             if not 1 <= args.last_frames <= MAX_FRAMES:
                 raise ValueError("last-frames must be between 1 and 12")
+            samples: Iterable[tuple[int, float, RasterFunction]]
             if args.source.suffix.lower() == ".json":
                 from svsg.video_functions.runtime import VideoRuntime
 
                 runtime = VideoRuntime.load(args.source)
-                data = compile_parts(
-                    (
-                        (f.frame_index, f.timestamp_ms, runtime.raster(f.frame_index))
-                        for f in runtime.bundle.frames[-args.last_frames :]
-                    ),
-                    group_motion=args.group_motion,
-                    identity_motion=args.identity_motion,
-                    detail_motion=args.detail_motion,
-                    reappearance_motion=args.reappearance_motion,
-                    foreground_motion=args.foreground_motion,
-                    micro_motion=args.micro_motion,
+                samples = (
+                    (f.frame_index, f.timestamp_ms, runtime.raster(f.frame_index))
+                    for f in runtime.bundle.frames[-args.last_frames :]
                 )
             else:
-                data = compile_parts(
-                    [(0, 0, RasterFunction.from_image(args.source))],
-                    group_motion=args.group_motion,
-                    identity_motion=args.identity_motion,
-                    detail_motion=args.detail_motion,
-                    reappearance_motion=args.reappearance_motion,
-                    foreground_motion=args.foreground_motion,
-                    micro_motion=args.micro_motion,
-                )
+                samples = [(0, 0, RasterFunction.from_image(args.source))]
+            data = compile_parts(
+                samples,
+                group_motion=args.group_motion,
+                identity_motion=args.identity_motion,
+                detail_motion=args.detail_motion,
+                reappearance_motion=args.reappearance_motion,
+                foreground_motion=args.foreground_motion,
+                micro_motion=args.micro_motion,
+            )
             args.output.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
         elif args.operation == "encode":
             raster = RasterFunction.from_image(args.source)

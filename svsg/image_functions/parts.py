@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 
 import cv2
 import numpy as np
+from PIL import Image
 
+from .optical_flow import track_backwards
 from .raster import RasterFunction
 
 MAX_FRAMES = 12
@@ -15,21 +18,52 @@ MAX_PARTS = 24
 LONG_SIDE = 320
 
 
+@contextmanager
+def _composite(raster: RasterFunction) -> Iterator[Image.Image]:
+    """Flatten hidden RGB once, before any independent downsampling."""
+    with raster.to_image() as image, image.getchannel("A") as alpha:
+        if alpha.getextrema() == (255, 255):
+            with image.convert("RGB") as opaque:
+                yield opaque
+        else:
+            with Image.new("RGB", image.size, (127, 127, 127)) as matte:
+                matte.paste(image, mask=alpha)
+                yield matte
+
+
+def _resize(matte: Image.Image, long_side: int, *, area_average: bool = False) -> np.ndarray:
+    scale = min(1.0, long_side / max(matte.size))
+    if scale == 1.0:
+        return np.array(matte)
+    size = (max(1, round(matte.width * scale)), max(1, round(matte.height * scale)))
+    if area_average:
+        return cv2.resize(np.asarray(matte), size, interpolation=cv2.INTER_AREA)
+    with matte.resize(size, Image.Resampling.BOX) as small:
+        return np.array(small)
+
+
 def _working_rgb(
     raster: RasterFunction, long_side: int = LONG_SIDE, *, area_average: bool = False
 ) -> np.ndarray:
-    scale = min(1.0, long_side / max(raster.height, raster.width))
-    size = (max(1, round(raster.width * scale)), max(1, round(raster.height * scale)))
-    # Composite before shrinking so invisible RGB cannot create edges or texture.
-    with raster.to_image() as image:
-        from PIL import Image
+    with _composite(raster) as matte:
+        return _resize(matte, long_side, area_average=area_average)
 
-        with Image.new("RGB", image.size, (127, 127, 127)) as matte, image.getchannel("A") as alpha:
-            matte.paste(image, mask=alpha)
-            if area_average and size != image.size:
-                return cv2.resize(np.asarray(matte), size, interpolation=cv2.INTER_AREA)
-            with matte.resize(size, Image.Resampling.BOX) as small:
-                return np.array(small)
+
+def _working_scales(raster: RasterFunction, *, detail: bool, micro: bool) -> list[np.ndarray]:
+    """Build requested levels from the original matte, never from a smaller level."""
+    with _composite(raster) as matte:
+        levels = [_resize(matte, LONG_SIDE)]
+        if detail:
+            levels.append(
+                levels[-1] if max(matte.size) <= LONG_SIDE else _resize(matte, LONG_SIDE * 2)
+            )
+        if micro:
+            levels.append(
+                levels[-1]
+                if max(matte.size) <= LONG_SIDE * 2
+                else _resize(matte, LONG_SIDE * 4, area_average=True)
+            )
+        return levels
 
 
 def _texture(rgb, gray, edges, nx, ny):
@@ -87,31 +121,6 @@ def _contours(gray, edges, nx, ny):
     return kept[:MAX_PARTS]
 
 
-def _trail(grays, anchors):
-    """Track final-frame anchors backwards. Once lost, their earlier observations stay missing."""
-    h, w = grays[-1].shape
-    shape = (len(grays), len(anchors), 2)
-    history = np.full(shape, np.nan, dtype=np.float32)
-    history[-1] = anchors
-    for i in range(len(grays) - 1, 0, -1):
-        valid = np.where(np.isfinite(history[i, :, 0]))[0]
-        if valid.size == 0:
-            break
-        a = history[i, valid].reshape(-1, 1, 2)
-        b, ok, err = cv2.calcOpticalFlowPyrLK(
-            grays[i], grays[i - 1], a, np.empty_like(a), winSize=(15, 15), maxLevel=2
-        )
-        back, ok2, _ = cv2.calcOpticalFlowPyrLK(
-            grays[i - 1], grays[i], b, np.empty_like(b), winSize=(15, 15), maxLevel=2
-        )
-        b = b[:, 0]
-        trusted = (ok.ravel() > 0) & (ok2.ravel() > 0) & (err.ravel() <= 22)
-        trusted &= np.linalg.norm(back[:, 0] - a[:, 0], axis=1) <= 1.25
-        trusted &= (b[:, 0] >= 0) & (b[:, 0] < w) & (b[:, 1] >= 0) & (b[:, 1] < h)
-        history[i - 1, valid[trusted]] = b[trusted]
-    return history
-
-
 def compile_parts(
     samples: Iterable[tuple[int, float, RasterFunction]],
     *,
@@ -123,11 +132,18 @@ def compile_parts(
     micro_motion: bool = False,
 ) -> dict:
     """Consume ordered (source index, timestamp in ms, decoded raster) without semantic inputs."""
-    foreground_motion = foreground_motion or micro_motion
-    reappearance_motion = reappearance_motion or foreground_motion
-    detail_motion = detail_motion or reappearance_motion
-    identity_motion = identity_motion or detail_motion
-    group_motion = group_motion or identity_motion
+    # Each wire version includes all measurements of the previous versions.
+    modes = (
+        group_motion,
+        identity_motion,
+        detail_motion,
+        reappearance_motion,
+        foreground_motion,
+        micro_motion,
+    )
+    version = max((v for v, enabled in enumerate(modes, 2) if enabled), default=1)
+    group_motion, identity_motion, detail_motion = version >= 2, version >= 3, version >= 4
+    reappearance_motion, foreground_motion = version >= 5, version >= 6
     times: list[list[int | float]] = []
     grays = []
     colors = []
@@ -148,19 +164,12 @@ def compile_parts(
         if size is not None and size != (raster.width, raster.height):
             raise ValueError("evidence dimensions changed")
         size = (raster.width, raster.height)
-        rgb = _working_rgb(raster)
+        levels = _working_scales(raster, detail=detail_motion, micro=micro_motion)
+        rgb = levels[0]
         if detail_motion:
-            fine.append(
-                rgb
-                if max(raster.width, raster.height) <= LONG_SIDE
-                else _working_rgb(raster, LONG_SIDE * 2)
-            )
+            fine.append(levels[1])
         if micro_motion:
-            micro_frames.append(
-                fine[-1]
-                if max(size) <= LONG_SIDE * 2
-                else _working_rgb(raster, LONG_SIDE * 4, area_average=True)
-            )
+            micro_frames.append(levels[2])
         if group_motion:
             colors.append(rgb)
         grays.append(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))
@@ -176,7 +185,8 @@ def compile_parts(
     if group_motion:
         from .motion_groups import measure_groups
 
-        args = (colors, grays, [t for _, t in times], edges, nx, ny, MAX_PARTS)
+        timestamps = [t for _, t in times]
+        args = (colors, grays, timestamps, edges, nx, ny, MAX_PARTS)
         if foreground_motion:
             from .foreground_motion import foreground_groups
 
@@ -184,7 +194,7 @@ def compile_parts(
                 colors,
                 grays,
                 fine,
-                [t for _, t in times],
+                timestamps,
                 edges,
                 nx,
                 ny,
@@ -195,7 +205,7 @@ def compile_parts(
             from .reappearance import reappearance_groups
 
             curves, path, shifts, groups, checks, region_rgb = reappearance_groups(
-                colors, grays, fine, [t for _, t in times], nx, ny, MAX_PARTS
+                colors, grays, fine, timestamps, nx, ny, MAX_PARTS
             )
             islands = list(range(len(curves)))
         elif identity_motion:
@@ -228,7 +238,7 @@ def compile_parts(
             else None
         )
         points = anchors if ref is None else np.concatenate([anchors, ref[:, 0]], axis=0)
-        path = _trail(grays, points)
+        path = track_backwards(grays, points)
         common = []
         for a, b in zip(path[:-1, len(curves) :], path[1:, len(curves) :], strict=True):
             valid = np.isfinite(a[:, 0]) & np.isfinite(b[:, 0])
@@ -252,19 +262,7 @@ def compile_parts(
             )
         )
     return dict(
-        version="svsg.contour-texture-motion/7"
-        if micro_motion
-        else "svsg.contour-texture-motion/6"
-        if foreground_motion
-        else "svsg.contour-texture-motion/5"
-        if reappearance_motion
-        else "svsg.contour-texture-motion/4"
-        if detail_motion
-        else "svsg.contour-texture-motion/3"
-        if identity_motion
-        else "svsg.contour-texture-motion/2"
-        if group_motion
-        else "svsg.contour-texture-motion/1",
+        version=f"svsg.contour-texture-motion/{version}",
         **({"bridge_checks": checks, "region_rgb": region_rgb} if reappearance_motion else {}),
         **({"co_motion": groups} if group_motion else {}),
         **({"island_parts": islands} if identity_motion else {}),
