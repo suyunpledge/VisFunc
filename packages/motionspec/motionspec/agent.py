@@ -1,45 +1,32 @@
-"""Screen tools for agents, kept resident so models and learned state survive between steps.
+"""Resident screen capture, observation and desktop actions.
 
-`ScreenAgent` is the Python API; `serve_mcp()` exposes it as a Model Context Protocol server over
-stdio (``motionspec agent-mcp``), so agent frameworks can call it as tools. All coordinates are
-physical screen pixels [left, top, right, bottom], the space a click is sent in.
-
-Each step of an agent is one call: ``click_element`` or ``set_field_text`` takes a baseline
-frame, acts through UI Automation, waits until the window is still and returns what changed, the
-text there and any dialog that opened. ``wait_for_settle`` is for longer processes (a sync, a
-page load) and for changes made by the agent's own input tools; ``find_on_screen`` and
-``list_ui_elements`` locate targets.
-
-Areas that keep changing (video, animated backgrounds) are learned once per region and then
-ignored, because one `SettleWatcher` per region lives as long as the server.
+The Python API also re-exports the MCP facade for existing callers. Protocol
+dispatch, schemas and transports do not import the concrete desktop engine.
 """
 
 from __future__ import annotations
 
 import base64
-import json
 import sys
 import threading
 import time
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager, suppress
+from copy import deepcopy
 from typing import Any
 from uuid import uuid4
 
 import cv2
 import numpy as np
 
-from .action_receipts import ActionReceipts, operation_key, receipt_path
 from .action_safety import (
     CONFIRM_NOTICE,
     TRUST_NOTICE,
-    UNTRUSTED,
     ClickPolicy,
     ConfirmationRequired,
-    mcp_report,
 )
 from .human_verification import (
-    HANDOFF_NOTICE,
     HumanVerificationRequired,
     VerificationHold,
     from_controls,
@@ -48,12 +35,39 @@ from .human_verification import (
 from .human_verification import (
     status as verification_status,
 )
+from .mcp_server import DispatchUnconfirmed, McpServer
+from .mcp_tools import (
+    ACTION_TOOLS,
+    NO_DESKTOP_TOOLS,
+    PROTOCOL_VERSIONS,
+    SERVER_VERSION,
+    TOOLS,
+    enabled_tools,
+)
+from .mcp_transport import MAX_REQUEST_BYTES, json_log, run_http, run_stdio
 from .screen_history import ScreenHistory
 from .settle import SettleWatcher, _finite, capture_screen
 
+__all__ = [
+    "ACTION_TOOLS",
+    "MAX_REQUEST_BYTES",
+    "NO_DESKTOP_TOOLS",
+    "PROTOCOL_VERSIONS",
+    "SERVER_VERSION",
+    "TOOLS",
+    "Box",
+    "DesktopUnavailable",
+    "DispatchUnconfirmed",
+    "McpServer",
+    "ScreenAgent",
+    "json_log",
+    "parse_allow_rule",
+    "serve_http",
+    "serve_mcp",
+    "window_rect",
+]
+
 Box = tuple[int, int, int, int]
-PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
-SERVER_VERSION = "0.1.0"
 
 
 def _visible_bounds(hwnd: int) -> Box:
@@ -281,10 +295,6 @@ class DesktopUnavailable(RuntimeError):
     """The user's desktop cannot be seen or driven right now; nothing was done."""
 
 
-class DispatchUnconfirmed(RuntimeError):
-    """The operation was reserved and dispatch could not be ruled out."""
-
-
 def parse_allow_rule(entry: str) -> tuple[str, str | None]:
     """``title`` or ``title | program.exe`` -> (title part, program name or None), case-folded.
 
@@ -297,11 +307,20 @@ def parse_allow_rule(entry: str) -> tuple[str, str | None]:
     return entry.strip().casefold(), None
 
 
+class _AreaUse:
+    """Count queued users as well as active users of one physical capture area."""
+
+    def __init__(self):
+        self.lock = threading.RLock()
+        self.users = 0
+
+
 class _Stream:
     """A capture generator shared by calls on one area; one caller at a time pulls frames."""
 
     def __init__(self, generator):
         self.generator = generator
+        self.failed = False
         self.lock = threading.Lock()
         self.last_used = time.monotonic()
 
@@ -311,7 +330,11 @@ class _Stream:
     def __next__(self):
         with self.lock:
             self.last_used = time.monotonic()
-            return next(self.generator)
+            try:
+                return next(self.generator)
+            except Exception:
+                self.failed = True
+                raise
 
     def close(self):
         with self.lock:
@@ -369,6 +392,7 @@ class ScreenAgent:
         self.history = ScreenHistory()
         self._reader_factory = reader_factory
         self._reader = None
+        self._reader_lock = threading.Lock()
         self._elements = elements
         self.locate_window = locate_window
         self.locate_ocr_window = locate_ocr_window or (
@@ -377,18 +401,20 @@ class ScreenAgent:
             else lambda title: (None, locate_window(title))
         )
         self.watchers: dict[Box | None, SettleWatcher] = {}
-        self.streams: dict[Box | None, Iterator] = {}
+        self.streams: dict[Box | None, _Stream] = {}
+        self._in_use: dict[Box | None, _AreaUse] = {}
 
     # -- helpers ------------------------------------------------------------------------------
     @property
     def reader(self) -> Any:
-        if self._reader is None:
-            if self._reader_factory is None:
-                from svsg.recognition.screen_text import ScreenTextReader
+        with self._reader_lock:
+            if self._reader is None:
+                if self._reader_factory is None:
+                    from svsg.recognition.screen_text import ScreenTextReader
 
-                self._reader_factory = ScreenTextReader
-            self._reader = self._reader_factory()
-        return self._reader
+                    self._reader_factory = ScreenTextReader
+                self._reader = self._reader_factory()
+            return self._reader
 
     def _list_elements(self, **kw) -> dict:
         if self._elements is None:
@@ -408,21 +434,52 @@ class ScreenAgent:
             return tuple(int(v) for v in region)
         return None
 
+    @contextmanager
+    def _use_area(self, area: Box | None, *, action: bool = False):
+        """Keep the stream and its baseline together until the last reader finishes."""
+        with self._state_lock:
+            lease = self._in_use.get(area)
+            if lease is None:
+                lease = self._in_use[area] = _AreaUse()
+            lease.users += 1
+        try:
+            # Different window aliases can resolve to the same pixels. Reentrant
+            # acquisition permits a pre-dispatch grab inside an action.
+            with lease.lock:
+                try:
+                    yield
+                finally:
+                    if action:
+                        with self._state_lock:
+                            self._armed_areas.discard(area)
+        finally:
+            retired = []
+            with self._state_lock:
+                lease.users -= 1
+                if not lease.users:
+                    del self._in_use[area]
+                    self._armed_areas.discard(area)
+                    if area not in self.streams:
+                        self.watchers.pop(area, None)
+                    # Active operations can temporarily exceed the residency budget.
+                    # Trim on release, never evict a paused iterator between frames.
+                    idle = sorted(
+                        (key for key in self.streams if key not in self._in_use),
+                        key=lambda key: (not self.streams[key].failed, self.streams[key].last_used),
+                    )
+                    for key in idle:
+                        if self.streams[key].failed or len(self.streams) > 8:
+                            retired.append(self.streams.pop(key))
+                            self.watchers.pop(key, None)
+            for stream in retired:
+                # Cleanup must never change a completed action into a failed dispatch.
+                with suppress(Exception):
+                    stream.close()
+
     def _frames(self, area: Box | None) -> Iterator[tuple[float, np.ndarray]]:
         with self._state_lock:
             stream = self.streams.get(area)
             if stream is None:
-                if len(self.streams) >= 8:
-                    # Evict the least recently used stream that nobody has pulled for 30 s.
-                    idle = [
-                        (s.last_used, key)
-                        for key, s in self.streams.items()
-                        if time.monotonic() - s.last_used > 30 and not s.lock.locked()
-                    ]
-                    if idle:
-                        oldest = min(idle, key=lambda row: row[0])[1]
-                        self.streams.pop(oldest).close()
-                        self.watchers.pop(oldest, None)
                 stream = self.streams[area] = _Stream(self.capture(area, max_fps=self.max_fps))
             return stream
 
@@ -432,6 +489,7 @@ class ScreenAgent:
             for stream in self.streams.values():
                 stream.close()
             self.streams.clear()
+            self._armed_areas.clear()
             self.watchers.clear()
             self._verification_holds.clear()
 
@@ -699,7 +757,8 @@ class ScreenAgent:
         )
 
     def grab(self, area: Box | None) -> np.ndarray:
-        return next(self._frames(area))[1]
+        with self._use_area(area):
+            return next(self._frames(area))[1]
 
     # -- tools --------------------------------------------------------------------------------
     def wait_for_settle(
@@ -740,14 +799,15 @@ class ScreenAgent:
                     settle["window"] = _window_summary(top)
             return settle
         area = self.resolve_region(region, window_title)
-        settled = self._settle(
-            area,
-            quiet_ms=quiet_ms,
-            expect_change_ms=expect_change_ms,
-            timeout_ms=timeout_ms,
-            ambient_ms=ambient_ms,
-            read_text=read_text,
-        )
+        with self._use_area(area):
+            settled = self._settle(
+                area,
+                quiet_ms=quiet_ms,
+                expect_change_ms=expect_change_ms,
+                timeout_ms=timeout_ms,
+                ambient_ms=ambient_ms,
+                read_text=read_text,
+            )
         if from_lines(settled.get("text")):
             top = self._top_window(window_title) if window_title else None
             return self._pause_verification(window_title, (top or {}).get("window_id"), "ocr", area)
@@ -1150,8 +1210,6 @@ class ScreenAgent:
         activating=True,
     ) -> dict:
         """Baseline, act, wait until the window is still, and report what the action did."""
-        from svsg.recognition import ui_elements
-
         held = self._held_read(window_title)
         if held:
             return {"execution_state": "not_started", **held.report()}
@@ -1160,8 +1218,36 @@ class ScreenAgent:
                 self.click_policy.check(confirm_destructive, label)
         except ConfirmationRequired:
             return self._confirmation_refusal()
+        area = self.resolve_region(None, window_title)
+        with self._use_area(area, action=True):
+            return self._perform_effect(
+                window_title,
+                do,
+                label,
+                area,
+                point=point,
+                visible_text=visible_text,
+                marker_image=marker_image,
+                confirm_destructive=confirm_destructive,
+                activating=activating,
+            )
+
+    def _perform_effect(
+        self,
+        window_title,
+        do,
+        label,
+        area,
+        *,
+        point,
+        visible_text,
+        marker_image,
+        confirm_destructive,
+        activating,
+    ) -> dict:
+        from svsg.recognition import ui_elements
+
         try:
-            area = self.resolve_region(None, window_title)
             before = self._top_window(window_title)
             expected_hwnd = (before or {}).get("window_id")
             self._guard_input(window_title, expected_hwnd, (before or {}).get("controls", []), area)
@@ -1563,17 +1649,19 @@ class ScreenAgent:
         selector = {"element_ref": element_ref} if element_ref is not None else {}
         return self._act_on(window_title, field, "set_text", text=text, **selector)
 
+    def _enabled_tools(self):
+        return enabled_tools(
+            images=self.images,
+            actions=bool(self.allowed_windows),
+            history=bool(self.history_seconds),
+        )
+
     def tool_specs(self) -> list[dict]:
-        tools = [t for t in TOOLS if t["name"] not in ACTION_TOOLS and t["name"] != "screenshot"]
-        if self.images:
-            tools += [t for t in TOOLS if t["name"] == "screenshot"]
-        if self.allowed_windows:
-            tools += [t for t in TOOLS if t["name"] in ACTION_TOOLS]
-        if not self.history_seconds:
-            tools = [
-                t for t in tools if t["name"] not in ("watch_screen_changes", "read_screen_history")
-            ]
-        return [{**t, "description": t["description"] + " " + TRUST_NOTICE} for t in tools]
+        # A caller editing one schema must not mutate another tool or future sessions.
+        return [
+            {**deepcopy(t), "description": t["description"] + " " + TRUST_NOTICE}
+            for t in self._enabled_tools()
+        ]
 
     def screenshot(
         self,
@@ -1602,609 +1690,11 @@ class ScreenAgent:
         return info, png.tobytes()
 
 
-# -- MCP over stdio -------------------------------------------------------------------------
-_REGION = {
-    "type": "array",
-    "items": {"type": "integer"},
-    "minItems": 4,
-    "maxItems": 4,
-    "description": "physical screen pixels [left,top,right,bottom]",
-}
-_WINDOW = {"type": "string", "description": "visible window title substring"}
-TOOLS = [
-    {
-        "name": "check_human_verification",
-        "description": "Read one window for an active human verification prompt. "
-        "Pause for the user on required or unknown. After manual handback, recheck with "
-        "expected_window_id. A missing prompt is not proof of success. No input is sent.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "window_title": _WINDOW,
-                "expected_window_id": {"type": "integer", "minimum": 1},
-                "use_ocr": {"type": "boolean", "default": True},
-            },
-            "required": ["window_title"],
-            "additionalProperties": False,
-        },
-    },
-    {
-        "name": "wait_for_settle",
-        "description": (
-            "Wait for stillness after external input or a longer operation. Actions already wait. "
-            "For periodic updates set quiet_ms above their interval."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "region": _REGION,
-                "window_title": _WINDOW,
-                "quiet_ms": {"type": "number", "exclusiveMinimum": 0, "default": 200},
-                "expect_change_ms": {"type": "number", "minimum": 0, "default": 1000},
-                "timeout_ms": {"type": "number", "exclusiveMinimum": 0, "default": 10000},
-                "ambient_ms": {
-                    "type": "number",
-                    "minimum": 0,
-                    "default": 3000,
-                    "description": "0 waits for everything, including loading spinners",
-                },
-                "read_text": {
-                    "type": "boolean",
-                    "default": False,
-                    "description": "also read the text inside the changed regions",
-                },
-            },
-        },
-    },
-    {
-        "name": "find_on_screen",
-        "description": (
-            "Find click targets by UI Automation name, then OCR. Best center_px first."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string"},
-                "window_title": _WINDOW,
-                "exact": {"type": "boolean", "default": False},
-                "use_ocr": {"type": "boolean", "default": True},
-            },
-            "required": ["query"],
-        },
-    },
-    {
-        "name": "read_screen_text",
-        "description": "Read text with line boxes and click points. With window_title, region is "
-        "optional and must be wholly inside that window in absolute screen pixels. A successful "
-        "window read returns a new read_receipt. Read again after a window switch.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"region": _REGION, "window_title": _WINDOW},
-        },
-    },
-    {
-        "name": "list_ui_elements",
-        "description": (
-            "List controls, coordinates, values and states with a fresh window read_receipt. "
-            "Read again after a window switch. Defaults to foreground window."
-        ),
-        "inputSchema": {"type": "object", "properties": {"window_title": _WINDOW}},
-    },
-    {
-        "name": "screenshot",
-        "description": "Capture a region or window as PNG, scaled so the longest side is at most "
-        "max_side.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "region": _REGION,
-                "window_title": _WINDOW,
-                "max_side": {"type": "integer", "default": 1568},
-            },
-        },
-    },
-]
-
-
-ACTION_TOOLS = ("click_element", "set_field_text", "click_point", "click_text")
-TOOLS += [
-    {
-        "name": "watch_screen_changes",
-        "description": "Start sampling one visible window between calls. Actions already return a "
-        "screen_history.history_id. Use read_screen_history to inspect transient changes.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"window_title": _WINDOW},
-            "required": ["window_title"],
-        },
-    },
-    {
-        "name": "read_screen_history",
-        "description": "Read transient UI changes by history_id. Prefer compact=true. "
-        "Controls include text; "
-        "read_text also OCRs two pixel crops. Page using after=next_after.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "history_id": {"type": "string"},
-                "compact": {"type": "boolean"},
-                "after": {"type": "integer", "minimum": 0},
-                "event_id": {"type": "integer", "minimum": 1},
-                "region": _REGION,
-                "read_text": {"type": "boolean"},
-                "stop": {"type": "boolean"},
-                "include_image": {
-                    "type": "boolean",
-                    "description": "Return the historical crop for one event_id as an image.",
-                },
-            },
-            "required": ["history_id"],
-        },
-    },
-]
-_MARKER_IMAGE = {
-    "type": "boolean",
-    "description": "Include a marked pre-action crop on image-capable servers.",
-}
-_ELEMENT_REF = {
-    "type": "string",
-    "description": "Use the current element_ref for same-name controls.",
-}
-TOOLS += [
-    {
-        "name": "click_text",
-        "description": (
-            "Click a unique visible text label on a custom-drawn control. "
-            "Finds it on the current frame, clicks and returns the effect in one call."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "window_title": _WINDOW,
-                "text": {"type": "string"},
-                "marker_image": _MARKER_IMAGE,
-            },
-            "required": ["window_title", "text"],
-        },
-    },
-    {
-        "name": "click_element",
-        "description": (
-            "Activate a named control in an allowed window via UI Automation. "
-            "Returns effect and history_id."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "window_title": _WINDOW,
-                "target": {
-                    "type": "string",
-                    "description": "control name",
-                },
-                "control_type": {"type": "string", "description": "optional, e.g. button"},
-                "marker_image": _MARKER_IMAGE,
-                "element_ref": _ELEMENT_REF,
-            },
-            "required": ["window_title", "target"],
-        },
-    },
-    {
-        "name": "set_field_text",
-        "description": (
-            "Replace a field's text by name or current value in an allowed window. Returns effect."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "window_title": _WINDOW,
-                "field": {"type": "string"},
-                "element_ref": _ELEMENT_REF,
-                "text": {"type": "string"},
-            },
-            "required": ["window_title", "field", "text"],
-        },
-    },
-]
-
-
-TOOLS.append(
-    {
-        "name": "click_point",
-        "description": (
-            "Click center_px from find_on_screen or read_screen_text in an allowed window. "
-            "Prefer click_element for named controls. Returns effect and history_id."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "window_title": _WINDOW,
-                "x": {"type": "integer"},
-                "y": {"type": "integer"},
-                "marker_image": _MARKER_IMAGE,
-            },
-            "required": ["window_title", "x", "y"],
-        },
-    }
-)
-
-
-NO_DESKTOP_TOOLS = {"read_screen_history"}  # reads what was recorded; needs no live desktop
-
-for _tool in TOOLS:
-    if _tool["name"] in ACTION_TOOLS:
-        _tool["inputSchema"]["properties"]["operation_id"] = {
-            "type": "string",
-            "format": "uuid",
-            "description": "Optional UUID for one action. Keep it and the target arguments "
-            "identical when retrying a lost reply or reconnecting. A replay is the old receipt. "
-            "Use a new UUID for a new action.",
-        }
-        _tool["inputSchema"]["properties"]["receipt_only"] = {
-            "type": "boolean",
-            "default": False,
-            "description": "True only looks up an earlier outcome using its operation UUID and "
-            "original arguments. It cannot dispatch, even when the record is missing.",
-        }
-    if _tool["name"] in ("click_element", "click_text", "click_point"):
-        _tool["inputSchema"]["properties"]["confirm_destructive"] = {
-            "type": "boolean",
-            "default": False,
-            "description": CONFIRM_NOTICE,
-        }
-
-
-class McpServer:
-    def __init__(self, agent: ScreenAgent, *, receipts=None, log=None) -> None:
-        self.agent = agent
-        self.receipts = receipts if receipts is not None else ActionReceipts()
-        self.scope = uuid4().hex
-        self.log = log
-        self._locks: dict = {}
-        self._locks_guard = threading.Lock()
-
-    def _lock_for(self, args: dict) -> threading.Lock:
-        """Calls on one window run one at a time; different windows run side by side."""
-        title = args.get("window_title") if isinstance(args, dict) else None
-        key = ("window", str(title).casefold()) if title else ("screen",)
-        with self._locks_guard:
-            if key not in self._locks:
-                if len(self._locks) > 256:  # forget idle windows
-                    for stale in [k for k, lock in self._locks.items() if not lock.locked()]:
-                        del self._locks[stale]
-                self._locks[key] = threading.Lock()
-            return self._locks[key]
-
-    def _record(self, **event) -> None:
-        if self.log is not None:
-            try:
-                self.log(event)
-            except Exception:  # noqa: BLE001 - logging must never break a tool call
-                pass
-
-    def close(self):
-        self.agent.close()
-        self.receipts.close()
-
-    def call(self, name: str, args: dict) -> list[dict]:
-        if name in (
-            "screenshot",
-            "watch_screen_changes",
-            "list_ui_elements",
-            "read_screen_text",
-            "find_on_screen",
-            "wait_for_settle",
-        ) and isinstance(self.agent, ScreenAgent):
-            held = self.agent._held_read(args.get("window_title"))
-            if held:
-                return [{"type": "text", "text": json.dumps(mcp_report(held.report()))}]
-        if name == "screenshot":
-            info, png = self.agent.screenshot(**args)
-            return [
-                {"type": "text", "text": json.dumps(mcp_report(info))},
-                {
-                    "type": "image",
-                    "_meta": UNTRUSTED,
-                    "data": base64.b64encode(png).decode(),
-                    "mimeType": "image/png",
-                },
-            ]
-        method = {
-            "check_human_verification": self.agent.check_human_verification,
-            "wait_for_settle": self.agent.wait_for_settle,
-            "find_on_screen": self.agent.find_on_screen,
-            "read_screen_text": self.agent.read_screen_text,
-            "list_ui_elements": self.agent.list_ui_elements,
-            "watch_screen_changes": self.agent.watch_screen_changes,
-            "read_screen_history": self.agent.read_screen_history,
-            "click_element": self.agent.click_element,
-            "set_field_text": self.agent.set_field_text,
-            "click_point": self.agent.click_point,
-            "click_text": self.agent.click_text,
-        }.get(name)
-        if method is None:
-            raise KeyError(name)
-        if name not in NO_DESKTOP_TOOLS:
-            self.agent.require_desktop()
-        report = method(**args)
-        image = report.get("operation_marker", {}).pop("pre_action_png", None)
-        event_image = report.pop("event_jpeg", None)
-        content = [
-            {
-                "type": "text",
-                "text": json.dumps(mcp_report(report), ensure_ascii=False, separators=(",", ":")),
-            }
-        ]
-        if image:
-            content.append(
-                {"type": "image", "_meta": UNTRUSTED, "mimeType": "image/png", "data": image}
-            )
-        if event_image:
-            content.append(
-                {"type": "image", "_meta": UNTRUSTED, "mimeType": "image/jpeg", "data": event_image}
-            )
-        return content
-
-    def _action(self, key, name, args, *, receipt_only=False):
-        if "confirm_destructive" in args and type(args["confirm_destructive"]) is not bool:
-            raise ValueError("confirm_destructive must be a JSON boolean")
-
-        def precheck():
-            check = getattr(self.agent, "precheck_action", None)
-            if check is not None:
-                check(args.get("window_title"))
-            else:
-                self.agent.require_desktop()
-
-        replay = self.receipts.reserve(
-            key,
-            name,
-            args,
-            precheck=precheck,
-            window_policy=self.agent.allow_rules,
-            receipt_only=receipt_only,
-        )
-        if replay is not None:
-            history_id = replay.get("screen_history", {}).get("history_id")
-            if history_id and not self.agent.history.contains(history_id):
-                replay.pop("screen_history")
-            # The fingerprint already matched. Echo the requested scope without storing its
-            # text on disk or reading the current window, which may now belong to another app.
-            replay.update(
-                tool=name, fresh_observation=False, requested_window=args.get("window_title")
-            )
-            return [{"type": "text", "text": json.dumps(mcp_report(replay))}]
-        # A crash from here onwards leaves a reservation. The next caller must inspect the UI.
-        try:
-            content = self.call(name, args)
-        except Exception as exc:
-            raise DispatchUnconfirmed(
-                f"{exc}. Dispatch unconfirmed; inspect the window before acting again."
-            ) from exc
-        report = json.loads(content[0]["text"])
-        receipt = {
-            k: report[k]
-            for k in (
-                "execution_state",
-                "action_window_id",
-                "observation_state",
-                "human_verification",
-                "confirmation_required",
-                "post_check",
-                "post_check_region_px",
-            )
-            if k in report
-        }
-        if "history_id" in report.get("screen_history", {}):
-            receipt["screen_history"] = {"history_id": report["screen_history"]["history_id"]}
-        if report.get("next_step"):
-            receipt["next_step"] = report["next_step"]
-        try:
-            self.receipts.finish(key, receipt)
-        except Exception:
-            # Reservation already committed. Preserve the original dispatch result.
-            report["receipt_warning"] = "Final status unavailable on replay; inspect current state."
-            content[0]["text"] = json.dumps(report, ensure_ascii=False)
-        return content
-
-    def handle(self, message: dict, *, session=True, operation_id=None) -> dict | None:
-        """Answer one JSON-RPC message; notifications get no reply."""
-        method, mid = message.get("method"), message.get("id")
-        if mid is None:
-            return None
-        if method == "initialize":
-            asked = (message.get("params") or {}).get("protocolVersion")
-            result = {
-                "protocolVersion": asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],
-                "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "visfunc-screen", "version": SERVER_VERSION},
-                "instructions": __doc__.split("\n\n", 1)[1].strip()
-                + "\n"
-                + TRUST_NOTICE
-                + " "
-                + CONFIRM_NOTICE
-                + " "
-                + HANDOFF_NOTICE,
-            }
-        elif method == "ping":
-            result = {}
-            if ((message.get("params") or {}).get("_meta") or {}).get("visfunc/cacheStats") is True:
-                result["_meta"] = {
-                    "visfunc/cacheStats": {
-                        "actions": self.receipts.stats(),
-                        "history": self.agent.history.stats(),
-                    }
-                }
-        elif method == "tools/list":
-            result = {"tools": self.agent.tool_specs()}
-        elif method == "tools/call":
-            params = message.get("params") or {}
-            name, args = params.get("name"), params.get("arguments") or {}
-            if name not in {t["name"] for t in self.agent.tool_specs()}:
-                return {
-                    "jsonrpc": "2.0",
-                    "id": mid,
-                    "error": {"code": -32602, "message": f"unknown tool {name!r}"},
-                }
-            started = time.perf_counter()
-            window = args.get("window_title") if isinstance(args, dict) else None
-            try:
-                if name in ACTION_TOOLS:
-                    args = dict(args)
-                    scope = self.scope if session is True else session
-                    meta_id = (params.get("_meta") or {}).get("visfunc/operationId")
-                    keys = {
-                        operation_key(None, None, explicit)
-                        for explicit in (operation_id, meta_id)
-                        if explicit is not None
-                    }
-                    if "operation_id" in args:
-                        keys.add(operation_key(None, None, args.pop("operation_id")))
-                    if len(keys) > 1:
-                        raise ValueError("conflicting operation IDs")
-                    receipt_only = args.pop("receipt_only", False)
-                    if type(receipt_only) is not bool:
-                        raise ValueError("receipt_only must be a JSON boolean")
-                    if receipt_only and not keys:
-                        raise ValueError(
-                            "a receipt-only lookup requires an explicit operation UUID"
-                        )
-                    key = keys.pop() if keys else operation_key(scope, mid, None)
-                    with self._lock_for(args):
-                        content = self._action(key, name, args, receipt_only=receipt_only)
-                else:
-                    with self._lock_for(args):
-                        content = self.call(name, args)
-                outcome = {}
-                try:
-                    report = json.loads(content[0]["text"])
-                    outcome = {
-                        k: report[k]
-                        for k in ("execution_state", "observation_state", "replayed")
-                        if isinstance(report, dict) and k in report
-                    }
-                except (ValueError, KeyError, IndexError, TypeError):
-                    pass
-                refused = outcome.get("execution_state") == "not_started"
-                result = {"content": content, "isError": refused}
-                self._record(
-                    tool=name,
-                    window=window,
-                    ok=not refused,
-                    ms=round((time.perf_counter() - started) * 1000),
-                    **outcome,
-                )
-            except Exception as exc:  # noqa: BLE001 - a failing tool must not end the server
-                failure = {"error_type": type(exc).__name__, "detail": str(exc)}
-                if isinstance(exc, DispatchUnconfirmed):
-                    failure.update(
-                        execution_state="unknown",
-                        next_step="Inspect current state. Do not repeat the action.",
-                    )
-                    if name != "set_field_text":
-                        failure["post_check"] = "unknown"
-                result = {
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": json.dumps(
-                                mcp_report(failure),
-                                ensure_ascii=False,
-                            ),
-                        }
-                    ],
-                    "isError": True,
-                }
-                self._record(
-                    tool=name,
-                    window=window,
-                    ok=False,
-                    ms=round((time.perf_counter() - started) * 1000),
-                    error=f"{type(exc).__name__}: {str(exc)[:200]}",
-                )
-        else:
-            return {
-                "jsonrpc": "2.0",
-                "id": mid,
-                "error": {"code": -32601, "message": f"method not found: {method}"},
-            }
-        return {"jsonrpc": "2.0", "id": mid, "result": result}
-
-
-def json_log(path: str | None, *, max_bytes: int = 5_000_000, backups: int = 5):
-    """A rotating JSON-lines writer for tool calls, or None when no path is given.
-
-    Each line holds time, tool, window title, duration and outcome. Arguments such as typed
-    text or search queries are never written.
-    """
-    if not path:
-        return None
-    import logging
-    from logging.handlers import RotatingFileHandler
-    from pathlib import Path
-
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    logger = logging.getLogger(f"motionspec.agent.{path}")
-    logger.setLevel(logging.INFO)
-    logger.propagate = False
-    if not logger.handlers:
-        handler = RotatingFileHandler(
-            path, maxBytes=max_bytes, backupCount=backups, encoding="utf-8"
-        )
-        handler.setFormatter(logging.Formatter("%(message)s"))
-        logger.addHandler(handler)
-
-    def write(event: dict) -> None:
-        stamp = time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime())
-        logger.info(json.dumps({"time": stamp, **event}, ensure_ascii=False))
-
-    return write
-
-
 def serve_mcp(
     agent: ScreenAgent | None = None, stdin=None, stdout=None, *, log_file: str | None = None
 ) -> None:
     """Serve MCP over newline-delimited JSON-RPC on stdin/stdout until stdin closes."""
-    stdin = stdin or sys.stdin.buffer
-    stdout = stdout or sys.stdout.buffer
-    sys.stdout = sys.stderr  # Anything printed by libraries must not corrupt the protocol stream.
-    server = McpServer(
-        agent or ScreenAgent(), receipts=ActionReceipts(receipt_path()), log=json_log(log_file)
-    )
-    try:
-        _serve_lines(server, stdin, stdout)
-    finally:
-        server.close()
-
-
-def _serve_lines(server, stdin, stdout):
-    for raw in stdin:
-        raw = raw.strip()
-        if not raw:
-            continue
-        try:
-            message = json.loads(raw)
-        except json.JSONDecodeError:
-            reply = {
-                "jsonrpc": "2.0",
-                "id": None,
-                "error": {"code": -32700, "message": "parse error"},
-            }
-        else:
-            reply = (
-                server.handle(message)
-                if isinstance(message, dict)
-                else {
-                    "jsonrpc": "2.0",
-                    "id": None,
-                    "error": {"code": -32600, "message": "invalid request"},
-                }
-            )
-        if reply is not None:
-            stdout.write(json.dumps(reply, ensure_ascii=False).encode("utf-8") + b"\n")
-            stdout.flush()
-
-
-MAX_REQUEST_BYTES = 1024 * 1024
+    run_stdio(agent if agent is not None else ScreenAgent(), stdin, stdout, log_file=log_file)
 
 
 def serve_http(
@@ -2224,171 +1714,12 @@ def serve_http(
     side by side. Only loopback browsers may call it (Origin check), and a bearer token can be
     required.
     """
-    import hmac
-    import uuid
-    from concurrent.futures import ThreadPoolExecutor
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-    from urllib.parse import urlsplit
-
-    log = json_log(log_file)
-    server_logic = McpServer(
-        agent or ScreenAgent(), receipts=ActionReceipts(receipt_path()), log=log
+    run_http(
+        agent if agent is not None else ScreenAgent(),
+        host,
+        port,
+        token=token,
+        ready=ready,
+        workers=workers,
+        log_file=log_file,
     )
-
-    class Handler(BaseHTTPRequestHandler):
-        protocol_version = "HTTP/1.1"
-
-        def log_message(self, fmt, *args):  # keep stdout clean; one line per request on stderr
-            if sys.stderr is not None:
-                sys.stderr.write("agent-mcp " + fmt % args + "\n")
-
-        def _reply(self, status: int, body: dict | None = None, headers: dict | None = None):
-            data = b"" if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
-            self.send_response(status)
-            if body is not None:
-                self.send_header("Content-Type", "application/json")
-            for key, value in (headers or {}).items():
-                self.send_header(key, value)
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-
-        def _refuse(self, status: int, error: str) -> bool:
-            """Read the unread request body, then answer and close.
-
-            Closing a socket with unread input makes Windows send a reset, so the client would
-            see a dropped connection instead of the status code.
-            """
-            try:
-                length = int(self.headers.get("Content-Length") or 0)
-            except ValueError:
-                length = 0
-            if 0 < length <= MAX_REQUEST_BYTES:
-                self.rfile.read(length)
-            self.close_connection = True
-            self._reply(status, {"error": error}, {"Connection": "close"})
-            return False
-
-        def _allowed(self) -> bool:
-            origin = self.headers.get("Origin")
-            if origin and urlsplit(origin).hostname not in {"localhost", "127.0.0.1", "::1"}:
-                return self._refuse(403, "origin not allowed")
-            if token:
-                given = self.headers.get("Authorization", "")
-                if not hmac.compare_digest(given.encode(), f"Bearer {token}".encode()):
-                    if log is not None:
-                        log({"event": "unauthorized", "client": self.client_address[0]})
-                    return self._refuse(401, "unauthorized")
-            if urlsplit(self.path).path not in ("/mcp", "/mcp/"):
-                return self._refuse(404, "use /mcp")
-            return True
-
-        def do_GET(self):
-            if self._allowed():
-                self._reply(
-                    405,
-                    {"error": "this server does not open event streams"},
-                    {"Allow": "POST, DELETE"},
-                )
-
-        def do_DELETE(self):
-            if self._allowed():
-                self._reply(200)
-
-        def do_POST(self):
-            if not self._allowed():
-                return
-            length = int(self.headers.get("Content-Length") or 0)
-            if length <= 0 or length > MAX_REQUEST_BYTES:
-                self._reply(413 if length > MAX_REQUEST_BYTES else 400, {"error": "bad length"})
-                return
-            try:
-                message = json.loads(self.rfile.read(length))
-            except (json.JSONDecodeError, UnicodeDecodeError):
-                self._reply(
-                    400,
-                    {
-                        "jsonrpc": "2.0",
-                        "id": None,
-                        "error": {"code": -32700, "message": "parse error"},
-                    },
-                )
-                return
-            if not isinstance(message, dict):
-                self._reply(
-                    400,
-                    {
-                        "jsonrpc": "2.0",
-                        "id": None,
-                        "error": {"code": -32600, "message": "batches are not supported"},
-                    },
-                )
-                return
-            session = self.headers.get("Mcp-Session-Id")
-            if session:
-                try:
-                    session = uuid.UUID(session).hex
-                except ValueError:
-                    self._reply(400, {"error": "invalid MCP session ID"})
-                    return
-            if (
-                message.get("method") == "tools/list"
-                and not session
-                and server_logic.agent.allowed_windows
-                and self.headers.get("MCP-Protocol-Version") not in (*PROTOCOL_VERSIONS, None)
-            ):
-                self._reply(400, {"error": "initialize to negotiate a supported MCP version"})
-                return
-            reply = server_logic.handle(
-                message, session=session, operation_id=self.headers.get("Idempotency-Key")
-            )
-            if reply is None:
-                self._reply(202)
-                return
-            headers = {}
-            if message.get("method") == "initialize":
-                headers["Mcp-Session-Id"] = uuid.uuid4().hex
-            self._reply(200, reply, headers)
-
-    class PoolServer(HTTPServer):
-        def __init__(self, address, handler):
-            super().__init__(address, handler)
-            self.pool = ThreadPoolExecutor(max(1, workers), thread_name_prefix="agent-mcp")
-
-        def process_request(self, request, client_address):
-            self.pool.submit(self._work, request, client_address)
-
-        def _work(self, request, client_address):
-            try:
-                self.finish_request(request, client_address)
-            except Exception:  # noqa: BLE001 - report like the base server, keep serving
-                self.handle_error(request, client_address)
-            finally:
-                self.shutdown_request(request)
-
-        def server_close(self):
-            super().server_close()
-            self.pool.shutdown(wait=True, cancel_futures=True)
-
-    httpd = PoolServer((host, port), Handler)
-    if ready is not None:
-        ready(httpd)
-    if sys.stderr is not None:
-        sys.stderr.write(f"agent-mcp listening on http://{host}:{httpd.server_port}/mcp\n")
-    if log is not None:
-        log(
-            {
-                "event": "start",
-                "port": httpd.server_port,
-                "workers": workers,
-                "actions": bool(server_logic.agent.allowed_windows),
-                "token": bool(token),
-            }
-        )
-    try:
-        httpd.serve_forever()
-    finally:
-        httpd.server_close()
-        server_logic.close()
-        if log is not None:
-            log({"event": "stop"})
